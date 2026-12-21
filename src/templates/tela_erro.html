@@ -6,6 +6,7 @@
     <div class="apresentacao-ferramenta">
         <h1>Analisador de Amostras VNA</h1>
         <h2>Ocorreu um erro ao processar seu arquivo</h2>
+        {% if detalhe %}<p class="mensagem-erro">{{ detalhe }}</p>{% endif %}
         <h2>Por favor, verifique se ele está na formatação correta:</h2>
         <h3><b>1. </b>Formato .csv</h3>
         <h3><b>2. </b>Deve possuir 1616 linhas (incluso cabeçalho)</h3>

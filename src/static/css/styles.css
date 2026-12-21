@@ -203,3 +203,9 @@ button:hover {
 .link-download:hover {
     text-decoration: underline; /* adiciona sublinhado ao passar o mouse */
 }
+
+
+.mensagem-erro {
+    color: #b00020;
+    font-weight: bold;
+}

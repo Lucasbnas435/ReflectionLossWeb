@@ -1,6 +1,28 @@
 import csv
+import logging
 
+from src.exceptions import ArquivoVnaInvalidoError
 from src.utils.caminhos import caminho_csv_enviado, caminho_txt_gerado
+
+
+logger = logging.getLogger(__name__)
+
+# Estrutura fixa do arquivo exportado pelo VNA
+LINHAS_CABECALHO = 15  # linhas antes do primeiro ponto medido
+INDICE_LINHA_COLUNAS = 14  # "frequency(GHz),e',e'',u',u''"
+INDICE_ULTIMO_PONTO = 1615  # 1601 pontos medidos (linhas 15 a 1615)
+COLUNAS_POR_PONTO = 5
+
+
+def _linha_de_dados_valida(colunas: list[str]) -> bool:
+    if len(colunas) != COLUNAS_POR_PONTO:
+        return False
+    try:
+        for valor in colunas:
+            float(valor)
+    except ValueError:
+        return False
+    return True
 
 
 class DadosVna:
@@ -61,30 +83,58 @@ class DadosVna:
     def nome_banda(self):
         return self.__nome_banda
 
-    def ler_csv(self):
+    def _ler_linhas_csv(self) -> list[str]:
         try:
             with open(
                 self.__caminho_arquivo_csv, "r", encoding="utf-8"
             ) as arquivo_csv:
-                print("Iniciando leitura do arquivo csv.")
-                conteudo_arquivo_csv = arquivo_csv.readlines()
-                print("Arquivo csv lido com sucesso.")
-        except Exception as e:
-            print(f"Erro ao ler o arquivo csv: {e}")
+                return arquivo_csv.readlines()
+        except UnicodeDecodeError as erro:
+            raise ArquivoVnaInvalidoError(
+                "O arquivo não é um texto CSV válido."
+            ) from erro
 
-        self.__frequencia_corte = float(conteudo_arquivo_csv[7][19:28])
-        self.__unidade_frequencia = conteudo_arquivo_csv[7][28:31]
+    def ler_csv(self):
+        logger.info("Lendo arquivo csv %s.", self.__caminho_arquivo_csv)
+        conteudo_arquivo_csv = self._ler_linhas_csv()
 
-        # Comprimento do suporte da amostra = Offset da amostra
-        self.__comprimento_suporte_amostra = float(
-            conteudo_arquivo_csv[8][22:31]
-        )
-        self.__distancia_amostra = float(conteudo_arquivo_csv[9][21:29])
-        self.__espessura_amostra = float(conteudo_arquivo_csv[10][19:27])
-        self.__ifbw = float(conteudo_arquivo_csv[11][7:18])
-        self.__power = float(conteudo_arquivo_csv[12][8:16])
-        self.__frequencia_inicial = float(conteudo_arquivo_csv[15][:15])
-        self.__frequencia_final = float(conteudo_arquivo_csv[1615][0:15])
+        if len(conteudo_arquivo_csv) <= INDICE_ULTIMO_PONTO:
+            raise ArquivoVnaInvalidoError(
+                f"O arquivo possui {len(conteudo_arquivo_csv)} linhas; "
+                f"são esperadas {INDICE_ULTIMO_PONTO + 1}."
+            )
+        if (
+            not conteudo_arquivo_csv[INDICE_LINHA_COLUNAS]
+            .lower()
+            .startswith("frequency(")
+        ):
+            raise ArquivoVnaInvalidoError(
+                "Cabeçalho não reconhecido: a linha 15 deveria conter as "
+                "colunas frequency, e', e'', u' e u''."
+            )
+
+        try:
+            self.__frequencia_corte = float(conteudo_arquivo_csv[7][19:28])
+            self.__unidade_frequencia = conteudo_arquivo_csv[7][28:31]
+
+            # Comprimento do suporte da amostra = Offset da amostra
+            self.__comprimento_suporte_amostra = float(
+                conteudo_arquivo_csv[8][22:31]
+            )
+            self.__distancia_amostra = float(conteudo_arquivo_csv[9][21:29])
+            self.__espessura_amostra = float(conteudo_arquivo_csv[10][19:27])
+            self.__ifbw = float(conteudo_arquivo_csv[11][7:18])
+            self.__power = float(conteudo_arquivo_csv[12][8:16])
+            self.__frequencia_inicial = float(
+                conteudo_arquivo_csv[LINHAS_CABECALHO][:15]
+            )
+            self.__frequencia_final = float(
+                conteudo_arquivo_csv[INDICE_ULTIMO_PONTO][0:15]
+            )
+        except ValueError as erro:
+            raise ArquivoVnaInvalidoError(
+                "Não foi possível ler as informações do cabeçalho do arquivo."
+            ) from erro
 
         self.__nome_banda = "Não reconhecida"
         if self.__frequencia_inicial >= 8 and self.__frequencia_final <= 12.4:
@@ -95,26 +145,32 @@ class DadosVna:
             self.__nome_banda = "Banda K"
         if self.__frequencia_inicial >= 26 and self.__frequencia_final <= 40:
             self.__nome_banda = "Banda Ka"
-        print("Informações extraídas do arquivo csv com sucesso.")
+        logger.info("Informações extraídas do arquivo csv com sucesso.")
 
     def gerar_arquivo_txt(self):
-        print("Iniciando geração do arquivo txt.")
+        logger.info("Gerando arquivo txt %s.", self.__caminho_arquivo_txt)
         with open(
             self.__caminho_arquivo_csv, "r", encoding="utf-8"
         ) as csv_file:
-            with open(
-                self.__caminho_arquivo_txt, "w", encoding="utf-8"
-            ) as txt_file:
+            conteudo_csv = list(csv.reader(csv_file))
 
-                conteudo_csv = csv.reader(csv_file)
+        # Pula o cabeçalho e descarta a linha em branco final que o VNA
+        # sempre gera
+        linhas_dados = conteudo_csv[LINHAS_CABECALHO:][:-1]
 
-                # Pula as 15 primeiras linhas, que são o cabeçalho do arquivo
-                for _ in range(15):
-                    next(conteudo_csv)
+        for numero_linha, row in enumerate(
+            linhas_dados, start=LINHAS_CABECALHO + 1
+        ):
+            if not _linha_de_dados_valida(row):
+                raise ArquivoVnaInvalidoError(
+                    f"Linha {numero_linha} do arquivo não contém os "
+                    f"{COLUNAS_POR_PONTO} valores numéricos esperados."
+                )
 
-                linhas_conteudo_csv = list(conteudo_csv)
-
-                # Formata o conteudo do arquivo csv e escreve no txt
-                for row in linhas_conteudo_csv[:-1]:
-                    txt_file.write("\t".join(row).strip() + "\n")
-        print("Arquivo txt gerado com sucesso.")
+        with open(
+            self.__caminho_arquivo_txt, "w", encoding="utf-8"
+        ) as txt_file:
+            # Formata o conteudo do arquivo csv e escreve no txt
+            for row in linhas_dados:
+                txt_file.write("\t".join(row).strip() + "\n")
+        logger.info("Arquivo txt gerado com sucesso.")

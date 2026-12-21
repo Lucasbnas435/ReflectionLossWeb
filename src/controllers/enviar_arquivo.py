@@ -6,6 +6,7 @@ from flask import (
     url_for,
 )
 
+from src.exceptions import ArquivoVnaInvalidoError
 from src.forms.upload_file_form import UploadFileForm
 from src.models.dados_vna import DadosVna
 from src.utils.caminhos import caminho_csv_enviado
@@ -26,8 +27,12 @@ def enviar_arquivo():
         arquivo.save(caminho_csv_enviado(identificador_arquivo))
 
         dados_vna = DadosVna(identificador_arquivo=identificador_arquivo)
-        dados_vna.ler_csv()
-        dados_vna.gerar_arquivo_txt()
+        try:
+            dados_vna.ler_csv()
+            dados_vna.gerar_arquivo_txt()
+        except ArquivoVnaInvalidoError:
+            caminho_csv_enviado(identificador_arquivo).unlink(missing_ok=True)
+            raise
 
         dados_arquivo = {
             "nome_arquivo_csv": arquivo.filename,
