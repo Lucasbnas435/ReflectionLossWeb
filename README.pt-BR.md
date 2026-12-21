@@ -288,7 +288,7 @@ Freq(GHz)	1.0mm	2.0mm	3.0mm
 ### Instalação
 
 ```bash
-git clone <url-do-repositorio>
+git clone https://github.com/Lucasbnas435/ReflectionLossWeb.git
 cd ReflectionLossWeb
 python -m venv venv
 ```
@@ -328,6 +328,47 @@ flask --app src.app run --debug
 Execute os comandos a partir da raiz do repositório, pois o código importa o
 pacote `src`.
 
+### Execução com Docker
+
+O repositório inclui um `Dockerfile` e um `docker-compose.yml`, de modo que a
+aplicação pode rodar sem instalar o Python. Requer o
+[Docker](https://docs.docker.com/get-docker/) com o Docker Compose.
+
+```bash
+git clone https://github.com/Lucasbnas435/ReflectionLossWeb.git
+cd ReflectionLossWeb
+cp .env.example .env      # Windows: copy .env.example .env
+# edite o .env e defina SECRET_KEY
+docker compose up -d --build
+```
+
+Acesse http://127.0.0.1:8000. Comandos úteis:
+
+```bash
+docker compose logs -f      # acompanhar os logs
+docker compose down         # parar e remover o container
+PORT=8080 docker compose up -d   # publicar em outra porta do host
+```
+
+Sem o Compose:
+
+```bash
+docker build -t reflection-loss-web .
+docker run -d -p 8000:8000 -e SECRET_KEY=<sua-chave> reflection-loss-web
+```
+
+Sobre a imagem:
+
+- baseada em `python:3.13-slim`, servida pelo **Gunicorn** (2 workers × 4
+  threads por padrão, iniciado com `--preload` para que todos os workers
+  compartilhem a mesma configuração);
+- roda com um usuário sem privilégios, com permissão de escrita apenas nas
+  pastas de arquivos gerados;
+- tem verificação de saúde (health check) em `/`;
+- o Compose não inicia sem a `SECRET_KEY`;
+- os arquivos enviados e gerados ficam dentro do container e são apagados após
+  24 horas, então não é necessário volume.
+
 ## Configuração
 
 As configurações são lidas de variáveis de ambiente ou de um arquivo `.env` na
@@ -339,6 +380,9 @@ raiz do repositório.
 | `STATIC_FOLDER_PATH` | Não | `src/static` | Pasta static alternativa (CSS, imagens e arquivos gerados). Caminhos relativos partem de `src/`. |
 | `IDADE_MAXIMA_ARQUIVOS_HORAS` | Não | `24` | Horas após as quais os arquivos enviados e gerados são apagados. |
 | `LOG_LEVEL` | Não | `INFO` | Nível de log (`DEBUG`, `INFO`, `WARNING`, …). |
+| `PORT` | Não | `8000` | Apenas Docker: porta publicada pelo Compose no host (dentro do container, porta do Gunicorn). |
+| `GUNICORN_WORKERS` | Não | `2` | Apenas Docker: número de processos (workers) do Gunicorn. |
+| `GUNICORN_THREADS` | Não | `4` | Apenas Docker: threads por worker do Gunicorn. |
 
 As versões das dependências estão fixadas em `requirements.txt`, e o
 `requirements-dev.txt` acrescenta as dependências de teste.
@@ -347,7 +391,8 @@ As versões das dependências estão fixadas em `requirements.txt`, e o
 
 A aplicação roda em qualquer servidor WSGI. No **PythonAnywhere**:
 
-1. Clone o repositório e crie um virtualenv com o `requirements.txt`.
+1. Clone o repositório (`git clone https://github.com/Lucasbnas435/ReflectionLossWeb.git`) e crie um virtualenv com o
+   `requirements.txt`.
 2. Na aba *Web*, defina o diretório do código-fonte como a raiz do repositório
    e o caminho do virtualenv.
 3. No arquivo de configuração WSGI, adicione a raiz do repositório ao
@@ -365,7 +410,12 @@ A aplicação roda em qualquer servidor WSGI. No **PythonAnywhere**:
    seção *Static files*, para que os arquivos estáticos sejam servidos
    diretamente.
 
-Em outros servidores, por exemplo o Gunicorn: `gunicorn "src.app:app"`.
+O PythonAnywhere não executa containers, então a implantação acima continua
+sendo a recomendada nele. Em hospedagens que executam containers (uma VPS, um
+servidor do laboratório, Render, Fly.io, Railway, …), use a imagem Docker
+descrita em [Execução com Docker](#execução-com-docker). Em outros servidores
+Linux sem Docker, execute `pip install gunicorn` e
+`gunicorn "src.app:app" --preload`.
 
 ## Testes
 
@@ -426,7 +476,10 @@ ReflectionLossWeb/
 │       ├── files/exemplos/       # arquivo de exemplo do VNA
 │       └── files/…, images/graficos_gerados/   # gerados em tempo de execução
 ├── tests/                        # suíte pytest (models, controllers, services, utils)
+├── .dockerignore
 ├── .env.example
+├── Dockerfile                    # imagem de produção (Gunicorn)
+├── docker-compose.yml
 ├── pytest.ini
 ├── requirements.txt
 └── requirements-dev.txt
