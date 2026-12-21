@@ -14,10 +14,10 @@ def gerar_espessuras(inicio: float, fim: float, passo: float) -> list[float]:
     """
     quantidade_passos = math.floor((fim - inicio) / passo + TOLERANCIA_MM)
     espessuras = [
-        round(inicio + indice * passo, 3)
+        float(round(inicio + indice * passo, 3))
         for indice in range(quantidade_passos + 1)
     ]
-    fim_arredondado = round(fim, 3)
+    fim_arredondado = float(round(fim, 3))
     if espessuras[-1] < fim_arredondado - TOLERANCIA_MM:
         espessuras.append(fim_arredondado)
     return espessuras

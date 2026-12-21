@@ -21,3 +21,13 @@ def test_gerar_espessuras_inclui_a_final(inicio, fim, passo, esperado):
 
 def test_quantidade_em_faixa_grande():
     assert quantidade_espessuras(0.1, 90, 0.01) == 8991
+
+
+def test_espessuras_sao_float_mesmo_com_entrada_inteira():
+    espessuras = gerar_espessuras(1, 3, 1)
+    assert all(isinstance(espessura, float) for espessura in espessuras)
+    assert [f"{espessura}mm" for espessura in espessuras] == [
+        "1.0mm",
+        "2.0mm",
+        "3.0mm",
+    ]
