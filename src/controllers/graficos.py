@@ -93,11 +93,12 @@ def baixar_rl_espessura_fixa():
 @graficos_bp.route("/rl-espessura-variavel")
 def plotar_rl_espessura_variavel():
     inicio, fim, passo = _ler_faixa_variavel(request.args)
-    grafico = GraficoEspessuraVariavel(**argumentos_grafico())
-    dados_plotagem = grafico.plotar_grafico(inicio=inicio, fim=fim, passo=passo)
+    grafico = GraficoEspessuraVariavel(
+        **argumentos_grafico(), inicio=inicio, fim=fim, passo=passo
+    )
     return render_template(
         "grafico_espessura_variavel.html",
-        **dados_plotagem,
+        **grafico.plotar_grafico(),
         inicio=inicio,
         fim=fim,
         passo=passo,
@@ -107,10 +108,10 @@ def plotar_rl_espessura_variavel():
 @graficos_bp.route("/rl-espessura-variavel/baixar-dados")
 def baixar_rl_espessura_variavel():
     inicio, fim, passo = _ler_faixa_variavel(request.args)
-    grafico = GraficoEspessuraVariavel(**argumentos_grafico())
-    pasta_arquivos_saida = grafico.baixar_dados_grafico(
-        inicio=inicio, fim=fim, passo=passo
+    grafico = GraficoEspessuraVariavel(
+        **argumentos_grafico(), inicio=inicio, fim=fim, passo=passo
     )
+    pasta_arquivos_saida = grafico.baixar_dados_grafico()
     caminho_zip = compactar_pasta(pasta_arquivos_saida, identificador_arquivo())
     return send_file(
         caminho_zip,
@@ -137,13 +138,15 @@ def plotar_rl_espessura_dinamica():
     )
     espessura_amostra = min(max(espessura_amostra, inicio_slider), fim_slider)
 
-    grafico = GraficoEspessuraDinamica(**argumentos_grafico())
-    dados_plotagem = grafico.plotar_grafico(
+    grafico = GraficoEspessuraDinamica(
+        **argumentos_grafico(),
         espessura_amostra=espessura_amostra,
         inicio_slider=inicio_slider,
         fim_slider=fim_slider,
     )
-    return render_template("grafico_espessura_dinamica.html", **dados_plotagem)
+    return render_template(
+        "grafico_espessura_dinamica.html", **grafico.plotar_grafico()
+    )
 
 
 @graficos_bp.route("/rl-espessura-dinamica/baixar-dados")
@@ -152,9 +155,11 @@ def baixar_rl_espessura_dinamica():
         request.args, "espessura_amostra", "Espessura"
     )
     validar_espessura(espessura_amostra, "Espessura")
-    grafico = GraficoEspessuraDinamica(**argumentos_grafico())
+    grafico = GraficoEspessuraDinamica(
+        **argumentos_grafico(), espessura_amostra=espessura_amostra
+    )
     return send_file(
-        grafico.baixar_dados_grafico(espessura_amostra),
+        grafico.baixar_dados_grafico(),
         as_attachment=True,
         download_name=f"{espessura_amostra}_mm.txt",
     )

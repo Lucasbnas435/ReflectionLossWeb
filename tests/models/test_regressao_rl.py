@@ -55,10 +55,7 @@ def _calcular(caminho_txt, espessura):
         identificador_arquivo="ref",
         espessura_amostra=espessura,
     )
-    return grafico._calcular_rl(
-        conteudo_arquivo_txt=grafico._ler_dados_arquivo_txt(),
-        espessura_amostra=espessura,
-    )
+    return grafico._calcular_rl(grafico._ler_dados_arquivo_txt(), espessura)
 
 
 @pytest.mark.parametrize("espessura", sorted(VALORES_REFERENCIA))

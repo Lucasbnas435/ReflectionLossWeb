@@ -40,10 +40,10 @@ def test_ler_dados_arquivo_txt(sample_txt):
         unidade_frequencia="GHz",
         identificador_arquivo="123",
     )
-    freq, eps, eps_p, mu, mu_p = grafico._ler_dados_arquivo_txt()
-    assert len(freq) == 3
-    assert eps[0] == 2.1
-    assert mu_p[-1] == 0.4
+    dados = grafico._ler_dados_arquivo_txt()
+    assert dados.shape == (3, 5)
+    assert dados[0, 1] == 2.1  # e'
+    assert dados[-1, 4] == 0.4  # u''
 
 
 @patch("matplotlib.pyplot.figure")
