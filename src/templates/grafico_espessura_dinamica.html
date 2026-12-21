@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Gráfico - VNA{% endblock %}
+{% block title %}Gráfico - Analisador de Amostras VNA{% endblock %}
 
 {% block content %}
     <a href="{{ url_for('paginas.informacoes') }}" class="botao">Retornar ao menu</a>
@@ -13,11 +13,11 @@
 
         <form action="{{ url_for('graficos.plotar_rl_espessura_dinamica') }}#grafico" method="get">
             <div class="campo-input">
-                Espessura mínima em mm: <input type="number" name="inicio_slider" step="any" value="{{ inicio_slider }}" required="true">
+                Espessura mínima em mm: <input type="number" name="inicio_slider" step="any" value="{{ inicio_slider }}" required>
             </div>
 
             <div class="campo-input">
-                Espessura máxima em mm: <input type="number" name="fim_slider" step="any" value="{{ fim_slider }}" required="true">
+                Espessura máxima em mm: <input type="number" name="fim_slider" step="any" value="{{ fim_slider }}" required>
             </div>
 
             <div class="campo slider-container">

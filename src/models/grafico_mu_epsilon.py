@@ -50,14 +50,19 @@ class GraficoMuEpsilon(Grafico):
         with open(
             self._caminho_arquivo_txt, "r", encoding="utf-8"
         ) as arquivo_txt_original:
-            linhas = arquivo_txt_original.readlines()
+            # Mantém os valores como exportados pelo VNA, separados por TAB
+            linhas = [
+                "\t".join(linha.split()) + "\n"
+                for linha in arquivo_txt_original
+                if linha.strip()
+            ]
 
         with open(
             caminho_arquivo, "w", encoding="utf-8"
         ) as arquivo_dados_grafico:
             # Cabeçalho do arquivo enviado para download
             arquivo_dados_grafico.write(
-                f"F({self._unidade_frequencia})\t    e'\t\t    e''\t\t    mu'\t\t    mu''\n"
+                f"F({self._unidade_frequencia})\te'\te''\tmu'\tmu''\n"
             )
             arquivo_dados_grafico.writelines(linhas)
 

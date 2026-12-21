@@ -102,7 +102,7 @@ class GraficoReflectionLoss(Grafico, ABC):
         """Grava os dados de uma curva de RL em um arquivo .txt."""
         with open(caminho_arquivo, "w", encoding="utf-8") as arquivo:
             # Cabeçalho do arquivo enviado para download
-            arquivo.write(f"Frequência({self._unidade_frequencia}) RL(dB)")
+            arquivo.write(f"Frequência({self._unidade_frequencia})\tRL(dB)")
             for frequencia, valor_rl in zip(frequencias, rl):
                 arquivo.write(f"\n{frequencia:.6f}\t{valor_rl:.6f}")
 
