@@ -17,3 +17,4 @@ src/static/files/csv_enviado/*
 
 src/static/images/graficos_gerados/*
 !src/static/images/graficos_gerados/.gitkeep
+.pytest_cache/
