@@ -1,0 +1,64 @@
+"""Validação dos parâmetros numéricos informados pelo usuário."""
+
+import math
+from collections.abc import Mapping
+
+import numpy as np
+
+from src.exceptions import ParametroInvalidoError
+
+ESPESSURA_MAXIMA_MM = 100.0
+MAXIMO_CURVAS = 50
+
+
+def ler_numero(
+    origem: Mapping, nome: str, rotulo: str, padrao: float | None = None
+) -> float:
+    """Converte o campo ``nome`` de ``origem`` em float finito."""
+    valor = origem.get(nome)
+    if valor is None or str(valor).strip() == "":
+        if padrao is None:
+            raise ParametroInvalidoError(f"Informe o campo “{rotulo}”.")
+        return padrao
+    try:
+        numero = float(str(valor).replace(",", "."))
+    except ValueError:
+        raise ParametroInvalidoError(
+            f"O campo “{rotulo}” deve ser um número."
+        ) from None
+    if not math.isfinite(numero):
+        raise ParametroInvalidoError(
+            f"O campo “{rotulo}” deve ser um número finito."
+        )
+    return numero
+
+
+def validar_espessura(espessura: float, rotulo: str) -> None:
+    if not 0 < espessura <= ESPESSURA_MAXIMA_MM:
+        raise ParametroInvalidoError(
+            f"“{rotulo}” deve ser maior que 0 e no máximo "
+            f"{ESPESSURA_MAXIMA_MM:g} mm."
+        )
+
+
+def validar_faixa(
+    inicio: float, fim: float, rotulo_inicio: str, rotulo_fim: str
+) -> None:
+    validar_espessura(inicio, rotulo_inicio)
+    validar_espessura(fim, rotulo_fim)
+    if inicio >= fim:
+        raise ParametroInvalidoError(
+            f"“{rotulo_inicio}” deve ser menor que “{rotulo_fim}”."
+        )
+
+
+def validar_faixa_variavel(inicio: float, fim: float, passo: float) -> None:
+    validar_faixa(inicio, fim, "Espessura inicial", "Espessura final")
+    if passo <= 0:
+        raise ParametroInvalidoError("“Variação” deve ser maior que 0.")
+    quantidade_curvas = len(np.arange(inicio, fim, passo))
+    if quantidade_curvas > MAXIMO_CURVAS:
+        raise ParametroInvalidoError(
+            f"A faixa escolhida gera {quantidade_curvas} curvas; o máximo é "
+            f"{MAXIMO_CURVAS}. Aumente a variação ou reduza a faixa."
+        )

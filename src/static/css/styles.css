@@ -209,3 +209,18 @@ button:hover {
     color: #b00020;
     font-weight: bold;
 }
+
+.mensagem-flash {
+    max-width: 700px;
+    margin: 15px auto;
+    padding: 10px 15px;
+    border-radius: 6px;
+    text-align: center;
+    background-color: #e7f0fa;
+    color: #033c79;
+}
+
+.mensagem-flash.mensagem-erro {
+    background-color: #fdecee;
+    color: #b00020;
+}

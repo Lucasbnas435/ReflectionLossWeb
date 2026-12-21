@@ -19,6 +19,11 @@
     </header>
 
     <main>
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <p class="mensagem-flash mensagem-{{ categoria }}">{{ mensagem }}</p>
+            {% endfor %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </main>
 
