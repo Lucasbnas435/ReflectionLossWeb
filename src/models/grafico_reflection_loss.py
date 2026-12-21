@@ -63,7 +63,7 @@ class GraficoReflectionLoss(Grafico, ABC):
             * ((permeabilidade_magnetica * permissividade_eletrica) ** 0.5)
         )
         rl = -20 * np.log10(np.abs((z - Z0) / (z + Z0)))  # [dB]
-        return frequencias, np.round(rl, 5)
+        return frequencias, rl
 
     def _plotar_curvas(
         self, dados: np.ndarray, espessuras: list[float], prefixo: str
