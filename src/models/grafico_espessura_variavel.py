@@ -1,3 +1,4 @@
+import shutil
 from datetime import datetime
 
 from matplotlib.figure import Figure
@@ -66,7 +67,14 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
         print(
             "Gerando arquivo com dados do gráfico de espessura variável para download."
         )
-        pasta_arquivos_saida = str(pasta_saidas(self._identificador_arquivo))
+        # Pasta exclusiva desta exportação, recriada a cada download, para que o
+        # ZIP contenha apenas as espessuras da faixa solicitada
+        pasta_arquivos_saida = (
+            pasta_saidas(self._identificador_arquivo) / "espessura_variavel"
+        )
+        shutil.rmtree(pasta_arquivos_saida, ignore_errors=True)
+        pasta_arquivos_saida.mkdir(parents=True)
+        pasta_arquivos_saida = str(pasta_arquivos_saida)
 
         frequencias_agrupamento = (
             list()
