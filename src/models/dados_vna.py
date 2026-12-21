@@ -1,5 +1,6 @@
 import csv
-import os
+
+from src.utils.caminhos import caminho_csv_enviado, caminho_txt_gerado
 
 
 class DadosVna:
@@ -9,8 +10,12 @@ class DadosVna:
 
     def __init__(self, identificador_arquivo: str):
         self.__identificador_arquivo = identificador_arquivo
-        self.__caminho_arquivo_csv = f"{os.getenv("STATIC_FOLDER_PATH")}/files/csv_enviado/{self.__identificador_arquivo}.csv"
-        self.__caminho_arquivo_txt = f"{os.getenv("STATIC_FOLDER_PATH")}/files/txt_gerado/mm_{self.__identificador_arquivo}.txt"
+        self.__caminho_arquivo_csv = str(
+            caminho_csv_enviado(identificador_arquivo)
+        )
+        self.__caminho_arquivo_txt = str(
+            caminho_txt_gerado(identificador_arquivo)
+        )
 
     @property
     def identificador_arquivo(self):

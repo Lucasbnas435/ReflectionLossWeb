@@ -1,7 +1,7 @@
-import os
 
 import matplotlib.pyplot as plt
 
+from src.utils.caminhos import pasta_graficos_gerados, pasta_saidas
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
 
 
@@ -44,7 +44,7 @@ class GraficoEspessuraFixa(GraficoReflectionLoss):
             f"rl_epessura_fixa_{self._identificador_arquivo}.png"
         )
 
-        caminho_imagem = f"{os.getenv("STATIC_FOLDER_PATH")}/images/graficos_gerados/{nome_arquivo_imagem}"
+        caminho_imagem = str(pasta_graficos_gerados() / nome_arquivo_imagem)
         fig.savefig(caminho_imagem)
         print("Gráfico de espessura fixa gerado com sucesso.")
 
@@ -58,8 +58,7 @@ class GraficoEspessuraFixa(GraficoReflectionLoss):
         print(
             "Gerando arquivo com dados do gráfico de espessura fixa para download."
         )
-        pasta_arquivo = f"{os.getenv("STATIC_FOLDER_PATH")}/files/saidas/saidas_{self._identificador_arquivo}"
-        os.makedirs(pasta_arquivo, exist_ok=True)
+        pasta_arquivo = str(pasta_saidas(self._identificador_arquivo))
 
         caminho_arquivo = (
             f"{pasta_arquivo}/mm_{round(self._espessura_amostra, 2)}mm.txt"

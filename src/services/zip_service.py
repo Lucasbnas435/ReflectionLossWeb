@@ -1,12 +1,13 @@
-import os
 import shutil
+
+from src.utils.caminhos import pasta_zip
 
 
 def compactar_pasta(
     caminho_pasta_a_compactar: str, nome_arquivo_saida: str
 ) -> str:
     print(f"Iniciando compactação da pasta {caminho_pasta_a_compactar}")
-    caminho_arquivo_saida = f"{os.getenv("STATIC_FOLDER_PATH")}/files/zip_gerado/{nome_arquivo_saida}"
+    caminho_arquivo_saida = str(pasta_zip() / nome_arquivo_saida)
 
     shutil.make_archive(
         base_name=caminho_arquivo_saida,

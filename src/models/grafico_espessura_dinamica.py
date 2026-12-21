@@ -1,8 +1,8 @@
-import os
 from datetime import datetime
 
 import matplotlib.pyplot as plt
 
+from src.utils.caminhos import pasta_graficos_gerados, pasta_saidas
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
 
 
@@ -32,7 +32,7 @@ class GraficoEspessuraDinamica(GraficoReflectionLoss):
             f"rl_epessura_dinamica_{self._identificador_arquivo}.png"
         )
 
-        caminho_imagem = f"{os.getenv("STATIC_FOLDER_PATH")}/images/graficos_gerados/{nome_arquivo_imagem}"
+        caminho_imagem = str(pasta_graficos_gerados() / nome_arquivo_imagem)
         fig.savefig(caminho_imagem)
         print("Gráfico de espessura dinâmica gerado com sucesso.")
 
@@ -53,8 +53,7 @@ class GraficoEspessuraDinamica(GraficoReflectionLoss):
         print(
             "Gerando arquivo com dados do gráfico de espessura dinâmica para download."
         )
-        pasta_arquivo = f"{os.getenv("STATIC_FOLDER_PATH")}/files/saidas/saidas_{self._identificador_arquivo}"
-        os.makedirs(pasta_arquivo, exist_ok=True)
+        pasta_arquivo = str(pasta_saidas(self._identificador_arquivo))
 
         caminho_arquivo = (
             f"{pasta_arquivo}/mm_{round(espessura_amostra, 2)}mm.txt"

@@ -1,6 +1,6 @@
-import os
-
 from flask import Blueprint, send_file
+
+from src.utils.caminhos import caminho_arquivo_exemplo
 
 baixar_arquivo_exemplo_bp = Blueprint(
     "baixar_arquivo_exemplo", __name__, url_prefix="/arquivo"
@@ -13,7 +13,7 @@ baixar_arquivo_exemplo_bp = Blueprint(
 def baixar_arquivo_exemplo():
     print("Retornando arquivo de exemplo.")
     return send_file(
-        f"{os.getenv("STATIC_FOLDER_PATH")}/files/exemplos/exemplo.csv",
+        caminho_arquivo_exemplo(),
         as_attachment=True,
         download_name="exemplo.csv",
     )

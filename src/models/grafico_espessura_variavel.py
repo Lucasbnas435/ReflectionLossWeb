@@ -1,9 +1,9 @@
-import os
 from datetime import datetime
 
 import matplotlib.pyplot as plt
 import numpy as np
 
+from src.utils.caminhos import pasta_graficos_gerados, pasta_saidas
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
 
 
@@ -44,7 +44,7 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
         nome_arquivo_imagem = (
             f"rl_epessura_variavel_{self._identificador_arquivo}.png"
         )
-        caminho_imagem = f"{os.getenv("STATIC_FOLDER_PATH")}/images/graficos_gerados/{nome_arquivo_imagem}"
+        caminho_imagem = str(pasta_graficos_gerados() / nome_arquivo_imagem)
         fig.savefig(caminho_imagem)
         print("Gráfico de espessura variável gerado com sucesso.")
 
@@ -65,8 +65,7 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
         print(
             "Gerando arquivo com dados do gráfico de espessura variável para download."
         )
-        pasta_arquivos_saida = f"{os.getenv("STATIC_FOLDER_PATH")}/files/saidas/saidas_{self._identificador_arquivo}"
-        os.makedirs(pasta_arquivos_saida, exist_ok=True)
+        pasta_arquivos_saida = str(pasta_saidas(self._identificador_arquivo))
 
         frequencias_agrupamento = (
             list()

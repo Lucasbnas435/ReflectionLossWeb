@@ -1,17 +1,14 @@
-import os
-
 from flask import (
     Blueprint,
-    current_app,
     redirect,
     render_template,
     session,
     url_for,
 )
-from werkzeug.utils import secure_filename
 
 from src.forms.upload_file_form import UploadFileForm
 from src.models.dados_vna import DadosVna
+from src.utils.caminhos import caminho_csv_enviado
 from src.utils.gerar_identificador import gerar_identificador
 
 enviar_arquivo_bp = Blueprint("enviar_arquivo", __name__)
@@ -26,13 +23,7 @@ def enviar_arquivo():
         print("Arquivo recebido com sucesso.")
         arquivo = form.file.data
         identificador_arquivo = gerar_identificador()
-        arquivo.save(
-            os.path.join(
-                current_app.root_path,
-                f"{current_app.config["UPLOAD_FOLDER"]}/csv_enviado",
-                secure_filename(f"{identificador_arquivo}.csv"),
-            )
-        )
+        arquivo.save(caminho_csv_enviado(identificador_arquivo))
 
         dados_vna = DadosVna(identificador_arquivo=identificador_arquivo)
         dados_vna.ler_csv()

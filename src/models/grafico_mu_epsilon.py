@@ -1,8 +1,8 @@
-import os
 
 import matplotlib.pyplot as plt
 import numpy as np
 
+from src.utils.caminhos import pasta_graficos_gerados, pasta_saidas
 from src.interfaces.grafico import Grafico
 
 
@@ -69,7 +69,7 @@ class GraficoMuEpsilon(Grafico):
         print("Plotagem do gráfico de permeabilidade magnética finalizada")
 
         nome_arquivo_imagem = f"mi_epsilon_{self._identificador_arquivo}.png"
-        caminho_imagem = f"{os.getenv("STATIC_FOLDER_PATH")}/images/graficos_gerados/{nome_arquivo_imagem}"
+        caminho_imagem = str(pasta_graficos_gerados() / nome_arquivo_imagem)
         fig.savefig(caminho_imagem)
 
         dados_plotagem = {
@@ -82,8 +82,7 @@ class GraficoMuEpsilon(Grafico):
         print(
             "Gerando arquivo com dados do gráfico de permeabilidade magnética e permissividade elétrica para download."
         )
-        pasta_arquivo = f"{os.getenv("STATIC_FOLDER_PATH")}/files/saidas/saidas_{self._identificador_arquivo}"
-        os.makedirs(pasta_arquivo, exist_ok=True)
+        pasta_arquivo = str(pasta_saidas(self._identificador_arquivo))
 
         caminho_arquivo = (
             f"{pasta_arquivo}/mu_epsilon_{self._identificador_arquivo}.txt"
