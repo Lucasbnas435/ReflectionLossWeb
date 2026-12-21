@@ -3,13 +3,15 @@ Fonte única dos caminhos de arquivos usados pela aplicação.
 
 Por padrão, tudo fica dentro de ``src/static``, a mesma pasta servida pelo Flask.
 A variável de ambiente ``STATIC_FOLDER_PATH`` é opcional e permite apontar para
-outra pasta (usada, por exemplo, nos testes).
+outra pasta (usada, por exemplo, nos testes); caminhos relativos partem de
+``src/``.
 """
 
 import os
 from pathlib import Path
 
-PASTA_STATIC_PADRAO = Path(__file__).resolve().parent.parent / "static"
+PASTA_SRC = Path(__file__).resolve().parent.parent
+PASTA_STATIC_PADRAO = PASTA_SRC / "static"
 
 SUBPASTAS_GERADAS = (
     "files/csv_enviado",
@@ -21,7 +23,16 @@ SUBPASTAS_GERADAS = (
 
 
 def pasta_static() -> Path:
-    return Path(os.getenv("STATIC_FOLDER_PATH") or PASTA_STATIC_PADRAO)
+    """
+    Pasta "static" da aplicação. Um caminho relativo em STATIC_FOLDER_PATH é
+    resolvido a partir de ``src/`` (como o Flask faz com ``static_folder``),
+    e não do diretório em que o servidor foi iniciado.
+    """
+    caminho = os.getenv("STATIC_FOLDER_PATH")
+    if not caminho:
+        return PASTA_STATIC_PADRAO
+    caminho = Path(caminho)
+    return caminho if caminho.is_absolute() else PASTA_SRC / caminho
 
 
 def garantir_pastas() -> None:

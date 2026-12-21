@@ -60,7 +60,7 @@ Acesse http://127.0.0.1:5000. Para o modo de depuração, use
 | Variável | Obrigatória | Descrição |
 | --- | --- | --- |
 | `SECRET_KEY` | Sim, em produção | Chave usada para assinar a sessão. Sem ela, uma chave temporária é gerada e as sessões se perdem ao reiniciar. |
-| `STATIC_FOLDER_PATH` | Não | Pasta `static` alternativa (padrão: `src/static`). |
+| `STATIC_FOLDER_PATH` | Não | Pasta `static` alternativa (padrão: `src/static`). Caminhos relativos partem de `src/`. |
 | `IDADE_MAXIMA_ARQUIVOS_HORAS` | Não | Horas até os arquivos enviados e gerados serem apagados (padrão: 24). |
 | `LOG_LEVEL` | Não | Nível de log (padrão: `INFO`). |
 

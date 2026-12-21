@@ -1,4 +1,5 @@
 import io
+import re
 import zipfile
 
 import pytest
@@ -8,6 +9,12 @@ from tests.conftest import enviar_csv
 
 
 # --- Páginas e envio de arquivo ---------------------------------------------
+
+
+def test_arquivos_estaticos_sao_servidos_em_static(client, pasta_static):
+    (pasta_static / "css").mkdir()
+    (pasta_static / "css" / "styles.css").write_text("body {}")
+    assert client.get("/static/css/styles.css").status_code == 200
 
 
 def test_home(client):
@@ -98,10 +105,16 @@ def test_arquivo_expirado_redireciona_para_envio(client_com_arquivo, pasta_stati
         "/grafico/rl-espessura-dinamica?inicio_slider=1&fim_slider=3",
     ],
 )
-def test_graficos_sao_gerados(client_com_arquivo, pasta_static, url):
+def test_graficos_sao_gerados(client_com_arquivo, url):
     resposta = client_com_arquivo.get(url)
     assert resposta.status_code == 200
-    assert any((pasta_static / "images" / "graficos_gerados").glob("*.png"))
+    imagem = re.search(
+        r'src="(/static/images/graficos_gerados/[^"]+)"',
+        resposta.get_data(as_text=True),
+    ).group(1)
+    resposta_imagem = client_com_arquivo.get(imagem.replace("&amp;", "&"))
+    assert resposta_imagem.status_code == 200
+    assert resposta_imagem.mimetype == "image/png"
 
 
 def test_grafico_variavel_mostra_espessura_de_menor_rl(client_com_arquivo):

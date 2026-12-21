@@ -23,7 +23,9 @@ def create_app(config: dict | None = None) -> Flask:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
 
-    app = Flask(__name__, static_folder=str(pasta_static()))
+    app = Flask(
+        __name__, static_folder=str(pasta_static()), static_url_path="/static"
+    )
 
     secret_key = os.getenv("SECRET_KEY")
     if not secret_key:
