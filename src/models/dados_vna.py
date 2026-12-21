@@ -3,6 +3,7 @@ import logging
 
 from src.exceptions import ArquivoVnaInvalidoError
 from src.utils.caminhos import caminho_csv_enviado, caminho_txt_gerado
+from src.utils.unidades import FATORES_FREQUENCIA_HZ
 
 
 logger = logging.getLogger(__name__)
@@ -135,6 +136,12 @@ class DadosVna:
             raise ArquivoVnaInvalidoError(
                 "Não foi possível ler as informações do cabeçalho do arquivo."
             ) from erro
+
+        if self.__unidade_frequencia not in FATORES_FREQUENCIA_HZ:
+            raise ArquivoVnaInvalidoError(
+                "Unidade de frequência não reconhecida: "
+                f"{self.__unidade_frequencia!r}."
+            )
 
         self.__nome_banda = "Não reconhecida"
         if self.__frequencia_inicial >= 8 and self.__frequencia_final <= 12.4:

@@ -5,6 +5,7 @@ from typing import Any
 import numpy as np
 
 from src.interfaces.grafico import Grafico
+from src.utils.unidades import fator_frequencia_hz
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +56,7 @@ class GraficoReflectionLoss(Grafico, ABC):
         # Ajuste da Referencia de L1 e L2
         # [m] Espessura da amostra (Livro chama de L)
         d = espessura_amostra * 1e-3
+        fator_hz = fator_frequencia_hz(self._unidade_frequencia)
 
         # CONSTANTES
         C = 2.998e8  # [m/s] #velocidade da Luz no vacuo
@@ -77,9 +79,9 @@ class GraficoReflectionLoss(Grafico, ABC):
         for n, linha in enumerate(conteudo_arquivo_txt):
             dados = linha.split("\t")
             # frequencia
-            frequencia_ghz = float(dados[0])
-            frequencias_plotagem.append(frequencia_ghz)
-            frequencia_hz = frequencia_ghz * 1e9
+            frequencia = float(dados[0])  # na unidade informada pelo VNA
+            frequencias_plotagem.append(frequencia)
+            frequencia_hz = frequencia * fator_hz
 
             # Permissividade NRW
             ex = float(dados[1]) + 1j * float(dados[2])
@@ -94,6 +96,17 @@ class GraficoReflectionLoss(Grafico, ABC):
             permeabilidade_magnetica.append(ux)
 
             # *********************Calculo da Refletividade (RL)***************
+            # Modelo de camada única sobre placa metálica (curto-circuito):
+            #   Zin = Z0 * sqrt(mu/eps) * tanh(j * 2*pi*f*d/c * sqrt(mu*eps))
+            #   RL  = -20 * log10(|(Zin - Z0) / (Zin + Z0)|)
+            #
+            # Convenção de sinais (mantida intencionalmente): eps = e' + j*e''
+            # e mu = u' + j*u'', com e'' e u'' positivos como exportados pelo
+            # VNA. Com essa convenção, |(Zin - Z0)/(Zin + Z0)| é exatamente o
+            # inverso de |Gamma| calculado na convenção física
+            # eps = e' - j*e'' (que usa o complexo conjugado). Assim,
+            # -20*log10(...) = 20*log10(|Gamma|): a RL sai em dB negativos e
+            # o mínimo da curva indica a maior absorção.
             # Calcular impedância de entrada
             z = (
                 50
