@@ -1,95 +1,475 @@
-# Desenvolvimento de Interface Gráfica para Simulação de Perda por Reflexão de Materiais Absorvedores de Radiação Eletromagnética na Banda X
+# Graphical Interface for Simulating the Reflection Loss of Electromagnetic Radiation Absorbing Materials in the X-Band
 
-Iniciação Científica no Instituto Nacional de Pesquisas Espaciais (INPE), também
-apresentada como Trabalho de Graduação na FATEC.
+**English** | [Português](README.pt-BR.md)
 
-**Autor:** Lucas Barbosa Nascimento
-**Aplicação publicada:** https://lucasbnas435.pythonanywhere.com/
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Flask](https://img.shields.io/badge/flask-3.1-lightgrey)
+![Tests](https://img.shields.io/badge/tests-pytest-green)
 
-## Sobre
+A web application that turns the measurement file exported by a **Vector Network
+Analyzer (VNA)** into permittivity/permeability graphs and **Reflection Loss
+(RL)** simulations for radar absorbing materials (RAM), with downloadable data.
 
-Aplicação web que recebe o arquivo `.csv` exportado pelo VNA (Vector Network
-Analyzer) com a permissividade elétrica (ε) e a permeabilidade magnética (μ)
-de uma amostra, medidas pelo método de transmissão/reflexão, e gera:
+- **Live application:** https://lucasbnas435.pythonanywhere.com/
+- **Author:** Lucas Barbosa Nascimento
+- **Context:** Undergraduate research (Iniciação Científica, PIBIC/CNPq) at the
+  Instituto Nacional de Pesquisas Espaciais (INPE), also presented as the
+  Graduation Thesis (Trabalho de Graduação) at FATEC, and the subject of a
+  scientific paper. See [Documentation](#documentation).
 
-- os gráficos de ε', ε'', μ' e μ'' em função da frequência;
-- a Perda por Reflexão (RL) para a espessura da amostra informada no arquivo;
-- a RL para uma faixa de espessuras, indicando a espessura de menor RL;
-- a RL para uma espessura escolhida em um slider (gráfico dinâmico).
+---
 
-Todos os gráficos permitem baixar os dados em `.txt` (separados por TAB).
+## Table of contents
 
-A RL é calculada pelo modelo de camada única sobre placa metálica:
+1. [Overview](#overview)
+2. [Features](#features)
+3. [Scientific background](#scientific-background)
+4. [Input file format](#input-file-format)
+5. [Using the application](#using-the-application)
+6. [Downloaded files](#downloaded-files)
+7. [Getting started](#getting-started)
+8. [Configuration](#configuration)
+9. [Deployment](#deployment)
+10. [Tests](#tests)
+11. [Project structure](#project-structure)
+12. [Architecture](#architecture)
+13. [Limitations](#limitations)
+14. [Documentation](#documentation)
+15. [Acknowledgments](#acknowledgments)
+16. [License](#license)
+
+---
+
+## Overview
+
+Radar absorbing materials are characterized in the laboratory by measuring
+their complex relative **permittivity** (ε = ε' , ε'') and **permeability**
+(μ = μ' , μ'') with a VNA, using the transmission/reflection method in a
+waveguide. From these properties, the **Reflection Loss** of a metal-backed
+layer of the material can be simulated for any thickness, which tells how much
+of the incident wave the material absorbs at each frequency.
+
+Doing this by hand (spreadsheets, scripts) is slow and error-prone. This
+application lets a researcher upload the `.csv` file produced by the VNA
+software and, in a few clicks:
+
+- check the measurement metadata;
+- visualize ε and μ versus frequency;
+- simulate RL for the measured thickness, for a range of thicknesses or for a
+  thickness chosen interactively;
+- download every plotted curve as a text file.
+
+## Features
+
+| Feature | Description |
+| --- | --- |
+| File upload | Accepts the VNA `.csv` file, validates its structure and shows a clear message when the file is not in the expected format. |
+| Sample information | Cutoff frequency, sample holder length (offset), distance to sample, sample thickness, IFBW, power and the detected frequency band (X, Ku, K or Ka). |
+| μ and ε graph | ε', ε'', μ' and μ'' versus frequency, side by side. |
+| RL – fixed thickness | RL curve for the thickness recorded in the VNA file. |
+| RL – variable thickness | One RL curve per thickness, from a start to an end thickness (both included) with a given step, highlighting the thickness with the lowest RL. |
+| RL – dynamic thickness | RL curve for a thickness selected with a slider within a chosen range. |
+| Data download | `.txt` files (TAB-separated) for every graph; the variable-thickness graph is downloaded as a `.zip` with one file per thickness plus a combined file. |
+| Example file | A real VNA file can be downloaded from the upload page. |
+
+## Scientific background
+
+### Reflection Loss model
+
+The application uses the transmission-line model for a **single absorbing
+layer of thickness _d_ backed by a perfect conductor** (metal plate). The input
+impedance seen by the incident wave is
 
 ```
-Zin = Z0 · √(μ/ε) · tanh(j · 2πfd/c · √(μ·ε))
-RL  = −20 · log10 |(Zin − Z0) / (Zin + Z0)|   [dB],  com ε = ε' + jε'' e μ = μ' + jμ''
+Zin = Z0 · √(μr / εr) · tanh( j · (2π f d / c) · √(μr · εr) )
 ```
 
-Com essa convenção de sinais, a RL resulta em valores negativos, e o mínimo da
-curva indica a maior absorção (veja o comentário em
-`src/models/grafico_reflection_loss.py`).
+and the Reflection Loss, in decibels, is
 
-O texto completo do trabalho, a apresentação e o artigo estão na pasta `docs/`.
+```
+RL = −20 · log10 | (Zin − Z0) / (Zin + Z0) |
+```
 
-## Formato do arquivo de entrada
+where:
 
-O arquivo deve ser o `.csv` exportado pelo software do VNA, sem alterações:
-15 linhas de cabeçalho seguidas de 1601 pontos de medição (1616 linhas ao
-todo), com as colunas `frequency, e', e'', u', u''`. Há um exemplo em
-`src/static/files/exemplos/exemplo.csv`, que também pode ser baixado pela
-aplicação.
+| Symbol | Meaning |
+| --- | --- |
+| `εr = ε' + jε''` | complex relative permittivity measured by the VNA |
+| `μr = μ' + jμ''` | complex relative permeability measured by the VNA |
+| `f` | frequency (Hz), converted from the unit in the VNA file |
+| `d` | layer thickness (m), entered in mm |
+| `c` | speed of light in vacuum, 2.998 × 10⁸ m/s |
+| `Z0` | reference impedance (cancels out in the ratio) |
 
-## Como executar
+### Sign convention
 
-Requer Python 3.10 ou superior (testado com 3.13).
+ε'' and μ'' are used as positive values, exactly as exported by the VNA, with
+`εr = ε' + jε''` and `μr = μ' + jμ''`. With this convention the magnitude
+`|(Zin − Z0)/(Zin + Z0)|` is the inverse of the reflection coefficient |Γ|
+obtained with the physical convention `εr = ε' − jε''`, so the formula above
+yields exactly `20 · log10 |Γ|`. In practice:
+
+- RL values are **negative** (in dB);
+- the **lower** (more negative) the RL, the **more** the material absorbs;
+- the minimum of a curve indicates the frequency of maximum absorption.
+
+As a reference, RL = −10 dB means about 90% of the incident power is absorbed,
+and RL = −20 dB about 99%.
+
+This convention is documented in the code
+(`src/models/grafico_reflection_loss.py`) and is protected by a regression
+test.
+
+### Frequency bands
+
+The band shown on the information page is detected from the first and last
+measured frequencies (in GHz):
+
+| Band | Range |
+| --- | --- |
+| X | 8 – 12.4 GHz |
+| Ku | 12.4 – 18 GHz |
+| K | 18 – 26 GHz |
+| Ka | 26 – 40 GHz |
+
+Any other range is shown as "Não reconhecida" (not recognized).
+
+## Input file format
+
+The application reads the `.csv` file **exactly as exported by the VNA
+software** (Transmission Line and Free Space Method, Agilent/Keysight). The
+layout is fixed:
+
+- 15 header lines;
+- 1601 measurement points (lines 16 to 1616);
+- a final blank line;
+- 5 columns per point: `frequency, e', e'', u', u''`.
+
+Example (`src/static/files/exemplos/exemplo.csv`):
+
+```text
+Transmission Line And Free Space Method 15.1.16021801
+Agilent Technologies,N5230C,MY49000690,A.09.42.22
+
+Ch 1
+Ports:, 1 & 2
+Measurement Model:, Reflection/Transmission Mu and Epsilon
+Sample Holder Type:, Waveguide
+Cutoff Frequency:, 6.560010 GHz
+Sample Holder Length:, 9.700000 mm
+Distance to Sample:, 0.000000 mm
+Sample Thickness:, 2.300000 mm
+IFBW:, 300.000000 Hz
+Power:, 0.000000 dBm
+Date:,"Friday, January 01, 1988 03:02:12"
+frequency(GHz),e',e'',u',u''
+         8.2000,   3.8805,   0.1022,   1.0293,   0.0095
+         8.2026,   3.8779,   0.1004,   1.0388,   0.0136
+...
+```
+
+When a file does not follow this layout (wrong number of lines, different
+column header, unreadable header values, unsupported frequency unit or a data
+row without 5 numbers), the upload is rejected with a message that points to
+the problem (for example, "Linha 18 do arquivo não contém os 5 valores
+numéricos esperados.") and the file is discarded. Supported frequency units
+are Hz, kHz, MHz and GHz.
+
+## Using the application
+
+1. **Home** – shows the expected file format and a link to start.
+2. **Upload** (`/enviar-arquivo`) – select the VNA `.csv` file and send it. An
+   example file can be downloaded on this page.
+3. **Information** (`/informacoes`) – check the sample metadata and choose a
+   graph:
+   - **Step 2 – μ and ε:** permittivity and permeability versus frequency.
+   - **Step 3 – RL, fixed thickness:** uses the thickness from the file.
+   - **Step 4 – RL, variable thickness:** enter the start thickness, end
+     thickness and step (mm). Curves are plotted from start to end, both
+     included; if the end is not a multiple of the step, it is added as the
+     last curve (e.g. 1 to 2.5 mm with step 1 → 1.0, 2.0 and 2.5 mm). The page
+     shows the thickness whose curve reaches the lowest RL.
+   - **Step 5 – RL, dynamic:** enter a minimum and maximum thickness, then move
+     the slider (0.001 mm resolution); the graph is redrawn for each position.
+4. On any graph page, **"Baixar dados do gráfico"** downloads the plotted data.
+
+Input rules (invalid values return to the information page with a message):
+
+- thicknesses must be greater than 0 and at most 100 mm;
+- the start/minimum thickness must be smaller than the end/maximum thickness;
+- the step must be greater than 0;
+- the variable-thickness graph is limited to 50 curves;
+- decimal commas are accepted (`1,5` = `1.5`).
+
+Uploaded and generated files are kept for 24 hours by default. After that, the
+user is asked to upload the file again.
+
+## Downloaded files
+
+All files are UTF-8 text with TAB-separated columns.
+
+**μ and ε** – `mu_epsilon_<id>.txt` (values exactly as measured by the VNA):
+
+```text
+F(GHz)	e'	e''	mu'	mu''
+8.2000	3.8805	0.1022	1.0293	0.0095
+8.2026	3.8779	0.1004	1.0388	0.0136
+```
+
+**RL, fixed or dynamic thickness** – `<thickness>_mm.txt`:
+
+```text
+Frequência(GHz)	RL(dB)
+8.200000	-0.138910
+8.202600	-0.175641
+```
+
+**RL, variable thickness** – `<id>.zip` containing one `mm_<thickness>mm.txt`
+file per thickness (same format as above) and `todos.txt` with all curves:
+
+```text
+Freq(GHz)	1.0mm	2.0mm	3.0mm
+8.200000	-0.033141	-0.101860	-0.283081
+8.202600	-0.046006	-0.131774	-0.340373
+```
+
+## Getting started
+
+### Prerequisites
+
+- Python 3.10 or newer (tested with Python 3.13)
+- pip
+
+### Installation
 
 ```bash
+git clone <repository-url>
+cd ReflectionLossWeb
 python -m venv venv
-# Windows: venv\Scripts\activate    Linux/macOS: source venv/bin/activate
+```
+
+Activate the virtual environment:
+
+```bash
+# Windows (PowerShell)
+venv\Scripts\Activate.ps1
+# Linux / macOS
+source venv/bin/activate
+```
+
+Install the dependencies and create the configuration file:
+
+```bash
 pip install -r requirements.txt
-cp .env.example .env   # e preencha SECRET_KEY
+cp .env.example .env      # Windows: copy .env.example .env
+```
+
+Edit `.env` and set `SECRET_KEY` to a long random value, for example the output
+of `python -c "import secrets; print(secrets.token_hex(32))"`.
+
+### Running
+
+```bash
 flask --app src.app run
 ```
 
-Acesse http://127.0.0.1:5000. Para o modo de depuração, use
-`flask --app src.app run --debug`.
+Open http://127.0.0.1:5000. For auto-reload and the debugger during
+development:
 
-### Variáveis de ambiente
+```bash
+flask --app src.app run --debug
+```
 
-| Variável | Obrigatória | Descrição |
-| --- | --- | --- |
-| `SECRET_KEY` | Sim, em produção | Chave usada para assinar a sessão. Sem ela, uma chave temporária é gerada e as sessões se perdem ao reiniciar. |
-| `STATIC_FOLDER_PATH` | Não | Pasta `static` alternativa (padrão: `src/static`). Caminhos relativos partem de `src/`. |
-| `IDADE_MAXIMA_ARQUIVOS_HORAS` | Não | Horas até os arquivos enviados e gerados serem apagados (padrão: 24). |
-| `LOG_LEVEL` | Não | Nível de log (padrão: `INFO`). |
+Run the commands from the repository root, since the code imports the `src`
+package.
 
-### Implantação (PythonAnywhere)
+## Configuration
 
-No arquivo WSGI, importe a aplicação com `from src.app import app as application`.
+Settings are read from environment variables or from a `.env` file in the
+repository root.
 
-## Testes
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `SECRET_KEY` | Yes, in production | random temporary key | Signs the session cookie. Without it a temporary key is generated and sessions are lost whenever the server restarts. |
+| `STATIC_FOLDER_PATH` | No | `src/static` | Alternative static folder (CSS, images and generated files). Relative paths are resolved from `src/`. |
+| `IDADE_MAXIMA_ARQUIVOS_HORAS` | No | `24` | Hours after which uploaded and generated files are deleted. |
+| `LOG_LEVEL` | No | `INFO` | Logging level (`DEBUG`, `INFO`, `WARNING`, …). |
+
+The dependency versions are pinned in `requirements.txt`, and
+`requirements-dev.txt` adds the test dependencies.
+
+## Deployment
+
+The application runs on any WSGI server. On **PythonAnywhere**:
+
+1. Clone the repository and create a virtualenv with `requirements.txt`.
+2. In the *Web* tab, set the source code directory to the repository root and
+   the virtualenv path.
+3. In the WSGI configuration file, add the repository root to `sys.path` and
+   expose the application:
+
+   ```python
+   import sys
+   sys.path.insert(0, "/home/<user>/ReflectionLossWeb")
+
+   from src.app import app as application
+   ```
+
+4. Create the `.env` file (at least `SECRET_KEY`) in the repository root.
+5. Optionally map the URL `/static/` to `<repository>/src/static` in the
+   *Static files* section, so that static files are served directly.
+
+With other servers, for example Gunicorn: `gunicorn "src.app:app"`.
+
+## Tests
 
 ```bash
 pip install -r requirements-dev.txt
 pytest
 ```
 
-## Estrutura
+The suite (pytest, configured in `pytest.ini`) runs in a temporary static folder
+and covers:
 
+- **Models:** VNA file parsing and validation, txt generation, every graph
+  class, RL calculation and frequency-unit conversion.
+- **RL regression:** RL values and minima for the example file at 1.0, 2.3
+  and 4.0 mm, which must not change with refactorings
+  (`tests/models/test_regressao_rl.py`).
+- **Routes:** upload (valid, invalid, CSRF), redirects without an uploaded
+  file or after the data expired, every graph and download, zip contents,
+  input validation and HTTP errors.
+- **Services and utilities:** old-file cleanup, input validation, thickness
+  sequence and path resolution.
+
+## Project structure
+
+```text
+ReflectionLossWeb/
+├── docs/                         # thesis, presentation and paper (PDF)
+├── src/
+│   ├── app.py                    # create_app() and the WSGI "app" instance
+│   ├── exceptions.py             # ArquivoVnaInvalidoError, ParametroInvalidoError
+│   ├── controllers/
+│   │   ├── paginas.py            # / and /informacoes
+│   │   ├── arquivo.py            # upload and example-file download
+│   │   ├── graficos.py           # all graph and data-download routes
+│   │   ├── sessao.py             # session access and "file required" guard
+│   │   └── erros.py              # error handlers
+│   ├── forms/upload_file_form.py # Flask-WTF upload form
+│   ├── interfaces/grafico.py     # Grafico base class
+│   ├── models/
+│   │   ├── dados_vna.py          # reads and validates the VNA file
+│   │   ├── grafico_mu_epsilon.py
+│   │   ├── grafico_reflection_loss.py   # RL calculation and shared plotting
+│   │   ├── grafico_espessura_fixa.py
+│   │   ├── grafico_espessura_variavel.py
+│   │   └── grafico_espessura_dinamica.py
+│   ├── services/
+│   │   ├── zip_service.py        # zips the variable-thickness export
+│   │   └── limpeza_service.py    # deletes old uploaded/generated files
+│   ├── utils/
+│   │   ├── caminhos.py           # single source of file paths
+│   │   ├── espessuras.py         # thickness sequence (end included)
+│   │   ├── validacao.py          # user input validation
+│   │   ├── unidades.py           # frequency unit factors
+│   │   └── gerar_identificador.py
+│   ├── templates/                # Jinja2 pages
+│   └── static/
+│       ├── css/, images/         # styles and logos
+│       ├── files/exemplos/       # example VNA file
+│       └── files/…, images/graficos_gerados/   # generated at runtime
+├── tests/                        # pytest suite (models, controllers, services, utils)
+├── .env.example
+├── pytest.ini
+├── requirements.txt
+└── requirements-dev.txt
 ```
-src/
-  app.py            # create_app() e instância usada pelo servidor WSGI
-  controllers/      # rotas: paginas, arquivo (upload) e graficos; sessão e erros
-  models/           # leitura do arquivo do VNA e geração dos gráficos
-  interfaces/       # classe base Grafico
-  services/         # compactação (zip) e limpeza de arquivos antigos
-  utils/            # caminhos, validação de parâmetros, unidades
-  templates/, static/
-tests/              # testes de modelos, rotas, serviços e utilitários
-docs/               # TG, apresentação e artigo
+
+## Architecture
+
+### Request flow
+
+```text
+upload (.csv) ──► DadosVna: validate + read header + write .txt (5 columns)
+                     │
+                     ▼
+            session: file id + metadata
+                     │
+     ┌───────────────┼──────────────────┬────────────────────┐
+     ▼               ▼                  ▼                    ▼
+GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
+                  Fixa               Variavel            Dinamica
+     │               │                  │                    │
+     └──── PNG in static/images/graficos_gerados + .txt / .zip downloads
 ```
 
-## Agradecimentos
+### Routes
 
-PIBIC/CNPq, Processo Nº 101700/2024-5 — Instituto Nacional de Pesquisas Espaciais.
+| Method | URL | Description |
+| --- | --- | --- |
+| GET | `/` | Home page |
+| GET, POST | `/enviar-arquivo` | Upload form |
+| GET | `/arquivo/baixar-arquivo-exemplo` | Example VNA file |
+| GET | `/informacoes` | Sample information and graph options |
+| GET | `/grafico/mu-epsilon` | μ and ε graph |
+| GET | `/grafico/mu-epsilon/baixar-dados` | μ and ε data |
+| GET | `/grafico/rl-espessura-fixa` | RL, fixed thickness |
+| GET | `/grafico/rl-espessura-fixa/baixar-dados` | RL data, fixed thickness |
+| GET | `/grafico/rl-espessura-variavel?inicio=&fim=&passo=` | RL, variable thickness |
+| GET | `/grafico/rl-espessura-variavel/baixar-dados?inicio=&fim=&passo=` | Zip with the curves |
+| GET | `/grafico/rl-espessura-dinamica?inicio_slider=&fim_slider=&espessura_amostra=` | RL, dynamic thickness |
+| GET | `/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=` | RL data, dynamic thickness |
+
+### Design notes
+
+- **Application factory:** `create_app()` configures logging, the secret key,
+  CSRF protection (Flask-WTF), the folders and the blueprints; `src.app:app`
+  is the instance used by the WSGI server.
+- **Models:** `Grafico` provides the constructor, the txt reader (NumPy), and
+  figure saving. Graph-specific parameters are passed to the constructor, so
+  every graph exposes `plotar_grafico()` and `baixar_dados_grafico()` with the
+  same signature. `GraficoReflectionLoss` holds the vectorized RL calculation
+  and the shared plotting/export code.
+- **Plotting:** Matplotlib's object-oriented `Figure` API (no `pyplot`), which
+  is thread-safe and does not leak figures. Image URLs carry a timestamp to
+  avoid stale browser caches.
+- **Session:** a signed cookie stores only the file identifier and the
+  metadata shown on the information page; file paths are derived from the
+  identifier, and graph parameters travel in the query string.
+- **Errors:** invalid VNA files render an explanatory error page (HTTP 400);
+  invalid parameters redirect to the information page with a message; HTTP
+  errors keep their status code (404, 405…); unexpected errors are logged with
+  their traceback.
+- **Storage:** files are named after a UUID per upload and deleted after
+  `IDADE_MAXIMA_ARQUIVOS_HORAS` (checked on each upload).
+
+## Limitations
+
+- Only the file layout exported by the VNA software is supported (1601 points,
+  fixed header); edited or differently formatted files are rejected.
+- The RL model covers a **single layer** on a metal plate; multilayer
+  absorbers are not simulated.
+- Generated files are temporary (24 hours by default) and are not tied to
+  user accounts.
+- The interface is in Portuguese.
+
+## Documentation
+
+The `docs/` folder contains the academic documents that describe the project
+in detail:
+
+- [Graduation thesis (TG) – FATEC](docs/TG%20Lucas%20Nascimento.pdf)
+- [TG presentation](docs/Apresentacao%20TG2%20-%20Lucas%20Nascimento.pdf)
+- [Scientific paper](docs/Artigo%20UFERSA.pdf)
+
+## Acknowledgments
+
+This work was supported by **PIBIC/CNPq**, process nº 101700/2024-5, at the
+**Instituto Nacional de Pesquisas Espaciais (INPE)**, and developed as the
+Graduation Thesis at **FATEC**.
+
+## License
+
+No open-source license has been chosen yet; all rights reserved by the author.
+Contact the author before reusing this code.
