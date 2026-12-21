@@ -13,9 +13,12 @@ absorvedores de radiação eletromagnética (MARE/RAM), com download dos dados.
 
 - **Aplicação publicada:** https://lucasbnas435.pythonanywhere.com/
 - **Autor:** Lucas Barbosa Nascimento
+- **Orientadora:** Profa. Dra. Divani Barbosa Gavinier (FATEC Taubaté)
+- **Coorientador:** Prof. Dr. Maurício Ribeiro Baldan (INPE)
 - **Contexto:** Iniciação Científica (PIBIC/CNPq) no Instituto Nacional de
-  Pesquisas Espaciais (INPE), também apresentada como Trabalho de Graduação na
-  FATEC Taubaté e publicada como artigo revisado por pares na revista R4EM
+  Pesquisas Espaciais (INPE), também apresentada em dezembro de 2025 como
+  Trabalho de Graduação do curso de Tecnologia em Análise e Desenvolvimento de
+  Sistemas da FATEC Taubaté e publicada como artigo revisado por pares na revista R4EM
   (UFERSA), 2025 –
   [doi:10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025).
   Veja a seção [Documentação](#documentação).
@@ -36,10 +39,11 @@ absorvedores de radiação eletromagnética (MARE/RAM), com download dos dados.
 10. [Testes](#testes)
 11. [Estrutura do projeto](#estrutura-do-projeto)
 12. [Arquitetura](#arquitetura)
-13. [Limitações](#limitações)
-14. [Documentação](#documentação)
-15. [Agradecimentos](#agradecimentos)
-16. [Licença](#licença)
+13. [Requisitos do sistema](#requisitos-do-sistema)
+14. [Limitações](#limitações)
+15. [Documentação](#documentação)
+16. [Agradecimentos](#agradecimentos)
+17. [Licença](#licença)
 
 ---
 
@@ -82,8 +86,10 @@ e, em poucos cliques:
 
 As propriedades do material são medidas com um VNA acoplado a um guia de onda
 retangular (no trabalho publicado, um Keysight N5232A PNA-L com guia de onda
-WR-90). Uma placa metálica é posicionada atrás da amostra para refletir a onda
-incidente, e o VNA mede o parâmetro de espalhamento S11 (razão entre a onda
+WR-90, pertencente ao grupo MAPA – Materiais Avançados e Pesquisas
+Aeroespaciais – do INPE). A amostra é colocada no porta-amostra (offset) e uma
+placa metálica atrás dela reflete toda a onda incidente (modo TE10). O VNA
+mede o parâmetro de espalhamento S11 (razão entre a onda
 refletida e a incidente na porta 1). A partir dele, o software do VNA calcula a
 permissividade e a permeabilidade relativas complexas para cada frequência. Na
 Banda X (8,2 – 12,4 GHz) com 1601 pontos, a resolução é de 2,625 MHz entre os
@@ -458,6 +464,19 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 | GET | `/grafico/rl-espessura-dinamica?inicio_slider=&fim_slider=&espessura_amostra=` | RL, espessura dinâmica |
 | GET | `/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=` | Dados da RL, espessura dinâmica |
 
+### Evolução desde o TG
+
+O diagrama de componentes do TG (Figura 6) mostra a estrutura original, com um
+controller por rota. Desde então o código foi refatorado, mantendo as mesmas
+camadas MVC e as mesmas URLs:
+
+| No TG | Atualmente |
+| --- | --- |
+| 12 controllers (`home`, `informacoes`, `enviar_arquivo`, `baixar_arquivo_exemplo`, `plotar_*`, `baixar_*`) | 3 blueprints: `paginas`, `arquivo` e `graficos`, além de `sessao` e `erros` |
+| Models `dados_vna`, `grafico_*`, `grafico_reflection_loss` | Os mesmos models, com classe base comum e cálculo da RL vetorizado |
+| Views `base`, `home`, `tela_*`, `grafico_*` | Os mesmos templates |
+| Gráficos devolvidos para a página (diagrama de sequência) | Gráficos salvos em PNG e referenciados pela página |
+
 ### Decisões de projeto
 
 - **Application factory:** `create_app()` configura o logging, a chave
@@ -482,6 +501,44 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 - **Armazenamento:** os arquivos recebem o nome de um UUID por envio e são
   apagados após `IDADE_MAXIMA_ARQUIVOS_HORAS` (verificado a cada envio).
 
+## Requisitos do sistema
+
+O TG lista os requisitos funcionais e não funcionais que orientaram o
+desenvolvimento. Todos os requisitos funcionais estão implementados:
+
+1. Envio de um arquivo `.csv` com os dados do VNA (permissividade e
+   permeabilidade).
+2. Tela de envio com uma imagem representando o VNA e um botão para seleção
+   do arquivo.
+3. Cálculo da RL a partir da frequência e das partes reais e imaginárias de ε
+   e μ.
+4. Extração e exibição do cabeçalho do arquivo do VNA.
+5. Gráfico da permeabilidade magnética em função da frequência.
+6. Gráfico da permissividade elétrica em função da frequência.
+7. Gráfico de RL com a espessura informada no arquivo.
+8. Gráfico único com várias curvas de RL para espessuras escolhidas pelo
+   usuário.
+9. Gráfico interativo com controle deslizante para escolher a espessura.
+10. Valores mínimo e máximo do controle deslizante definidos pelo usuário.
+11. Botão no cabeçalho para a página de envio em todas as páginas.
+12. Botão no cabeçalho para a página inicial em todas as páginas.
+13. Página de informações com botões para escolher o tipo de gráfico.
+14. Botão para voltar à página de informações em todas as páginas de gráfico.
+
+Requisitos não funcionais e como este código os atende:
+
+| # | Requisito | Situação |
+| --- | --- | --- |
+| 1 | Disponível de segunda a sexta-feira, das 06:00 às 22:00 | Operacional (hospedagem) |
+| 2 | Aceitar apenas arquivos `.csv` | O formulário de envio só aceita `.csv`, e o conteúdo é validado |
+| 3 | Armazenar os envios com nomes gerados pelo sistema | UUID por envio |
+| 4 | A plotagem não deve consumir mais de 1 GB de RAM | Limite de 50 curvas por gráfico; as figuras são liberadas após serem salvas |
+| 5 | Excluir diariamente, às 23:50, os arquivos `.csv` e `.txt` armazenados | Arquivos com mais de `IDADE_MAXIMA_ARQUIVOS_HORAS` (24 h) são apagados a cada envio; uma tarefa agendada na hospedagem também pode ser usada |
+| 6 | Desenvolvido em Python 3.10 | Compatível com Python 3.10+ (testado com 3.13) |
+| 7 | Hospedado no PythonAnywhere | Veja [Implantação](#implantação) |
+| 8 | Os arquivos armazenados não devem exceder 512 MB | Arquivos antigos são limpos automaticamente |
+| 9 | Usar o microframework Flask | Flask 3.1 |
+
 ## Limitações
 
 - Só é suportada a estrutura de arquivo exportada pelo software do VNA (1601
@@ -495,11 +552,20 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 ## Documentação
 
 A pasta `docs/` contém os documentos acadêmicos que descrevem o projeto em
-detalhes:
+detalhes (em português):
 
-- [Trabalho de Graduação (TG) – FATEC](docs/TG%20Lucas%20Nascimento.pdf)
-- [Apresentação do TG](docs/Apresentacao%20TG2%20-%20Lucas%20Nascimento.pdf)
-- [Artigo científico](docs/Artigo%20UFERSA.pdf)
+- [**Trabalho de Graduação (TG)**](docs/TG%20Lucas%20Nascimento.pdf) –
+  *Desenvolvimento de Interface Gráfica para Simulação de Perda por Reflexão de
+  Materiais Absorvedores de Radiação Eletromagnética*, FATEC Taubaté, Tecnologia
+  em Análise e Desenvolvimento de Sistemas, 9 de dezembro de 2025 (33 páginas).
+  Aborda a motivação, a medição no VNA, as equações da RL, a arquitetura MVC,
+  os requisitos, os diagramas UML (caso de uso, sequência e componentes) e
+  todas as telas da aplicação.
+- [**Apresentação do TG**](docs/Apresentacao%20TG2%20-%20Lucas%20Nascimento.pdf) –
+  slides da defesa do TG (43 slides).
+- [**Artigo científico**](docs/Artigo%20UFERSA.pdf) – publicado na R4EM
+  (UFERSA), 2025 (12 páginas). Descreve a ferramenta, um estudo de caso com
+  ferrocarbonila e a validação com o FEKO.
 
 ### Como citar
 

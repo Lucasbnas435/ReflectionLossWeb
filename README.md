@@ -12,9 +12,12 @@ Analyzer (VNA)** into permittivity/permeability graphs and **Reflection Loss
 
 - **Live application:** https://lucasbnas435.pythonanywhere.com/
 - **Author:** Lucas Barbosa Nascimento
+- **Advisor:** Profa. Dra. Divani Barbosa Gavinier (FATEC Taubaté)
+- **Co-advisor:** Prof. Dr. Maurício Ribeiro Baldan (INPE)
 - **Context:** Undergraduate research (Iniciação Científica, PIBIC/CNPq) at the
-  Instituto Nacional de Pesquisas Espaciais (INPE), also presented as the
-  Graduation Thesis (Trabalho de Graduação) at FATEC Taubaté, and published
+  Instituto Nacional de Pesquisas Espaciais (INPE), also presented in December
+  2025 as the Graduation Thesis (Trabalho de Graduação) of the Systems Analysis
+  and Development technology degree at FATEC Taubaté, and published
   as a peer-reviewed paper in the journal R4EM (UFERSA), 2025 –
   [doi:10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025).
   See [Documentation](#documentation).
@@ -35,10 +38,11 @@ Analyzer (VNA)** into permittivity/permeability graphs and **Reflection Loss
 10. [Tests](#tests)
 11. [Project structure](#project-structure)
 12. [Architecture](#architecture)
-13. [Limitations](#limitations)
-14. [Documentation](#documentation)
-15. [Acknowledgments](#acknowledgments)
-16. [License](#license)
+13. [System requirements](#system-requirements)
+14. [Limitations](#limitations)
+15. [Documentation](#documentation)
+16. [Acknowledgments](#acknowledgments)
+17. [License](#license)
 
 ---
 
@@ -80,8 +84,10 @@ software and, in a few clicks:
 
 The material properties are measured with a VNA connected to a rectangular
 waveguide (in the published work, a Keysight N5232A PNA-L with a WR-90
-waveguide). A metal plate is placed behind the sample to reflect the incident
-wave, and the VNA measures the scattering parameter S11 (reflected/incident
+waveguide, owned by the MAPA group – Materiais Avançados e Pesquisas
+Aeroespaciais – at INPE). The sample is placed in the sample holder (offset)
+and a metal plate behind it reflects the whole incident wave (TE10 mode). The
+VNA measures the scattering parameter S11 (reflected/incident
 wave ratio at port 1). From it, the VNA software computes the complex relative
 permittivity and permeability for each frequency. In the X-band (8.2 – 12.4
 GHz) with 1601 points, the resolution is 2.625 MHz between points.
@@ -450,6 +456,19 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 | GET | `/grafico/rl-espessura-dinamica?inicio_slider=&fim_slider=&espessura_amostra=` | RL, dynamic thickness |
 | GET | `/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=` | RL data, dynamic thickness |
 
+### Evolution since the thesis
+
+The component diagram in the thesis (Figure 6) shows the original structure,
+with one controller per route. The code has since been refactored, keeping the
+same MVC layers and URLs:
+
+| In the thesis | Now |
+| --- | --- |
+| 12 controllers (`home`, `informacoes`, `enviar_arquivo`, `baixar_arquivo_exemplo`, `plotar_*`, `baixar_*`) | 3 blueprints: `paginas`, `arquivo` and `graficos`, plus `sessao` and `erros` |
+| Models `dados_vna`, `grafico_*`, `grafico_reflection_loss` | Same models, with a shared base class and vectorized RL calculation |
+| Views `base`, `home`, `tela_*`, `grafico_*` | Same templates |
+| Graphs returned to the page (sequence diagram) | Graphs saved as PNG and referenced by the page |
+
 ### Design notes
 
 - **Application factory:** `create_app()` configures logging, the secret key,
@@ -473,6 +492,41 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 - **Storage:** files are named after a UUID per upload and deleted after
   `IDADE_MAXIMA_ARQUIVOS_HORAS` (checked on each upload).
 
+## System requirements
+
+The thesis lists the functional and non-functional requirements that guided
+the development. All functional requirements are implemented:
+
+1. Upload of a `.csv` file with the VNA data (permittivity and permeability).
+2. Upload page with an image of the VNA setup and a file selection button.
+3. RL calculation from the frequency and the real and imaginary parts of ε
+   and μ.
+4. Extraction and display of the VNA file header.
+5. Graph of the magnetic permeability versus frequency.
+6. Graph of the electric permittivity versus frequency.
+7. RL graph for the thickness recorded in the file.
+8. Single graph with several RL curves for thicknesses chosen by the user.
+9. Interactive graph with a slider to choose the thickness.
+10. User-defined minimum and maximum slider values.
+11. Header button to the upload page on every page.
+12. Header button to the home page on every page.
+13. Information page with buttons to choose the graph type.
+14. Button to return to the information page on every graph page.
+
+Non-functional requirements and how this code meets them:
+
+| # | Requirement | Status |
+| --- | --- | --- |
+| 1 | Available Monday to Friday, 06:00–22:00 | Operational (hosting) |
+| 2 | Accept only `.csv` files | Upload form only accepts `.csv`, and the content is validated |
+| 3 | Store uploads under names generated by the system | UUID per upload |
+| 4 | Plotting must not use more than 1 GB of RAM | Limit of 50 curves per graph; figures are released after saving |
+| 5 | Delete the stored `.csv` and `.txt` files daily at 23:50 | Files older than `IDADE_MAXIMA_ARQUIVOS_HORAS` (24 h) are deleted on each upload; a scheduled task on the host can also be used |
+| 6 | Developed in Python 3.10 | Compatible with Python 3.10+ (tested with 3.13) |
+| 7 | Hosted on PythonAnywhere | See [Deployment](#deployment) |
+| 8 | Stored files must not exceed 512 MB | Old files are cleaned up automatically |
+| 9 | Use the Flask microframework | Flask 3.1 |
+
 ## Limitations
 
 - Only the file layout exported by the VNA software is supported (1601 points,
@@ -486,11 +540,20 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 ## Documentation
 
 The `docs/` folder contains the academic documents that describe the project
-in detail:
+in detail (in Portuguese):
 
-- [Graduation thesis (TG) – FATEC](docs/TG%20Lucas%20Nascimento.pdf)
-- [TG presentation](docs/Apresentacao%20TG2%20-%20Lucas%20Nascimento.pdf)
-- [Scientific paper](docs/Artigo%20UFERSA.pdf)
+- [**Graduation thesis (TG)**](docs/TG%20Lucas%20Nascimento.pdf) – *Desenvolvimento
+  de Interface Gráfica para Simulação de Perda por Reflexão de Materiais
+  Absorvedores de Radiação Eletromagnética*, FATEC Taubaté, Systems Analysis
+  and Development, December 9, 2025 (33 pages). Covers the motivation, the VNA
+  measurement, the RL equations, the MVC architecture, the requirements, UML
+  diagrams (use case, sequence and components) and every screen of the
+  application.
+- [**TG presentation**](docs/Apresentacao%20TG2%20-%20Lucas%20Nascimento.pdf) –
+  slides of the thesis defense (43 slides).
+- [**Scientific paper**](docs/Artigo%20UFERSA.pdf) – published in R4EM
+  (UFERSA), 2025 (12 pages). Describes the tool, a carbonyl iron case study and
+  the validation against FEKO.
 
 ### How to cite
 
