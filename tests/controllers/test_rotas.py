@@ -163,11 +163,12 @@ def test_zip_contem_apenas_a_faixa_pedida(client_com_arquivo):
     assert sorted(arquivo_zip.namelist()) == [
         "mm_1.0mm.txt",
         "mm_2.0mm.txt",
+        "mm_3.0mm.txt",
         "todos.txt",
     ]
     todos = arquivo_zip.read("todos.txt").decode("utf-8").splitlines()
-    assert todos[0] == "Freq(GHz)\t1.0mm\t2.0mm"
-    assert len(todos[1].split("\t")) == 3
+    assert todos[0] == "Freq(GHz)\t1.0mm\t2.0mm\t3.0mm"
+    assert len(todos[1].split("\t")) == 4
 
 
 @pytest.mark.parametrize(

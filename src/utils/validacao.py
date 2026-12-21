@@ -3,9 +3,8 @@
 import math
 from collections.abc import Mapping
 
-import numpy as np
-
 from src.exceptions import ParametroInvalidoError
+from src.utils.espessuras import quantidade_espessuras
 
 ESPESSURA_MAXIMA_MM = 100.0
 MAXIMO_CURVAS = 50
@@ -56,7 +55,7 @@ def validar_faixa_variavel(inicio: float, fim: float, passo: float) -> None:
     validar_faixa(inicio, fim, "Espessura inicial", "Espessura final")
     if passo <= 0:
         raise ParametroInvalidoError("“Variação” deve ser maior que 0.")
-    quantidade_curvas = len(np.arange(inicio, fim, passo))
+    quantidade_curvas = quantidade_espessuras(inicio, fim, passo)
     if quantidade_curvas > MAXIMO_CURVAS:
         raise ParametroInvalidoError(
             f"A faixa escolhida gera {quantidade_curvas} curvas; o máximo é "

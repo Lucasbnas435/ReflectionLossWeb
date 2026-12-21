@@ -2,16 +2,15 @@ import logging
 import shutil
 from typing import Any
 
-import numpy as np
-
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
 from src.utils.caminhos import pasta_saidas
+from src.utils.espessuras import gerar_espessuras
 
 logger = logging.getLogger(__name__)
 
 
 class GraficoEspessuraVariavel(GraficoReflectionLoss):
-    """RL para várias espessuras, de ``inicio`` a ``fim`` (exclusivo) com ``passo``."""
+    """RL para várias espessuras, de ``inicio`` a ``fim`` (inclusive) com ``passo``."""
 
     def __init__(
         self,
@@ -34,10 +33,7 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
         self._passo = passo
 
     def _espessuras(self) -> list[float]:
-        return [
-            round(float(espessura), 3)
-            for espessura in np.arange(self._inicio, self._fim, self._passo)
-        ]
+        return gerar_espessuras(self._inicio, self._fim, self._passo)
 
     def plotar_grafico(self) -> dict[str, Any]:
         dados_plotagem, espessura_menor_rl = self._plotar_curvas(
