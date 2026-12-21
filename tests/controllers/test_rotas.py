@@ -23,6 +23,23 @@ def test_home(client):
     assert "Analisador de Amostras VNA" in resposta.get_data(as_text=True)
 
 
+def test_pagina_sobre(client):
+    resposta = client.get("/sobre")
+    html = resposta.get_data(as_text=True)
+    assert resposta.status_code == 200
+    for autor in (
+        "Lucas Barbosa Nascimento",
+        "Divani Barbosa Gavinier",
+        "Maurício Ribeiro Baldan",
+    ):
+        assert autor in html
+    assert "10.21708/issn27635325.v7n1.a14204.2025" in html
+
+
+def test_cabecalho_tem_link_para_sobre(client):
+    assert 'href="/sobre"' in client.get("/").get_data(as_text=True)
+
+
 def test_rodape_pede_citacao_pelo_doi(client):
     html = client.get("/").get_data(as_text=True)
     assert (

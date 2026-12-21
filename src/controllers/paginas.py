@@ -14,3 +14,8 @@ def home():
 @requer_arquivo_enviado
 def informacoes():
     return render_template("tela_informacoes.html", **informacoes_arquivo())
+
+
+@paginas_bp.route("/sobre")
+def sobre():
+    return render_template("sobre.html")

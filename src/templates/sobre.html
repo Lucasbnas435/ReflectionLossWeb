@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Sobre - Analisador de Amostras VNA{% endblock %}
+
+{% block content %}
+    <article class="sobre">
+        <h1>Sobre o projeto</h1>
+        <p class="sobre-subtitulo">
+            Desenvolvimento de Interface Gráfica para Simulação de Perda por Reflexão
+            de Materiais Absorvedores de Radiação Eletromagnética
+        </p>
+
+        <section>
+            <h2>O que é</h2>
+            <p>
+                O <b>Analisador de Amostras VNA</b> é uma aplicação web gratuita que
+                auxilia pesquisadores no cálculo e na simulação da <b>Perda por Reflexão
+                (RL)</b> de Materiais Absorvedores de Radiação Eletromagnética (MARE).
+            </p>
+            <p>
+                A partir do arquivo exportado por um Analisador de Rede Vetorial (VNA),
+                com a permissividade elétrica (&epsilon;) e a permeabilidade magnética
+                (&mu;) medidas da amostra, a ferramenta gera gráficos dinâmicos e
+                interativos e permite baixar todos os dados calculados. Assim, o
+                pesquisador pode avaliar diferentes espessuras do material antes de
+                produzir amostras em laboratório, reduzindo custos e tempo de trabalho.
+            </p>
+        </section>
+
+        <section>
+            <h2>O que a ferramenta oferece</h2>
+            <ul>
+                <li>Conferência das informações da medição (frequência de corte, espessura da amostra, IFBW, potência e banda).</li>
+                <li>Gráficos de &epsilon;', &epsilon;'', &mu;' e &mu;'' em função da frequência.</li>
+                <li>Perda por Reflexão para a espessura medida.</li>
+                <li>Perda por Reflexão para uma faixa de espessuras, com destaque para a espessura de menor RL.</li>
+                <li>Perda por Reflexão dinâmica, com a espessura escolhida em um controle deslizante.</li>
+                <li>Download dos dados de todos os gráficos em arquivos de texto.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Como a Perda por Reflexão é calculada</h2>
+            <p>
+                O cálculo usa o modelo de linha de transmissão para uma camada única de
+                material de espessura <i>d</i> sobre uma placa metálica:
+            </p>
+            <div class="sobre-equacoes">
+                <p>RL (dB) = 20 log<sub>10</sub> | (Z &minus; Z<sub>0</sub>) / (Z + Z<sub>0</sub>) |</p>
+                <p>Z = Z<sub>0</sub> &radic;(&mu;<sub>r</sub> / &epsilon;<sub>r</sub>) tanh[ j (2&pi; f d / c) &radic;(&mu;<sub>r</sub> &epsilon;<sub>r</sub>) ]</p>
+            </div>
+            <p>
+                em que &epsilon;<sub>r</sub> e &mu;<sub>r</sub> são a permissividade e a
+                permeabilidade relativas complexas medidas pelo VNA, <i>f</i> é a
+                frequência, <i>c</i> é a velocidade da luz e Z<sub>0</sub> = 50 &Omega;.
+                Quanto mais negativa a RL, maior a absorção da onda pelo material.
+            </p>
+        </section>
+
+        <section>
+            <h2>Contexto acadêmico</h2>
+            <ul>
+                <li>
+                    Iniciação Científica no <b>Instituto Nacional de Pesquisas Espaciais (INPE)</b>,
+                    com bolsa PIBIC/CNPq (processo nº 101700/2024-5).
+                </li>
+                <li>
+                    Trabalho de Graduação do curso de Tecnologia em Análise e Desenvolvimento
+                    de Sistemas da <b>Faculdade de Tecnologia de Taubaté (FATEC Taubaté)</b>,
+                    apresentado em 2025.
+                </li>
+                <li>
+                    Artigo publicado na revista R4EM (UFERSA), v. 7, n. 1, p. 25&ndash;36, 2025:
+                    <i>Interface gráfica para simulação da perda por reflexão de materiais
+                    absorvedores de radiação eletromagnética</i>.
+                    DOI: <a href="https://doi.org/10.21708/issn27635325.v7n1.a14204.2025" class="link-download">10.21708/issn27635325.v7n1.a14204.2025</a>
+                </li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Autores</h2>
+            <div class="autores">
+                <div class="autor">
+                    <h3>Lucas Barbosa Nascimento</h3>
+                    <p class="autor-papel">Autor e desenvolvedor</p>
+                    <p>Bolsista de Iniciação Científica (PIBIC/CNPq) no INPE e autor do Trabalho de Graduação em Tecnologia em Análise e Desenvolvimento de Sistemas na FATEC Taubaté.</p>
+                </div>
+                <div class="autor">
+                    <h3>Profa. Dra. Divani Barbosa Gavinier</h3>
+                    <p class="autor-papel">Orientadora</p>
+                    <p>Faculdade de Tecnologia de Taubaté (FATEC Taubaté) &ndash; Centro Paula Souza.</p>
+                </div>
+                <div class="autor">
+                    <h3>Prof. Dr. Maurício Ribeiro Baldan</h3>
+                    <p class="autor-papel">Coorientador</p>
+                    <p>Instituto Nacional de Pesquisas Espaciais (INPE).</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Código-fonte</h2>
+            <p>
+                O código da aplicação está disponível no GitHub:
+                <a href="https://github.com/Lucasbnas435/ReflectionLossWeb" class="link-download">github.com/Lucasbnas435/ReflectionLossWeb</a>
+            </p>
+        </section>
+
+        <p class="sobre-acoes">
+            <a href="{{ url_for('arquivo.enviar_arquivo') }}" class="link-home">Começar uma análise</a>
+        </p>
+    </article>
+{% endblock %}

@@ -82,6 +82,7 @@ e, em poucos cliques:
 | RL – espessura dinâmica | Curva de RL para uma espessura escolhida em um slider, dentro de uma faixa definida. |
 | Download dos dados | Arquivos `.txt` (separados por TAB) para todos os gráficos; o gráfico de espessura variável é baixado como `.zip`, com um arquivo por espessura e um arquivo com todas as curvas. |
 | Arquivo de exemplo | Um arquivo real do VNA pode ser baixado na página de envio. |
+| Página Sobre | Apresenta o projeto, como a RL é calculada, o contexto acadêmico e os autores. |
 
 ## Fundamentação científica
 
@@ -219,7 +220,8 @@ unidades de frequência suportadas são Hz, kHz, MHz e GHz.
 
 ## Como usar a aplicação
 
-1. **Início** – mostra o formato esperado do arquivo e o link para começar.
+1. **Início** – mostra o formato esperado do arquivo e o link para começar. O
+   link **Sobre** no cabeçalho apresenta o projeto e seus autores.
 2. **Envio** (`/enviar-arquivo`) – selecione o `.csv` do VNA e envie. Um
    arquivo de exemplo pode ser baixado nesta página.
 3. **Informações** (`/informacoes`) – confira os metadados da amostra e
@@ -447,7 +449,7 @@ ReflectionLossWeb/
 │   ├── app.py                    # create_app() e a instância "app" do WSGI
 │   ├── exceptions.py             # ArquivoVnaInvalidoError, ParametroInvalidoError
 │   ├── controllers/
-│   │   ├── paginas.py            # / e /informacoes
+│   │   ├── paginas.py            # /, /sobre e /informacoes
 │   │   ├── arquivo.py            # envio e download do arquivo de exemplo
 │   │   ├── graficos.py           # todas as rotas de gráfico e download
 │   │   ├── sessao.py             # acesso à sessão e proteção "arquivo obrigatório"
@@ -510,6 +512,7 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 | GET | `/` | Página inicial |
 | GET, POST | `/enviar-arquivo` | Formulário de envio |
 | GET | `/arquivo/baixar-arquivo-exemplo` | Arquivo de exemplo do VNA |
+| GET | `/sobre` | Sobre o projeto e seus autores |
 | GET | `/informacoes` | Informações da amostra e opções de gráfico |
 | GET | `/grafico/mu-epsilon` | Gráfico de μ e ε |
 | GET | `/grafico/mu-epsilon/baixar-dados` | Dados de μ e ε |

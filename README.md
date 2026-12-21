@@ -80,6 +80,7 @@ software and, in a few clicks:
 | RL – dynamic thickness | RL curve for a thickness selected with a slider within a chosen range. |
 | Data download | `.txt` files (TAB-separated) for every graph; the variable-thickness graph is downloaded as a `.zip` with one file per thickness plus a combined file. |
 | Example file | A real VNA file can be downloaded from the upload page. |
+| About page | Presents the project, how RL is calculated, the academic context and the authors. |
 
 ## Scientific background
 
@@ -215,7 +216,8 @@ are Hz, kHz, MHz and GHz.
 
 ## Using the application
 
-1. **Home** – shows the expected file format and a link to start.
+1. **Home** – shows the expected file format and a link to start. The
+   **Sobre** (About) link in the header presents the project and its authors.
 2. **Upload** (`/enviar-arquivo`) – select the VNA `.csv` file and send it. An
    example file can be downloaded on this page.
 3. **Information** (`/informacoes`) – check the sample metadata and choose a
@@ -438,7 +440,7 @@ ReflectionLossWeb/
 │   ├── app.py                    # create_app() and the WSGI "app" instance
 │   ├── exceptions.py             # ArquivoVnaInvalidoError, ParametroInvalidoError
 │   ├── controllers/
-│   │   ├── paginas.py            # / and /informacoes
+│   │   ├── paginas.py            # /, /sobre and /informacoes
 │   │   ├── arquivo.py            # upload and example-file download
 │   │   ├── graficos.py           # all graph and data-download routes
 │   │   ├── sessao.py             # session access and "file required" guard
@@ -501,6 +503,7 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 | GET | `/` | Home page |
 | GET, POST | `/enviar-arquivo` | Upload form |
 | GET | `/arquivo/baixar-arquivo-exemplo` | Example VNA file |
+| GET | `/sobre` | About the project and its authors |
 | GET | `/informacoes` | Sample information and graph options |
 | GET | `/grafico/mu-epsilon` | μ and ε graph |
 | GET | `/grafico/mu-epsilon/baixar-dados` | μ and ε data |
