@@ -1,6 +1,6 @@
 from datetime import datetime
 
-import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 
 from src.utils.caminhos import pasta_graficos_gerados, pasta_saidas
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
@@ -21,12 +21,13 @@ class GraficoEspessuraDinamica(GraficoReflectionLoss):
         )
 
         print("Gerando gráfico de perda por reflexão com espessura dinâmica.")
-        fig = plt.figure(figsize=(10, 5))
-        plt.plot(frequencias_plotagem, s11_v, label=str(espessura_amostra))
-        plt.legend(title="Espessura (mm)")
-        plt.xlabel(f"Frequência ({self._unidade_frequencia})")
-        plt.ylabel("Perda por Reflexão (dB)")
-        plt.title(f"Arquivo: {self._nome_arquivo_csv}")
+        fig = Figure(figsize=(10, 5))
+        ax = fig.subplots()
+        ax.plot(frequencias_plotagem, s11_v, label=str(espessura_amostra))
+        ax.legend(title="Espessura (mm)")
+        ax.set_xlabel(f"Frequência ({self._unidade_frequencia})")
+        ax.set_ylabel("Perda por Reflexão (dB)")
+        ax.set_title(f"Arquivo: {self._nome_arquivo_csv}")
 
         nome_arquivo_imagem = (
             f"rl_epessura_dinamica_{self._identificador_arquivo}.png"

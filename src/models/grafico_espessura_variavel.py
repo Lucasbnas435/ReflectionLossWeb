@@ -1,6 +1,6 @@
 from datetime import datetime
 
-import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 import numpy as np
 
 from src.utils.caminhos import pasta_graficos_gerados, pasta_saidas
@@ -14,7 +14,8 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
         conteudo_arquivo_txt = self._ler_dados_arquivo_txt()
 
         print("Gerando gráfico de perda por reflexão com espessura variável.")
-        fig = plt.figure(figsize=(10, 5))
+        fig = Figure(figsize=(10, 5))
+        ax = fig.subplots()
 
         menor_rl_global = float("inf")
         espessura_menor_rl = float("inf")
@@ -33,13 +34,13 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
                 espessura_menor_rl = espessura
 
             # Dados para serem plotados em uma linha individual
-            plt.plot(frequencias_plotagem, s11_v, label=str(espessura))
+            ax.plot(frequencias_plotagem, s11_v, label=str(espessura))
 
         # Plotando grafico final com todas as linhas
-        plt.legend(title="Espessura (mm)")
-        plt.xlabel(f"Frequência ({self._unidade_frequencia})")
-        plt.ylabel("Perda por Reflexão (dB)")
-        plt.title(f"Arquivo: {self._nome_arquivo_csv}")
+        ax.legend(title="Espessura (mm)")
+        ax.set_xlabel(f"Frequência ({self._unidade_frequencia})")
+        ax.set_ylabel("Perda por Reflexão (dB)")
+        ax.set_title(f"Arquivo: {self._nome_arquivo_csv}")
 
         nome_arquivo_imagem = (
             f"rl_epessura_variavel_{self._identificador_arquivo}.png"

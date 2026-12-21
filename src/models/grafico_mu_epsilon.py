@@ -1,5 +1,4 @@
-
-import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 import numpy as np
 
 from src.utils.caminhos import pasta_graficos_gerados, pasta_saidas
@@ -42,30 +41,30 @@ class GraficoMuEpsilon(Grafico):
         )
 
         print("Iniciando plotagem do gráfico de permissividade elétrica")
-        fig = plt.figure(figsize=(10, 5))
+        fig = Figure(figsize=(10, 5))
         ax = fig.add_subplot(1, 2, 1)
-        plt.plot(frequencia, epsilon, label="\u03b5'")
-        plt.plot(frequencia, epsilon_prime, label="\u03b5''")
-        plt.xlabel(f"Frequência ({self._unidade_frequencia})")
-        plt.ylabel("Permissividade Elétrica Relativa (\u03b5\u1d63)")
-        plt.title(
+        ax.plot(frequencia, epsilon, label="\u03b5'")
+        ax.plot(frequencia, epsilon_prime, label="\u03b5''")
+        ax.set_xlabel(f"Frequência ({self._unidade_frequencia})")
+        ax.set_ylabel("Permissividade Elétrica Relativa (\u03b5\u1d63)")
+        ax.set_title(
             f"Arquivo: {self._nome_arquivo_csv}\nGráfico \u03b5' vs. \u03b5'' em função da Frequência"
         )
-        plt.legend()
-        plt.grid(True)
+        ax.legend()
+        ax.grid(True)
         print("Plotagem do gráfio de permissividade elétrica finalizada")
 
         print("Iniciando plotagem do gráfico de permeabilidade magnética")
         ax = fig.add_subplot(1, 2, 2)
-        plt.plot(frequencia, mu, label="\u00b5'")
-        plt.plot(frequencia, mu_prime, label="\u00b5''")
-        plt.xlabel(f"Frequência ({self._unidade_frequencia})")
-        plt.ylabel("Permeabilidade Magnética Relativa (\u00b5\u1d63)")
-        plt.title(
+        ax.plot(frequencia, mu, label="\u00b5'")
+        ax.plot(frequencia, mu_prime, label="\u00b5''")
+        ax.set_xlabel(f"Frequência ({self._unidade_frequencia})")
+        ax.set_ylabel("Permeabilidade Magnética Relativa (\u00b5\u1d63)")
+        ax.set_title(
             f"Arquivo: {self._nome_arquivo_csv}\nGráfico \u00b5' vs. \u00b5'' em função da Frequência"
         )
-        plt.legend()
-        plt.grid(True)
+        ax.legend()
+        ax.grid(True)
         print("Plotagem do gráfico de permeabilidade magnética finalizada")
 
         nome_arquivo_imagem = f"mi_epsilon_{self._identificador_arquivo}.png"
