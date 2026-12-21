@@ -73,8 +73,11 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
         )  # armazena as frequencias (valores x) do gráfico para gerar arquivo único
         s11_v_agrupadas = []  # armazena todos os valores de RL do gráfico
 
+        cabecalho_arquivo_agrupado = f"Freq({self._unidade_frequencia})"
+
         for espessura in np.arange(inicio, fim, passo):
             espessura = round(espessura, 3)
+            cabecalho_arquivo_agrupado += f"\t{espessura}mm"
             # Criando arquivo individual para cada espessura
             with open(
                 f"{pasta_arquivos_saida}/mm_{espessura}mm.txt",
@@ -98,7 +101,7 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
                 # Grava dados no arquivo individual
                 for frequencia, rl in zip(frequencias_plotagem, s11_v):
                     arquivo_grafico_individual.write(
-                        f"\n{frequencia:.6f}\t{rl:.2f}"
+                        f"\n{frequencia:.6f}\t{rl:.6f}"
                     )
 
         dados_grafico_agrupado = [frequencias_agrupamento] + s11_v_agrupadas
@@ -109,10 +112,11 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
             "w",
             encoding="utf-8",
         ) as arquivo_grafico_agrupado:
+            arquivo_grafico_agrupado.write(cabecalho_arquivo_agrupado + "\n")
             for linha in zip(*dados_grafico_agrupado):
                 valores = (float(valor) for valor in linha)
                 arquivo_grafico_agrupado.write(
-                    "  ".join(f"{v:.6f}" for v in valores) + "\n"
+                    "\t".join(f"{v:.6f}" for v in valores) + "\n"
                 )
 
         print(

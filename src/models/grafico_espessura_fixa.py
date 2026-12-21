@@ -80,7 +80,7 @@ class GraficoEspessuraFixa(GraficoReflectionLoss):
             )
 
             for frequencia, rl in zip(frequencias_plotagem, s11_v):
-                arquivo_dados_grafico.write(f"\n{frequencia:.6f}\t{rl:.2f}")
+                arquivo_dados_grafico.write(f"\n{frequencia:.6f}\t{rl:.6f}")
 
         print(
             "Arquivo com dados do gráfico de espessura fixa gerado com sucesso."
