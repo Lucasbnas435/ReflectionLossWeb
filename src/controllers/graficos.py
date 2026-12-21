@@ -3,9 +3,11 @@ import logging
 from flask import Blueprint, render_template, request, send_file, session
 
 from src.controllers.sessao import (
+    arquivo_enviado_disponivel,
     argumentos_grafico,
     espessura_amostra_csv,
     identificador_arquivo,
+    redirecionar_para_envio,
 )
 from src.models.grafico_espessura_dinamica import GraficoEspessuraDinamica
 from src.models.grafico_espessura_fixa import GraficoEspessuraFixa
@@ -22,6 +24,14 @@ from src.utils.validacao import (
 logger = logging.getLogger(__name__)
 
 graficos_bp = Blueprint("graficos", __name__, url_prefix="/grafico")
+
+
+@graficos_bp.before_request
+def exigir_arquivo_enviado():
+    """Todas as rotas de gráfico dependem de um arquivo já enviado."""
+    if not arquivo_enviado_disponivel():
+        return redirecionar_para_envio()
+    return None
 
 
 def _ler_faixa_variavel(origem) -> tuple[float, float, float]:

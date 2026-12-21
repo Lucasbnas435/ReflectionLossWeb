@@ -5,7 +5,9 @@ A sessão guarda apenas o identificador do arquivo enviado e os metadados
 exibidos na tela de informações; os caminhos são derivados do identificador.
 """
 
-from flask import session
+from functools import wraps
+
+from flask import flash, redirect, session, url_for
 
 from src.models.dados_vna import DadosVna
 from src.utils.caminhos import caminho_txt_gerado
@@ -66,3 +68,32 @@ def argumentos_grafico() -> dict:
         "unidade_frequencia": session.get("unidade_frequencia", ""),
         "identificador_arquivo": identificador,
     }
+
+
+def arquivo_enviado_disponivel() -> bool:
+    """Indica se há um arquivo enviado na sessão cujos dados ainda existem."""
+    identificador = identificador_arquivo()
+    return bool(identificador) and caminho_txt_gerado(identificador).exists()
+
+
+def redirecionar_para_envio():
+    if identificador_arquivo():
+        flash(
+            "Os dados do arquivo enviado expiraram. Envie o arquivo novamente.",
+            "erro",
+        )
+    else:
+        flash("Envie um arquivo CSV do VNA para começar.", "erro")
+    return redirect(url_for("arquivo.enviar_arquivo"))
+
+
+def requer_arquivo_enviado(view):
+    """Redireciona para o envio de arquivo quando não há arquivo na sessão."""
+
+    @wraps(view)
+    def view_protegida(*args, **kwargs):
+        if not arquivo_enviado_disponivel():
+            return redirecionar_para_envio()
+        return view(*args, **kwargs)
+
+    return view_protegida
