@@ -1,9 +1,12 @@
+import logging
 from abc import ABC, abstractmethod
 from typing import Any
 
 import numpy as np
 
 from src.interfaces.grafico import Grafico
+
+logger = logging.getLogger(__name__)
 
 
 class GraficoReflectionLoss(Grafico, ABC):
@@ -39,7 +42,7 @@ class GraficoReflectionLoss(Grafico, ABC):
         Returns:
             list[str]: Lista em que cada elemento é uma linha do arquivo txt.
         """
-        print(
+        logger.info(
             "Lendo dados do arquivo txt para cálculo da Perda por Reflexão (RL)."
         )
         with open(self._caminho_arquivo_txt, "r") as arquivo_txt:
@@ -48,7 +51,7 @@ class GraficoReflectionLoss(Grafico, ABC):
     def _calcular_rl(
         self, conteudo_arquivo_txt: list[str], espessura_amostra: float
     ) -> tuple[list[float], list[float]]:
-        print("Iniciando cálculo da Perda por Reflexão (RL).")
+        logger.info("Iniciando cálculo da Perda por Reflexão (RL).")
         # Ajuste da Referencia de L1 e L2
         # [m] Espessura da amostra (Livro chama de L)
         d = espessura_amostra * 1e-3
@@ -109,7 +112,7 @@ class GraficoReflectionLoss(Grafico, ABC):
             )  # [dB] somente para voltagem
             s11_v.append(round(db, 5))
 
-        print("Cálculo da Perda por Reflexão (RL) finalizado.")
+        logger.info("Cálculo da Perda por Reflexão (RL) finalizado.")
         return frequencias_plotagem, s11_v
 
     @abstractmethod

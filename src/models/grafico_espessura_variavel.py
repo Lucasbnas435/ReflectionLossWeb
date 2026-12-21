@@ -1,3 +1,4 @@
+import logging
 import shutil
 from datetime import datetime
 
@@ -7,6 +8,8 @@ import numpy as np
 from src.utils.caminhos import pasta_graficos_gerados, pasta_saidas
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
 
+logger = logging.getLogger(__name__)
+
 
 class GraficoEspessuraVariavel(GraficoReflectionLoss):
     def plotar_grafico(
@@ -14,7 +17,7 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
     ):
         conteudo_arquivo_txt = self._ler_dados_arquivo_txt()
 
-        print("Gerando gráfico de perda por reflexão com espessura variável.")
+        logger.info("Gerando gráfico de perda por reflexão com espessura variável.")
         fig = Figure(figsize=(10, 5))
         ax = fig.subplots()
 
@@ -48,7 +51,7 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
         )
         caminho_imagem = str(pasta_graficos_gerados() / nome_arquivo_imagem)
         fig.savefig(caminho_imagem)
-        print("Gráfico de espessura variável gerado com sucesso.")
+        logger.info("Gráfico de espessura variável gerado com sucesso.")
 
         dados_plotagem = {
             "espessura_menor_rl": espessura_menor_rl,
@@ -64,7 +67,7 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
         fim: float = 10.0,
         passo: float = 1.0,
     ):
-        print(
+        logger.info(
             "Gerando arquivo com dados do gráfico de espessura variável para download."
         )
         # Pasta exclusiva desta exportação, recriada a cada download, para que o
@@ -127,7 +130,7 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
                     "\t".join(f"{v:.6f}" for v in valores) + "\n"
                 )
 
-        print(
+        logger.info(
             "Arquivo com dados do gráfico de espessura variável gerado com sucesso."
         )
         return pasta_arquivos_saida

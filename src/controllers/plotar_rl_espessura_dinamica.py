@@ -1,6 +1,9 @@
+import logging
 from flask import Blueprint, render_template, request, session
 
 from src.models.grafico_espessura_dinamica import GraficoEspessuraDinamica
+
+logger = logging.getLogger(__name__)
 
 plotar_rl_espessura_dinamica_bp = Blueprint(
     "plotar_rl_espessura_dinamica", __name__, url_prefix="/grafico"
@@ -11,7 +14,7 @@ plotar_rl_espessura_dinamica_bp = Blueprint(
     "/rl-espessura-dinamica", methods=["GET", "POST"]
 )
 def plotar_rl_espessura_dinamica():
-    print("Rota para plotagem do gráfico de espessura dinâmica acessada.")
+    logger.info("Rota para plotagem do gráfico de espessura dinâmica acessada.")
     espessura_amostra = float(request.form.get("espessura_amostra", 1.0))
 
     # Armazena na sessão para que a rota de baixar dados possa usar os valores

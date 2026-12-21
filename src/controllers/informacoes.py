@@ -1,4 +1,7 @@
+import logging
 from flask import Blueprint, render_template, session
+
+logger = logging.getLogger(__name__)
 
 informacoes_bp = Blueprint("informacoes", __name__)
 
@@ -20,7 +23,7 @@ def informacoes():
         "power": session.get("power", ""),
         "nome_banda": session.get("nome_banda", ""),
     }
-    print(
+    logger.info(
         f"Informações do arquivo extraídas da sessão: {informacoes_extraidas}"
     )
     return render_template("tela_informacoes.html", **informacoes_extraidas)

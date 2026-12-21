@@ -1,7 +1,10 @@
+import logging
 from matplotlib.figure import Figure
 
 from src.utils.caminhos import pasta_graficos_gerados, pasta_saidas
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
+
+logger = logging.getLogger(__name__)
 
 
 class GraficoEspessuraFixa(GraficoReflectionLoss):
@@ -29,7 +32,7 @@ class GraficoEspessuraFixa(GraficoReflectionLoss):
             espessura_amostra=self._espessura_amostra,
         )
 
-        print("Gerando gráfico de perda por reflexão com espessura fixa.")
+        logger.info("Gerando gráfico de perda por reflexão com espessura fixa.")
         fig = Figure(figsize=(10, 5))
         ax = fig.subplots()
         ax.plot(
@@ -46,7 +49,7 @@ class GraficoEspessuraFixa(GraficoReflectionLoss):
 
         caminho_imagem = str(pasta_graficos_gerados() / nome_arquivo_imagem)
         fig.savefig(caminho_imagem)
-        print("Gráfico de espessura fixa gerado com sucesso.")
+        logger.info("Gráfico de espessura fixa gerado com sucesso.")
 
         dados_plotagem = {
             "caminho_imagem": caminho_imagem,
@@ -55,7 +58,7 @@ class GraficoEspessuraFixa(GraficoReflectionLoss):
         return dados_plotagem
 
     def baixar_dados_grafico(self):
-        print(
+        logger.info(
             "Gerando arquivo com dados do gráfico de espessura fixa para download."
         )
         pasta_arquivo = str(pasta_saidas(self._identificador_arquivo))
@@ -81,7 +84,7 @@ class GraficoEspessuraFixa(GraficoReflectionLoss):
             for frequencia, rl in zip(frequencias_plotagem, s11_v):
                 arquivo_dados_grafico.write(f"\n{frequencia:.6f}\t{rl:.6f}")
 
-        print(
+        logger.info(
             "Arquivo com dados do gráfico de espessura fixa gerado com sucesso."
         )
         return caminho_arquivo

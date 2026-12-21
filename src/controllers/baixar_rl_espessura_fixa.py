@@ -1,6 +1,9 @@
+import logging
 from flask import Blueprint, send_file, session
 
 from src.models.grafico_espessura_fixa import GraficoEspessuraFixa
+
+logger = logging.getLogger(__name__)
 
 baixar_rl_espessura_fixa_bp = Blueprint(
     "baixar_rl_espessura_fixa", __name__, url_prefix="/grafico"
@@ -11,7 +14,7 @@ baixar_rl_espessura_fixa_bp = Blueprint(
     "/rl-espessura-fixa/baixar-dados", methods=["GET", "POST"]
 )
 def baixar_rl_espessura_fixa():
-    print("Iniciando download dos dados de RL para espessura fixa.")
+    logger.info("Iniciando download dos dados de RL para espessura fixa.")
     espessura_amostra = session.get("espessura_amostra", 1.0)
 
     grafico_espessura_fixa = GraficoEspessuraFixa(

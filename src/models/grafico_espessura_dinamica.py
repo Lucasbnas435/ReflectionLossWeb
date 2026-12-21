@@ -1,9 +1,12 @@
+import logging
 from datetime import datetime
 
 from matplotlib.figure import Figure
 
 from src.utils.caminhos import pasta_graficos_gerados, pasta_saidas
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
+
+logger = logging.getLogger(__name__)
 
 
 class GraficoEspessuraDinamica(GraficoReflectionLoss):
@@ -20,7 +23,7 @@ class GraficoEspessuraDinamica(GraficoReflectionLoss):
             espessura_amostra=espessura_amostra,
         )
 
-        print("Gerando gráfico de perda por reflexão com espessura dinâmica.")
+        logger.info("Gerando gráfico de perda por reflexão com espessura dinâmica.")
         fig = Figure(figsize=(10, 5))
         ax = fig.subplots()
         ax.plot(frequencias_plotagem, s11_v, label=str(espessura_amostra))
@@ -35,7 +38,7 @@ class GraficoEspessuraDinamica(GraficoReflectionLoss):
 
         caminho_imagem = str(pasta_graficos_gerados() / nome_arquivo_imagem)
         fig.savefig(caminho_imagem)
-        print("Gráfico de espessura dinâmica gerado com sucesso.")
+        logger.info("Gráfico de espessura dinâmica gerado com sucesso.")
 
         dados_plotagem = {
             "caminho_imagem": caminho_imagem,
@@ -51,7 +54,7 @@ class GraficoEspessuraDinamica(GraficoReflectionLoss):
         self,
         espessura_amostra: float = 1.0,
     ):
-        print(
+        logger.info(
             "Gerando arquivo com dados do gráfico de espessura dinâmica para download."
         )
         pasta_arquivo = str(pasta_saidas(self._identificador_arquivo))
@@ -77,7 +80,7 @@ class GraficoEspessuraDinamica(GraficoReflectionLoss):
 
             for frequencia, rl in zip(frequencias_plotagem, s11_v):
                 arquivo_dados_grafico.write(f"\n{frequencia:.6f}\t{rl:.6f}")
-        print(
+        logger.info(
             "Arquivo com dados do gráfico de espessura dinâmica gerado com sucesso."
         )
         return caminho_arquivo

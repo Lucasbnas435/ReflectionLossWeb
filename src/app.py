@@ -1,31 +1,48 @@
+import logging
 import os
+import secrets
 
 from dotenv import load_dotenv
-from flask import Flask, render_template
+from flask import Flask
 
 from src.controllers import register_controllers
-from src.exceptions import ArquivoVnaInvalidoError
+from src.controllers.erros import registrar_tratadores_erro
 from src.utils.caminhos import garantir_pastas, pasta_static
 
-load_dotenv()
-
-app = Flask(__name__, static_folder=str(pasta_static()))
-app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
-garantir_pastas()
-register_controllers(app)
+logger = logging.getLogger(__name__)
 
 
-@app.errorhandler(ArquivoVnaInvalidoError)
-def arquivo_invalido_handler(error):
-    print(f"Arquivo enviado inválido: {error}")
-    return render_template("tela_erro.html", detalhe=str(error)), 400
+def create_app(config: dict | None = None) -> Flask:
+    """Cria e configura a aplicação Flask."""
+    load_dotenv()
+    logging.basicConfig(
+        level=os.getenv("LOG_LEVEL", "INFO"),
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+
+    app = Flask(__name__, static_folder=str(pasta_static()))
+
+    secret_key = os.getenv("SECRET_KEY")
+    if not secret_key:
+        logger.warning(
+            "SECRET_KEY não definida: usando uma chave temporária. "
+            "As sessões serão perdidas quando o servidor reiniciar."
+        )
+        secret_key = secrets.token_hex(32)
+    app.config["SECRET_KEY"] = secret_key
+
+    if config:
+        app.config.update(config)
+
+    garantir_pastas()
+    register_controllers(app)
+    registrar_tratadores_erro(app)
+    return app
 
 
-@app.errorhandler(Exception)
-def error_handler(error):
-    print(f"Ocorreu um erro: {str(error)}")
-    return render_template("tela_erro.html"), 500
+# Instância usada pelo servidor WSGI (ex.: PythonAnywhere)
+app = create_app()
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1")

@@ -1,8 +1,11 @@
+import logging
 from matplotlib.figure import Figure
 import numpy as np
 
 from src.utils.caminhos import pasta_graficos_gerados, pasta_saidas
 from src.interfaces.grafico import Grafico
+
+logger = logging.getLogger(__name__)
 
 
 class GraficoMuEpsilon(Grafico):
@@ -19,14 +22,14 @@ class GraficoMuEpsilon(Grafico):
         self._identificador_arquivo = identificador_arquivo
 
     def _ler_dados_arquivo_txt(self) -> tuple:
-        print("Lendo dados do arquivo txt para plotar mu e epsilon.")
+        logger.info("Lendo dados do arquivo txt para plotar mu e epsilon.")
         try:
             dados = np.loadtxt(self._caminho_arquivo_txt)
         except Exception as e:
-            print(f"Erro ao ler arquivo txt para plotar mu e epsilon: {e}")
+            logger.info(f"Erro ao ler arquivo txt para plotar mu e epsilon: {e}")
             raise
 
-        print("Extraindo dados de mu e epsilon")
+        logger.info("Extraindo dados de mu e epsilon")
         frequencia = dados[:, 0]
         epsilon = dados[:, 1]
         epsilon_prime = dados[:, 2]
@@ -40,7 +43,7 @@ class GraficoMuEpsilon(Grafico):
             self._ler_dados_arquivo_txt()
         )
 
-        print("Iniciando plotagem do gráfico de permissividade elétrica")
+        logger.info("Iniciando plotagem do gráfico de permissividade elétrica")
         fig = Figure(figsize=(10, 5))
         ax = fig.add_subplot(1, 2, 1)
         ax.plot(frequencia, epsilon, label="\u03b5'")
@@ -52,9 +55,9 @@ class GraficoMuEpsilon(Grafico):
         )
         ax.legend()
         ax.grid(True)
-        print("Plotagem do gráfio de permissividade elétrica finalizada")
+        logger.info("Plotagem do gráfio de permissividade elétrica finalizada")
 
-        print("Iniciando plotagem do gráfico de permeabilidade magnética")
+        logger.info("Iniciando plotagem do gráfico de permeabilidade magnética")
         ax = fig.add_subplot(1, 2, 2)
         ax.plot(frequencia, mu, label="\u00b5'")
         ax.plot(frequencia, mu_prime, label="\u00b5''")
@@ -65,7 +68,7 @@ class GraficoMuEpsilon(Grafico):
         )
         ax.legend()
         ax.grid(True)
-        print("Plotagem do gráfico de permeabilidade magnética finalizada")
+        logger.info("Plotagem do gráfico de permeabilidade magnética finalizada")
 
         nome_arquivo_imagem = f"mi_epsilon_{self._identificador_arquivo}.png"
         caminho_imagem = str(pasta_graficos_gerados() / nome_arquivo_imagem)
@@ -78,7 +81,7 @@ class GraficoMuEpsilon(Grafico):
         return dados_plotagem
 
     def baixar_dados_grafico(self):
-        print(
+        logger.info(
             "Gerando arquivo com dados do gráfico de permeabilidade magnética e permissividade elétrica para download."
         )
         pasta_arquivo = str(pasta_saidas(self._identificador_arquivo))
@@ -101,7 +104,7 @@ class GraficoMuEpsilon(Grafico):
             )
             arquivo_dados_grafico.writelines(linhas)
 
-        print(
+        logger.info(
             "Arquivo com dados do gráfico de permeabilidade magnética e permissividade elétrica gerado com sucesso."
         )
         return caminho_arquivo

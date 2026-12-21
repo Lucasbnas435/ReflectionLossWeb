@@ -1,7 +1,10 @@
+import logging
 from flask import Blueprint, send_file, session
 
 from src.models.grafico_espessura_variavel import GraficoEspessuraVariavel
 from src.services.zip_service import compactar_pasta
+
+logger = logging.getLogger(__name__)
 
 baixar_rl_espessura_variavel_bp = Blueprint(
     "baixar_rl_espessura_variavel", __name__, url_prefix="/grafico"
@@ -12,7 +15,7 @@ baixar_rl_espessura_variavel_bp = Blueprint(
     "/rl-espessura-variavel/baixar-dados", methods=["GET", "POST"]
 )
 def baixar_rl_espessura_variavel():
-    print("Iniciando download dos dados de RL para espessura variável.")
+    logger.info("Iniciando download dos dados de RL para espessura variável.")
     identificador_arquivo = session.get("identificador_arquivo", "")
 
     grafico_espessura_variavel = GraficoEspessuraVariavel(

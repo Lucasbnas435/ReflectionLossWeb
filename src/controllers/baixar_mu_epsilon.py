@@ -1,6 +1,9 @@
+import logging
 from flask import Blueprint, send_file, session
 
 from src.models.grafico_mu_epsilon import GraficoMuEpsilon
+
+logger = logging.getLogger(__name__)
 
 baixar_mu_epsilon_bp = Blueprint(
     "baixar_mu_epsilon", __name__, url_prefix="/grafico"
@@ -11,7 +14,7 @@ baixar_mu_epsilon_bp = Blueprint(
     "/mu-epsilon/baixar-dados", methods=["GET", "POST"]
 )
 def baixar_mu_epsilon():
-    print("Iniciando download dos dados de mu e epsilon.")
+    logger.info("Iniciando download dos dados de mu e epsilon.")
     identificador_arquivo = session.get("identificador_arquivo", "")
 
     grafico_mu_epsilon = GraficoMuEpsilon(

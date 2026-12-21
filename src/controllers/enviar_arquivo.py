@@ -1,3 +1,4 @@
+import logging
 from flask import (
     Blueprint,
     redirect,
@@ -12,16 +13,18 @@ from src.models.dados_vna import DadosVna
 from src.utils.caminhos import caminho_csv_enviado
 from src.utils.gerar_identificador import gerar_identificador
 
+logger = logging.getLogger(__name__)
+
 enviar_arquivo_bp = Blueprint("enviar_arquivo", __name__)
 
 
 @enviar_arquivo_bp.route("/enviar-arquivo", methods=["GET", "POST"])
 def enviar_arquivo():
-    print("Rota para envio de arquivo acessada.")
+    logger.info("Rota para envio de arquivo acessada.")
     form = UploadFileForm()
 
     if form.validate_on_submit():
-        print("Arquivo recebido com sucesso.")
+        logger.info("Arquivo recebido com sucesso.")
         arquivo = form.file.data
         identificador_arquivo = gerar_identificador()
         arquivo.save(caminho_csv_enviado(identificador_arquivo))
