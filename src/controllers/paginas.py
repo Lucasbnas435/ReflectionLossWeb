@@ -10,7 +10,7 @@ def home():
     return render_template("home.html")
 
 
-@paginas_bp.route("/informacoes", methods=["GET", "POST"])
+@paginas_bp.route("/informacoes")
 @requer_arquivo_enviado
 def informacoes():
     return render_template("tela_informacoes.html", **informacoes_arquivo())

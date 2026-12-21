@@ -1,6 +1,7 @@
 import logging
 
 from flask import Flask, flash, redirect, render_template, url_for
+from flask_wtf.csrf import CSRFError
 from werkzeug.exceptions import HTTPException
 
 from src.exceptions import ArquivoVnaInvalidoError, ParametroInvalidoError
@@ -30,6 +31,15 @@ def registrar_tratadores_erro(app: Flask) -> None:
         logger.info("Parâmetro inválido: %s", erro)
         flash(str(erro), "erro")
         return redirect(url_for("paginas.informacoes"))
+
+    @app.errorhandler(CSRFError)
+    def formulario_expirado(erro):
+        logger.info("Falha na verificação CSRF: %s", erro.description)
+        flash(
+            "O formulário expirou. Selecione o arquivo e envie novamente.",
+            "erro",
+        )
+        return redirect(url_for("arquivo.enviar_arquivo"))
 
     @app.errorhandler(HTTPException)
     def erro_http(erro: HTTPException):

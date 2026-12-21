@@ -43,7 +43,7 @@ def enviar_arquivo():
     return render_template("tela_envio_de_arquivo.html", form=form)
 
 
-@arquivo_bp.route("/arquivo/baixar-arquivo-exemplo", methods=["GET", "POST"])
+@arquivo_bp.route("/arquivo/baixar-arquivo-exemplo")
 def baixar_arquivo_exemplo():
     return send_file(
         caminho_arquivo_exemplo(),

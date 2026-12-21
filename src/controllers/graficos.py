@@ -1,6 +1,6 @@
 import logging
 
-from flask import Blueprint, render_template, request, send_file, session
+from flask import Blueprint, render_template, request, send_file
 
 from src.controllers.sessao import (
     arquivo_enviado_disponivel,
@@ -45,13 +45,13 @@ def _ler_faixa_variavel(origem) -> tuple[float, float, float]:
 # --- Permeabilidade (mu) e permissividade (epsilon) -------------------------
 
 
-@graficos_bp.route("/mu-epsilon", methods=["GET", "POST"])
+@graficos_bp.route("/mu-epsilon")
 def plotar_mu_epsilon():
     grafico = GraficoMuEpsilon(**argumentos_grafico())
     return render_template("grafico_mu_epsilon.html", **grafico.plotar_grafico())
 
 
-@graficos_bp.route("/mu-epsilon/baixar-dados", methods=["GET", "POST"])
+@graficos_bp.route("/mu-epsilon/baixar-dados")
 def baixar_mu_epsilon():
     grafico = GraficoMuEpsilon(**argumentos_grafico())
     return send_file(
@@ -64,7 +64,7 @@ def baixar_mu_epsilon():
 # --- Perda por reflexão com espessura fixa ----------------------------------
 
 
-@graficos_bp.route("/rl-espessura-fixa", methods=["GET", "POST"])
+@graficos_bp.route("/rl-espessura-fixa")
 def plotar_rl_espessura_fixa():
     grafico = GraficoEspessuraFixa(
         **argumentos_grafico(), espessura_amostra=espessura_amostra_csv()
@@ -74,7 +74,7 @@ def plotar_rl_espessura_fixa():
     )
 
 
-@graficos_bp.route("/rl-espessura-fixa/baixar-dados", methods=["GET", "POST"])
+@graficos_bp.route("/rl-espessura-fixa/baixar-dados")
 def baixar_rl_espessura_fixa():
     espessura_amostra = espessura_amostra_csv()
     grafico = GraficoEspessuraFixa(
@@ -90,25 +90,23 @@ def baixar_rl_espessura_fixa():
 # --- Perda por reflexão com espessura variável ------------------------------
 
 
-@graficos_bp.route("/rl-espessura-variavel", methods=["GET", "POST"])
+@graficos_bp.route("/rl-espessura-variavel")
 def plotar_rl_espessura_variavel():
-    inicio, fim, passo = _ler_faixa_variavel(request.values)
-
-    # Armazena na sessão para que a rota de baixar dados possa usar os valores
-    session["inicio"] = inicio
-    session["fim"] = fim
-    session["passo"] = passo
-
+    inicio, fim, passo = _ler_faixa_variavel(request.args)
     grafico = GraficoEspessuraVariavel(**argumentos_grafico())
     dados_plotagem = grafico.plotar_grafico(inicio=inicio, fim=fim, passo=passo)
-    return render_template("grafico_espessura_variavel.html", **dados_plotagem)
+    return render_template(
+        "grafico_espessura_variavel.html",
+        **dados_plotagem,
+        inicio=inicio,
+        fim=fim,
+        passo=passo,
+    )
 
 
-@graficos_bp.route(
-    "/rl-espessura-variavel/baixar-dados", methods=["GET", "POST"]
-)
+@graficos_bp.route("/rl-espessura-variavel/baixar-dados")
 def baixar_rl_espessura_variavel():
-    inicio, fim, passo = _ler_faixa_variavel(session)
+    inicio, fim, passo = _ler_faixa_variavel(request.args)
     grafico = GraficoEspessuraVariavel(**argumentos_grafico())
     pasta_arquivos_saida = grafico.baixar_dados_grafico(
         inicio=inicio, fim=fim, passo=passo
@@ -124,23 +122,20 @@ def baixar_rl_espessura_variavel():
 # --- Perda por reflexão com espessura dinâmica (slider) ---------------------
 
 
-@graficos_bp.route("/rl-espessura-dinamica", methods=["GET", "POST"])
+@graficos_bp.route("/rl-espessura-dinamica")
 def plotar_rl_espessura_dinamica():
     inicio_slider = ler_numero(
-        request.values, "inicio_slider", "Espessura mínima"
+        request.args, "inicio_slider", "Espessura mínima"
     )
-    fim_slider = ler_numero(request.values, "fim_slider", "Espessura máxima")
+    fim_slider = ler_numero(request.args, "fim_slider", "Espessura máxima")
     validar_faixa(
         inicio_slider, fim_slider, "Espessura mínima", "Espessura máxima"
     )
     # Na primeira exibição o slider começa na espessura mínima
     espessura_amostra = ler_numero(
-        request.values, "espessura_amostra", "Espessura", padrao=inicio_slider
+        request.args, "espessura_amostra", "Espessura", padrao=inicio_slider
     )
     espessura_amostra = min(max(espessura_amostra, inicio_slider), fim_slider)
-
-    # Chave própria: não sobrescreve a espessura lida do arquivo do VNA
-    session["espessura_dinamica"] = espessura_amostra
 
     grafico = GraficoEspessuraDinamica(**argumentos_grafico())
     dados_plotagem = grafico.plotar_grafico(
@@ -151,11 +146,11 @@ def plotar_rl_espessura_dinamica():
     return render_template("grafico_espessura_dinamica.html", **dados_plotagem)
 
 
-@graficos_bp.route(
-    "/rl-espessura-dinamica/baixar-dados", methods=["GET", "POST"]
-)
+@graficos_bp.route("/rl-espessura-dinamica/baixar-dados")
 def baixar_rl_espessura_dinamica():
-    espessura_amostra = ler_numero(session, "espessura_dinamica", "Espessura")
+    espessura_amostra = ler_numero(
+        request.args, "espessura_amostra", "Espessura"
+    )
     validar_espessura(espessura_amostra, "Espessura")
     grafico = GraficoEspessuraDinamica(**argumentos_grafico())
     return send_file(

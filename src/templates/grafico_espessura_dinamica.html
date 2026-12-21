@@ -3,19 +3,15 @@
 {% block title %}Gráfico - VNA{% endblock %}
 
 {% block content %}
-    <form action="/informacoes" method="post">
-        <button type="submit">Retornar ao menu</button>
-    </form>
+    <a href="{{ url_for('paginas.informacoes') }}" class="botao">Retornar ao menu</a>
     <div id="grafico" class="grafico-container">
         <img src="{{ url_for('static', filename='images/graficos_gerados/' + nome_arquivo_imagem, t=timestamp) }}" alt="Gráfico gerado">
     </div>
 
     <div class="controles-grafico">
-        <form action="/grafico/rl-espessura-dinamica/baixar-dados" method="post">
-            <button type="submit">Baixar dados do gráfico</button>
-        </form>
+        <a href="{{ url_for('graficos.baixar_rl_espessura_dinamica', espessura_amostra=espessura_amostra) }}" class="botao">Baixar dados do gráfico</a>
 
-        <form action="/grafico/rl-espessura-dinamica#grafico" method="post">
+        <form action="{{ url_for('graficos.plotar_rl_espessura_dinamica') }}#grafico" method="get">
             <div class="campo-input">
                 Espessura mínima em mm: <input type="number" name="inicio_slider" step="any" value="{{ inicio_slider }}" required="true">
             </div>
@@ -25,7 +21,7 @@
             </div>
 
             <div class="campo slider-container">
-                <input type="range" id="espessura_amostra" name="espessura_amostra" min="{{ inicio_slider }}" max="{{ fim_slider }}" step="0.001" value="{{ espessura_amostra }}" onchange=submit()>
+                <input type="range" id="espessura_amostra" name="espessura_amostra" min="{{ inicio_slider }}" max="{{ fim_slider }}" step="0.001" value="{{ espessura_amostra }}" onchange="this.form.submit()">
                 <span class="slider-text">Espessura: {{ espessura_amostra }} mm</span>
             </div>
         </form>

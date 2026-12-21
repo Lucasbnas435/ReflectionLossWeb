@@ -62,7 +62,20 @@ main {
     cursor: pointer;
 }
 
-.custom_button:hover {
+.custom_a.botao {
+    display: inline-block;
+    background-color: #033c79;
+    color: white;
+    text-decoration: none;
+    padding: 10px 20px;
+    margin: 5px;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: background 0.3s ease;
+}
+
+button:hover,
+a.botao:hover {
     background-color: #0056b3;
 }
 
@@ -124,7 +137,20 @@ button {
     transition: background 0.3s ease;
 }
 
-button:hover {
+a.botao {
+    display: inline-block;
+    background-color: #033c79;
+    color: white;
+    text-decoration: none;
+    padding: 10px 20px;
+    margin: 5px;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: background 0.3s ease;
+}
+
+button:hover,
+a.botao:hover {
     background-color: #0056b3;
 }
 

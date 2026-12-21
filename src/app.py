@@ -4,12 +4,15 @@ import secrets
 
 from dotenv import load_dotenv
 from flask import Flask
+from flask_wtf.csrf import CSRFProtect
 
 from src.controllers import register_controllers
 from src.controllers.erros import registrar_tratadores_erro
 from src.utils.caminhos import garantir_pastas, pasta_static
 
 logger = logging.getLogger(__name__)
+
+csrf = CSRFProtect()
 
 
 def create_app(config: dict | None = None) -> Flask:
@@ -34,6 +37,7 @@ def create_app(config: dict | None = None) -> Flask:
     if config:
         app.config.update(config)
 
+    csrf.init_app(app)
     garantir_pastas()
     register_controllers(app)
     registrar_tratadores_erro(app)

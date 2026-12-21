@@ -43,17 +43,17 @@
             </tr>
         </table>
 
-        <form action="/grafico/mu-epsilon" method="post">
+        <form action="{{ url_for('graficos.plotar_mu_epsilon') }}" method="get">
             <h3><font color="#033c79">Passo 2:</font> Plotar gráfico de &mu; (permeabilidade magnética relativa) e &epsilon; (permissividade elétrica relativa) em função da frequência</h3>
             <button type="submit">Clique aqui para gráfico de permeabilidade e permissividade</button>
         </form>
 
-        <form action="/grafico/rl-espessura-fixa" method="post">
+        <form action="{{ url_for('graficos.plotar_rl_espessura_fixa') }}" method="get">
             <h3><font color="#033c79">Passo 3:</font> Plotar gráfico de Perda por Reflexão versus frequência com espessura fixa</h3>
             <button type="submit">Clique aqui para gráfico R.L. espessura fixa</button>
         </form>
 
-        <form action="/grafico/rl-espessura-variavel" method="post">
+        <form action="{{ url_for('graficos.plotar_rl_espessura_variavel') }}" method="get">
             <h3><font color="#033c79">Passo 4:</font> Plotar gráfico de Perda por Reflexão versus frequência com espessura variável</h3>
             <div class="input-grupo">
             Espessura inicial em mm: <input type="number" name="inicio" step="0.001" required="true">
@@ -67,7 +67,7 @@
             <button type="submit">Clique aqui para gráfico R.L. espessura variável</button>
         </form>
 
-        <form action="/grafico/rl-espessura-dinamica" method="post">
+        <form action="{{ url_for('graficos.plotar_rl_espessura_dinamica') }}" method="get">
             <h3><font color="#033c79">Passo 5:</font> Plotar gráfico de Perda por Reflexão dinâmico</h3>
             <div class="input-grupo">
                 Espessura mínima em mm: <input type="number" name="inicio_slider" step="0.001" required="true">
