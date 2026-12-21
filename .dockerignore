@@ -1,0 +1,24 @@
+# Ambiente e ferramentas locais
+venv/
+.venv/
+.git/
+.vscode/
+.mypy_cache/
+.pytest_cache/
+**/__pycache__/
+*.pyc
+.env
+
+# Não fazem parte da imagem
+docs/
+tests/
+pytest.ini
+requirements-dev.txt
+*.md
+
+# Arquivos gerados em tempo de execução
+src/static/files/csv_enviado/*
+src/static/files/txt_gerado/*
+src/static/files/saidas/*
+src/static/files/zip_gerado/*
+src/static/images/graficos_gerados/*
