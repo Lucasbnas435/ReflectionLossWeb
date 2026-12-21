@@ -15,8 +15,10 @@ absorvedores de radiação eletromagnética (MARE/RAM), com download dos dados.
 - **Autor:** Lucas Barbosa Nascimento
 - **Contexto:** Iniciação Científica (PIBIC/CNPq) no Instituto Nacional de
   Pesquisas Espaciais (INPE), também apresentada como Trabalho de Graduação na
-  FATEC e tema de um artigo científico. Veja a seção
-  [Documentação](#documentação).
+  FATEC Taubaté e publicada como artigo revisado por pares na revista R4EM
+  (UFERSA), 2025 –
+  [doi:10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025).
+  Veja a seção [Documentação](#documentação).
 
 ---
 
@@ -76,51 +78,80 @@ e, em poucos cliques:
 
 ## Fundamentação científica
 
+### Medição
+
+As propriedades do material são medidas com um VNA acoplado a um guia de onda
+retangular (no trabalho publicado, um Keysight N5232A PNA-L com guia de onda
+WR-90). Uma placa metálica é posicionada atrás da amostra para refletir a onda
+incidente, e o VNA mede o parâmetro de espalhamento S11 (razão entre a onda
+refletida e a incidente na porta 1). A partir dele, o software do VNA calcula a
+permissividade e a permeabilidade relativas complexas para cada frequência. Na
+Banda X (8,2 – 12,4 GHz) com 1601 pontos, a resolução é de 2,625 MHz entre os
+pontos.
+
 ### Modelo de Perda por Reflexão
 
-A aplicação usa o modelo de linha de transmissão para **uma única camada
-absorvedora de espessura _d_ sobre um condutor perfeito** (placa metálica). A
-impedância de entrada vista pela onda incidente é
+A Perda por Reflexão se baseia na teoria de linhas de transmissão para **uma
+única camada absorvedora de espessura _d_ sobre uma placa metálica**
+(equações como publicadas no artigo):
 
 ```
-Zin = Z0 · √(μr / εr) · tanh( j · (2π f d / c) · √(μr · εr) )
-```
+RL (dB) = 20 · log10 | (Z − Z0) / (Z + Z0) |                    (1)
 
-e a Perda por Reflexão, em decibéis, é
+Z = Z0 · √(μr / εr) · tanh[ j · (2π f d / c) · √(μr · εr) ]     (2)
 
+μr = μr' − j μr''                                               (3)
+εr = εr' − j εr''                                               (4)
 ```
-RL = −20 · log10 | (Zin − Z0) / (Zin + Z0) |
-```
-
-em que:
 
 | Símbolo | Significado |
 | --- | --- |
-| `εr = ε' + jε''` | permissividade relativa complexa medida pelo VNA |
-| `μr = μ' + jμ''` | permeabilidade relativa complexa medida pelo VNA |
-| `f` | frequência (Hz), convertida a partir da unidade do arquivo do VNA |
+| `Z` | impedância de entrada da camada sobre a placa metálica |
+| `Z0` | impedância característica do cabo de medição, 50 Ω (especificação do VNA) |
+| `εr`, `μr` | permissividade e permeabilidade relativas complexas medidas pelo VNA |
+| `f` | frequência da onda incidente (Hz), convertida a partir da unidade do arquivo do VNA |
 | `d` | espessura da camada (m), informada em mm |
 | `c` | velocidade da luz no vácuo, 2,998 × 10⁸ m/s |
-| `Z0` | impedância de referência (cancela-se na razão) |
 
-### Convenção de sinais
-
-ε'' e μ'' são usados como valores positivos, exatamente como exportados pelo
-VNA, com `εr = ε' + jε''` e `μr = μ' + jμ''`. Nessa convenção, o módulo
-`|(Zin − Z0)/(Zin + Z0)|` é o inverso do coeficiente de reflexão |Γ| obtido na
-convenção física `εr = ε' − jε''`, então a fórmula acima resulta exatamente em
-`20 · log10 |Γ|`. Na prática:
+Como interpretar os resultados:
 
 - os valores de RL são **negativos** (em dB);
-- quanto **menor** (mais negativa) a RL, **mais** o material absorve;
-- o mínimo de uma curva indica a frequência de máxima absorção.
+- quanto **mais negativa** a RL, **menos** é refletido e **mais** o material
+  absorve;
+- o mínimo (vale) de uma curva indica a frequência de máxima absorção. Como
+  referência, RL = −10 dB significa que cerca de 90% da potência incidente é
+  absorvida, e RL = −20 dB, cerca de 99%.
 
-Como referência, RL = −10 dB significa que cerca de 90% da potência incidente
-é absorvida, e RL = −20 dB, cerca de 99%.
+Como a frequência e a espessura aparecem multiplicadas dentro da tangente
+hiperbólica, **alterar a espessura desloca o pico de absorção**: camadas mais
+espessas levam o vale para frequências mais baixas. Por isso a aplicação
+permite variar a espessura para encontrar a ideal antes de fabricar as
+amostras (o cancelamento por um quarto de onda também ocorre em múltiplos
+ímpares, n = 1, 3, 5, …, da espessura ideal).
 
-Essa convenção está documentada no código
-(`src/models/grafico_reflection_loss.py`) e é protegida por um teste de
-regressão.
+### Nota de implementação: convenção de sinais
+
+O VNA exporta ε'' e μ'' como números positivos. O código
+(`src/models/grafico_reflection_loss.py`) monta `εr = ε' + jε''` e
+`μr = μ' + jμ''` e calcula `RL = −20 · log10 |(Z − Z0)/(Z + Z0)|`. Usar os
+complexos conjugados de εr e μr torna `|(Z − Z0)/(Z + Z0)|` exatamente o
+inverso do valor obtido com as equações (3) e (4), então o resultado é
+**idêntico** ao da equação (1). Essa equivalência está documentada no código e
+protegida por um teste de regressão.
+
+### Validação
+
+Conforme descrito no artigo, os resultados desta ferramenta foram comparados
+com o software comercial de simulação eletromagnética 3D **FEKO (Altair)**
+para uma amostra de ferrocarbonila (70% em massa em matriz de silicone) sobre
+placa metálica, com 2,00 mm (espessura medida) e 2,77 mm (espessura otimizada
+com a ferramenta), com excelente concordância. Para essa amostra, o artigo
+relata:
+
+- espessura variável (1 a 5 mm, passo de 0,5 mm): melhor curva em **3 mm**,
+  com RL mínima de cerca de **−14 dB em 9,7 GHz**;
+- espessura dinâmica (2,5 a 3,5 mm): RL mínima de **−15,4 dB em 9,57 GHz**
+  para **2,77 mm**.
 
 ### Bandas de frequência
 
@@ -470,11 +501,23 @@ detalhes:
 - [Apresentação do TG](docs/Apresentacao%20TG2%20-%20Lucas%20Nascimento.pdf)
 - [Artigo científico](docs/Artigo%20UFERSA.pdf)
 
+### Como citar
+
+> Gavinier, D. B.; Nascimento, L. B.; Alves, G. R. L.; Lopes, B. H. K.;
+> Matsushima, J. T.; Baldan, M. R. Interface gráfica para simulação da perda
+> por reflexão de materiais absorvedores de radiação eletromagnética.
+> *R4EM – Revista Eletrônica de Engenharia Elétrica e Engenharia Mecânica*
+> (UFERSA), v. 7, n. 1, p. 25–36, 2025.
+> DOI: [10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025)
+
 ## Agradecimentos
 
-Este trabalho contou com o apoio do **PIBIC/CNPq**, processo nº
-101700/2024-5, no **Instituto Nacional de Pesquisas Espaciais (INPE)**, e foi
-desenvolvido como Trabalho de Graduação na **FATEC**.
+- **PIBIC/CNPq**, processo nº 101700/2024-5, no **Instituto Nacional de
+  Pesquisas Espaciais (INPE)**.
+- **FATEC Taubaté / Centro Paula Souza**, onde este trabalho foi o Trabalho de
+  Graduação.
+- **Altair**, pelo uso do FEKO® na validação dos resultados.
+- Os coautores do artigo listados em [Como citar](#como-citar).
 
 ## Licença
 

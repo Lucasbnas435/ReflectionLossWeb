@@ -14,8 +14,10 @@ Analyzer (VNA)** into permittivity/permeability graphs and **Reflection Loss
 - **Author:** Lucas Barbosa Nascimento
 - **Context:** Undergraduate research (Iniciação Científica, PIBIC/CNPq) at the
   Instituto Nacional de Pesquisas Espaciais (INPE), also presented as the
-  Graduation Thesis (Trabalho de Graduação) at FATEC, and the subject of a
-  scientific paper. See [Documentation](#documentation).
+  Graduation Thesis (Trabalho de Graduação) at FATEC Taubaté, and published
+  as a peer-reviewed paper in the journal R4EM (UFERSA), 2025 –
+  [doi:10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025).
+  See [Documentation](#documentation).
 
 ---
 
@@ -74,51 +76,78 @@ software and, in a few clicks:
 
 ## Scientific background
 
+### Measurement
+
+The material properties are measured with a VNA connected to a rectangular
+waveguide (in the published work, a Keysight N5232A PNA-L with a WR-90
+waveguide). A metal plate is placed behind the sample to reflect the incident
+wave, and the VNA measures the scattering parameter S11 (reflected/incident
+wave ratio at port 1). From it, the VNA software computes the complex relative
+permittivity and permeability for each frequency. In the X-band (8.2 – 12.4
+GHz) with 1601 points, the resolution is 2.625 MHz between points.
+
 ### Reflection Loss model
 
-The application uses the transmission-line model for a **single absorbing
-layer of thickness _d_ backed by a perfect conductor** (metal plate). The input
-impedance seen by the incident wave is
+Reflection Loss is based on transmission-line theory for a **single absorbing
+layer of thickness _d_ backed by a metal plate** (equations as published in
+the paper):
 
 ```
-Zin = Z0 · √(μr / εr) · tanh( j · (2π f d / c) · √(μr · εr) )
-```
+RL (dB) = 20 · log10 | (Z − Z0) / (Z + Z0) |                    (1)
 
-and the Reflection Loss, in decibels, is
+Z = Z0 · √(μr / εr) · tanh[ j · (2π f d / c) · √(μr · εr) ]     (2)
 
+μr = μr' − j μr''                                               (3)
+εr = εr' − j εr''                                               (4)
 ```
-RL = −20 · log10 | (Zin − Z0) / (Zin + Z0) |
-```
-
-where:
 
 | Symbol | Meaning |
 | --- | --- |
-| `εr = ε' + jε''` | complex relative permittivity measured by the VNA |
-| `μr = μ' + jμ''` | complex relative permeability measured by the VNA |
-| `f` | frequency (Hz), converted from the unit in the VNA file |
+| `Z` | input impedance of the metal-backed layer |
+| `Z0` | characteristic impedance of the measurement cable, 50 Ω (VNA specification) |
+| `εr`, `μr` | complex relative permittivity and permeability measured by the VNA |
+| `f` | frequency of the incident wave (Hz), converted from the unit in the VNA file |
 | `d` | layer thickness (m), entered in mm |
 | `c` | speed of light in vacuum, 2.998 × 10⁸ m/s |
-| `Z0` | reference impedance (cancels out in the ratio) |
 
-### Sign convention
-
-ε'' and μ'' are used as positive values, exactly as exported by the VNA, with
-`εr = ε' + jε''` and `μr = μ' + jμ''`. With this convention the magnitude
-`|(Zin − Z0)/(Zin + Z0)|` is the inverse of the reflection coefficient |Γ|
-obtained with the physical convention `εr = ε' − jε''`, so the formula above
-yields exactly `20 · log10 |Γ|`. In practice:
+How to read the results:
 
 - RL values are **negative** (in dB);
-- the **lower** (more negative) the RL, the **more** the material absorbs;
-- the minimum of a curve indicates the frequency of maximum absorption.
+- the **more negative** the RL, the **less** is reflected and the **more** the
+  material absorbs;
+- the minimum (valley) of a curve indicates the frequency of maximum
+  absorption. As a reference, RL = −10 dB means about 90% of the incident
+  power is absorbed, and RL = −20 dB about 99%.
 
-As a reference, RL = −10 dB means about 90% of the incident power is absorbed,
-and RL = −20 dB about 99%.
+Because frequency and thickness appear multiplied inside the hyperbolic
+tangent, **changing the thickness shifts the absorption peak**: thicker layers
+move the valley to lower frequencies. This is why the application lets the
+researcher sweep thicknesses to find the optimal one before manufacturing
+samples (quarter-wave cancellation also occurs at odd multiples, n = 1, 3, 5,
+… of the optimal thickness).
 
-This convention is documented in the code
-(`src/models/grafico_reflection_loss.py`) and is protected by a regression
-test.
+### Implementation note: sign convention
+
+The VNA exports ε'' and μ'' as positive numbers. The code
+(`src/models/grafico_reflection_loss.py`) builds `εr = ε' + jε''` and
+`μr = μ' + jμ''` and computes `RL = −20 · log10 |(Z − Z0)/(Z + Z0)|`. Using the
+complex conjugates of εr and μr turns `|(Z − Z0)/(Z + Z0)|` into exactly the
+inverse of the value obtained with equations (3) and (4), so the result is
+**identical** to equation (1). This equivalence is documented in the code and
+protected by a regression test.
+
+### Validation
+
+As described in the paper, the results of this tool were compared with the
+commercial 3D electromagnetic solver **FEKO (Altair)** for a carbonyl iron
+sample (70 wt% in a silicone matrix) on a metal plate, at 2.00 mm (measured
+thickness) and 2.77 mm (thickness optimized with the tool), showing excellent
+agreement. For that sample, the paper reports:
+
+- variable thickness (1 to 5 mm, step 0.5 mm): best curve at **3 mm**, with
+  minimum RL of about **−14 dB at 9.7 GHz**;
+- dynamic thickness (2.5 to 3.5 mm): minimum RL of **−15.4 dB at 9.57 GHz**
+  for **2.77 mm**.
 
 ### Frequency bands
 
@@ -463,11 +492,23 @@ in detail:
 - [TG presentation](docs/Apresentacao%20TG2%20-%20Lucas%20Nascimento.pdf)
 - [Scientific paper](docs/Artigo%20UFERSA.pdf)
 
+### How to cite
+
+> Gavinier, D. B.; Nascimento, L. B.; Alves, G. R. L.; Lopes, B. H. K.;
+> Matsushima, J. T.; Baldan, M. R. Interface gráfica para simulação da perda
+> por reflexão de materiais absorvedores de radiação eletromagnética.
+> *R4EM – Revista Eletrônica de Engenharia Elétrica e Engenharia Mecânica*
+> (UFERSA), v. 7, n. 1, p. 25–36, 2025.
+> DOI: [10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025)
+
 ## Acknowledgments
 
-This work was supported by **PIBIC/CNPq**, process nº 101700/2024-5, at the
-**Instituto Nacional de Pesquisas Espaciais (INPE)**, and developed as the
-Graduation Thesis at **FATEC**.
+- **PIBIC/CNPq**, process nº 101700/2024-5, at the **Instituto Nacional de
+  Pesquisas Espaciais (INPE)**.
+- **FATEC Taubaté / Centro Paula Souza**, where this work was the Graduation
+  Thesis.
+- **Altair**, for the use of FEKO® in the validation of the results.
+- The co-authors of the paper listed in [How to cite](#how-to-cite).
 
 ## License
 
