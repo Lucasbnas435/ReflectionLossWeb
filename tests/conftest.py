@@ -1,0 +1,53 @@
+import io
+import os
+import shutil
+
+import pytest
+
+from src.app import create_app
+
+FIXTURE_CSV = os.path.join(
+    os.path.dirname(__file__), "fixtures", "files", "csv_enviado", "exemplo.csv"
+)
+
+
+@pytest.fixture
+def conteudo_csv_exemplo() -> bytes:
+    with open(FIXTURE_CSV, "rb") as arquivo:
+        return arquivo.read()
+
+
+@pytest.fixture
+def pasta_static(monkeypatch, tmp_path):
+    """Pasta static temporária, para não gravar arquivos em src/static."""
+    monkeypatch.setenv("STATIC_FOLDER_PATH", str(tmp_path))
+    (tmp_path / "files" / "exemplos").mkdir(parents=True)
+    shutil.copy(FIXTURE_CSV, tmp_path / "files" / "exemplos" / "exemplo.csv")
+    return tmp_path
+
+
+@pytest.fixture
+def app(pasta_static):
+    return create_app(
+        {"TESTING": True, "WTF_CSRF_ENABLED": False, "SECRET_KEY": "teste"}
+    )
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
+
+
+def enviar_csv(client, conteudo: bytes, nome: str = "amostra.csv"):
+    return client.post(
+        "/enviar-arquivo",
+        data={"file": (io.BytesIO(conteudo), nome)},
+        content_type="multipart/form-data",
+    )
+
+
+@pytest.fixture
+def client_com_arquivo(client, conteudo_csv_exemplo):
+    resposta = enviar_csv(client, conteudo_csv_exemplo)
+    assert resposta.status_code == 302
+    return client

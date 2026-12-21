@@ -1,0 +1,191 @@
+import io
+import zipfile
+
+import pytest
+
+from src.app import create_app
+from tests.conftest import enviar_csv
+
+
+# --- Páginas e envio de arquivo ---------------------------------------------
+
+
+def test_home(client):
+    resposta = client.get("/")
+    assert resposta.status_code == 200
+    assert "Analisador de Amostras VNA" in resposta.get_data(as_text=True)
+
+
+def test_baixar_arquivo_exemplo(client, conteudo_csv_exemplo):
+    resposta = client.get("/arquivo/baixar-arquivo-exemplo")
+    assert resposta.status_code == 200
+    assert resposta.data == conteudo_csv_exemplo
+
+
+def test_envio_valido_redireciona_para_informacoes(client_com_arquivo):
+    resposta = client_com_arquivo.get("/informacoes")
+    html = resposta.get_data(as_text=True)
+    assert resposta.status_code == 200
+    assert "amostra.csv" in html
+    assert "2.3 mm" in html
+    assert "Banda X" in html
+
+
+@pytest.mark.parametrize(
+    "conteudo, mensagem",
+    [
+        (b"a,b\n1,2\n", "linhas"),
+        (b"\xff\xfe\x00" * 10, "CSV"),
+    ],
+)
+def test_envio_invalido_mostra_erro(client, pasta_static, conteudo, mensagem):
+    resposta = enviar_csv(client, conteudo)
+    assert resposta.status_code == 400
+    assert mensagem in resposta.get_data(as_text=True)
+    # O arquivo inválido não fica salvo
+    assert not any((pasta_static / "files" / "csv_enviado").iterdir())
+
+
+def test_envio_com_linha_de_dados_invalida(client, conteudo_csv_exemplo):
+    conteudo = conteudo_csv_exemplo.replace(b"8.2052", b"x.2052")
+    resposta = enviar_csv(client, conteudo)
+    assert resposta.status_code == 400
+    assert "Linha 18" in resposta.get_data(as_text=True)
+
+
+def test_envio_sem_token_csrf_e_recusado(pasta_static, conteudo_csv_exemplo):
+    app = create_app({"SECRET_KEY": "teste"})
+    resposta = enviar_csv(app.test_client(), conteudo_csv_exemplo)
+    assert resposta.status_code == 302
+    assert resposta.location.endswith("/enviar-arquivo")
+
+
+# --- Sessão sem arquivo ------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/informacoes",
+        "/grafico/mu-epsilon",
+        "/grafico/rl-espessura-fixa",
+        "/grafico/rl-espessura-variavel?inicio=1&fim=3&passo=1",
+        "/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=1",
+    ],
+)
+def test_sem_arquivo_redireciona_para_envio(client, url):
+    resposta = client.get(url)
+    assert resposta.status_code == 302
+    assert resposta.location.endswith("/enviar-arquivo")
+
+
+def test_arquivo_expirado_redireciona_para_envio(client_com_arquivo, pasta_static):
+    for txt in (pasta_static / "files" / "txt_gerado").iterdir():
+        txt.unlink()
+    resposta = client_com_arquivo.get("/informacoes", follow_redirects=True)
+    assert "expiraram" in resposta.get_data(as_text=True)
+
+
+# --- Gráficos e downloads ----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/grafico/mu-epsilon",
+        "/grafico/rl-espessura-fixa",
+        "/grafico/rl-espessura-variavel?inicio=1&fim=3&passo=0.5",
+        "/grafico/rl-espessura-dinamica?inicio_slider=1&fim_slider=3",
+    ],
+)
+def test_graficos_sao_gerados(client_com_arquivo, pasta_static, url):
+    resposta = client_com_arquivo.get(url)
+    assert resposta.status_code == 200
+    assert any((pasta_static / "images" / "graficos_gerados").glob("*.png"))
+
+
+def test_grafico_variavel_mostra_espessura_de_menor_rl(client_com_arquivo):
+    resposta = client_com_arquivo.get(
+        "/grafico/rl-espessura-variavel?inicio=1&fim=5&passo=0.5"
+    )
+    assert "Espessura 3.5 mm" in resposta.get_data(as_text=True)
+
+
+def test_baixar_mu_epsilon(client_com_arquivo):
+    resposta = client_com_arquivo.get("/grafico/mu-epsilon/baixar-dados")
+    linhas = resposta.get_data(as_text=True).splitlines()
+    assert linhas[0] == "F(GHz)\te'\te''\tmu'\tmu''"
+    assert linhas[1] == "8.2000\t3.8805\t0.1022\t1.0293\t0.0095"
+    assert len(linhas) == 1602
+
+
+def test_baixar_espessura_fixa(client_com_arquivo):
+    resposta = client_com_arquivo.get("/grafico/rl-espessura-fixa/baixar-dados")
+    assert "2.3_mm.txt" in resposta.headers["Content-Disposition"]
+    linhas = resposta.get_data(as_text=True).splitlines()
+    assert linhas[0] == "Frequência(GHz)\tRL(dB)"
+    assert linhas[1].startswith("8.200000\t-0.1389")
+
+
+def test_baixar_espessura_dinamica(client_com_arquivo):
+    resposta = client_com_arquivo.get(
+        "/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=1.7"
+    )
+    assert "1.7_mm.txt" in resposta.headers["Content-Disposition"]
+    assert len(resposta.get_data(as_text=True).splitlines()) == 1602
+
+
+def test_zip_contem_apenas_a_faixa_pedida(client_com_arquivo):
+    # Downloads de outros gráficos não podem entrar no ZIP
+    client_com_arquivo.get("/grafico/rl-espessura-fixa/baixar-dados")
+    client_com_arquivo.get("/grafico/mu-epsilon/baixar-dados")
+    client_com_arquivo.get(
+        "/grafico/rl-espessura-variavel/baixar-dados?inicio=1&fim=6&passo=1"
+    )
+
+    resposta = client_com_arquivo.get(
+        "/grafico/rl-espessura-variavel/baixar-dados?inicio=1&fim=3&passo=1"
+    )
+    arquivo_zip = zipfile.ZipFile(io.BytesIO(resposta.data))
+    assert sorted(arquivo_zip.namelist()) == [
+        "mm_1.0mm.txt",
+        "mm_2.0mm.txt",
+        "todos.txt",
+    ]
+    todos = arquivo_zip.read("todos.txt").decode("utf-8").splitlines()
+    assert todos[0] == "Freq(GHz)\t1.0mm\t2.0mm"
+    assert len(todos[1].split("\t")) == 3
+
+
+@pytest.mark.parametrize(
+    "url, mensagem",
+    [
+        ("/grafico/rl-espessura-variavel?inicio=1&fim=3&passo=0", "Variação"),
+        ("/grafico/rl-espessura-variavel?inicio=3&fim=1&passo=1", "menor"),
+        ("/grafico/rl-espessura-variavel?inicio=a&fim=3&passo=1", "número"),
+        ("/grafico/rl-espessura-variavel?inicio=0.1&fim=90&passo=0.01", "máximo"),
+        ("/grafico/rl-espessura-dinamica?inicio_slider=5&fim_slider=2", "menor"),
+        ("/grafico/rl-espessura-dinamica/baixar-dados", "Espessura"),
+    ],
+)
+def test_parametros_invalidos_voltam_para_informacoes(
+    client_com_arquivo, url, mensagem
+):
+    resposta = client_com_arquivo.get(url)
+    assert resposta.status_code == 302
+    assert resposta.location.endswith("/informacoes")
+    pagina = client_com_arquivo.get("/informacoes").get_data(as_text=True)
+    assert mensagem in pagina
+
+
+# --- Erros HTTP --------------------------------------------------------------
+
+
+def test_pagina_inexistente_retorna_404(client):
+    resposta = client.get("/nao-existe")
+    assert resposta.status_code == 404
+    assert "Página não encontrada" in resposta.get_data(as_text=True)
+
+
+def test_metodo_nao_permitido_retorna_405(client_com_arquivo):
+    assert client_com_arquivo.post("/grafico/mu-epsilon").status_code == 405

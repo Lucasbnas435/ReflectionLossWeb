@@ -1,5 +1,4 @@
 import os
-from unittest.mock import patch
 
 import pytest
 
@@ -35,19 +34,18 @@ def sample_txt(tmp_path):
     "GraficoClass,extra_args",
     [
         (GraficoEspessuraFixa, {"espessura_amostra": 2.5}),
-        (GraficoEspessuraDinamica, {}),
-        (GraficoEspessuraVariavel, {}),
+        (
+            GraficoEspessuraDinamica,
+            {"espessura_amostra": 1.5, "inicio_slider": 1, "fim_slider": 3},
+        ),
+        (GraficoEspessuraVariavel, {"inicio": 1, "fim": 3, "passo": 0.5}),
     ],
 )
 class TestSubclassesGraficoReflectionLoss:
     """Testes para as subclasses de GraficoReflectionLoss."""
 
-    @patch("matplotlib.pyplot.figure")
-    @patch("matplotlib.pyplot.plot")
     def test_plotar_grafico(
         self,
-        mock_plot,
-        mock_fig,
         GraficoClass,
         extra_args,
         sample_txt,
@@ -63,9 +61,9 @@ class TestSubclassesGraficoReflectionLoss:
         )
 
         result = grafico.plotar_grafico()
-        assert "caminho_imagem" in result
         assert result["caminho_imagem"].endswith(".png")
-        assert os.path.exists(setup_env)
+        assert os.path.exists(result["caminho_imagem"])
+        assert "timestamp" in result
 
     def test_baixar_dados_grafico(
         self, GraficoClass, extra_args, sample_txt, setup_env

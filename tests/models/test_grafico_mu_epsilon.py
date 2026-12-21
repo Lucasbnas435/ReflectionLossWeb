@@ -1,6 +1,5 @@
 import os
 import tempfile
-from unittest.mock import patch
 
 import pytest
 
@@ -46,9 +45,7 @@ def test_ler_dados_arquivo_txt(sample_txt):
     assert dados[-1, 4] == 0.4  # u''
 
 
-@patch("matplotlib.pyplot.figure")
-@patch("matplotlib.pyplot.plot")
-def test_plotar_grafico(mock_plot, mock_fig, sample_txt, setup_env):
+def test_plotar_grafico(sample_txt, setup_env):
     """Testa a geração e salvamento do gráfico."""
     grafico = GraficoMuEpsilon(
         nome_arquivo_csv="teste.csv",
@@ -58,8 +55,8 @@ def test_plotar_grafico(mock_plot, mock_fig, sample_txt, setup_env):
     )
     result = grafico.plotar_grafico()
     assert "nome_arquivo_imagem" in result
-    assert result["nome_arquivo_imagem"].endswith(".png")
-    assert os.path.exists(setup_env)
+    assert result["nome_arquivo_imagem"] == "mu_epsilon_abc123.png"
+    assert os.path.exists(result["caminho_imagem"])
 
 
 def test_baixar_dados_grafico(sample_txt, setup_env):

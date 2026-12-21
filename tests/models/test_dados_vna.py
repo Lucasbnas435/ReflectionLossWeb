@@ -2,6 +2,8 @@ import os
 
 import pytest
 
+from src.exceptions import ArquivoVnaInvalidoError
+
 from src.models.dados_vna import DadosVna
 
 # Caminho para a pasta de fixtures
@@ -67,3 +69,65 @@ def test_gerar_arquivo_txt(dados_vna):
 
     # Limpa arquivo de saída após o teste
     os.remove(OUTPUT_TXT)
+
+
+def test_ler_csv_valores_do_exemplo(dados_vna):
+    dados_vna.ler_csv()
+    assert dados_vna.frequencia_corte == 6.56001
+    assert dados_vna.unidade_frequencia == "GHz"
+    assert dados_vna.comprimento_suporte_amostra == 9.7
+    assert dados_vna.espessura_amostra == 2.3
+    assert dados_vna.ifbw == 300.0
+    assert dados_vna.nome_banda == "Banda X"
+
+
+def test_gerar_arquivo_txt_tem_todos_os_pontos(dados_vna):
+    dados_vna._DadosVna__caminho_arquivo_txt = OUTPUT_TXT
+    dados_vna.gerar_arquivo_txt()
+    with open(OUTPUT_TXT, "r", encoding="utf-8") as f:
+        linhas = f.readlines()
+    os.remove(OUTPUT_TXT)
+    assert len(linhas) == 1601
+    assert linhas[-1].startswith("12.4000")
+
+
+@pytest.fixture
+def dados_vna_com_conteudo(monkeypatch, tmp_path):
+    """Cria um DadosVna a partir de um conteúdo de CSV arbitrário."""
+    monkeypatch.setenv("STATIC_FOLDER_PATH", str(tmp_path))
+    (tmp_path / "files" / "csv_enviado").mkdir(parents=True)
+    (tmp_path / "files" / "txt_gerado").mkdir(parents=True)
+
+    def criar(conteudo: bytes) -> DadosVna:
+        (tmp_path / "files" / "csv_enviado" / "teste.csv").write_bytes(conteudo)
+        return DadosVna(identificador_arquivo="teste")
+
+    return criar
+
+
+def _conteudo_exemplo() -> bytes:
+    with open(SAMPLE_CSV, "rb") as f:
+        return f.read()
+
+
+@pytest.mark.parametrize(
+    "conteudo",
+    [
+        b"poucas,linhas\n1,2\n",
+        b"\xff\xfe\x00" * 10,
+        _conteudo_exemplo().replace(b"frequency(GHz)", b"outra coisa   "),
+        _conteudo_exemplo().replace(b"6.560010 GHz", b"abcdefgh GHz"),
+        _conteudo_exemplo().replace(b"6.560010 GHz", b"6.560010 THz"),
+    ],
+    ids=["poucas-linhas", "nao-utf8", "cabecalho", "valor-cabecalho", "unidade"],
+)
+def test_ler_csv_invalido(dados_vna_com_conteudo, conteudo):
+    with pytest.raises(ArquivoVnaInvalidoError):
+        dados_vna_com_conteudo(conteudo).ler_csv()
+
+
+def test_gerar_txt_com_linha_invalida(dados_vna_com_conteudo):
+    conteudo = _conteudo_exemplo().replace(b"8.2052", b"x.2052")
+    dados_vna = dados_vna_com_conteudo(conteudo)
+    with pytest.raises(ArquivoVnaInvalidoError, match="Linha 18"):
+        dados_vna.gerar_arquivo_txt()
