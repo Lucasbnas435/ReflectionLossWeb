@@ -6,6 +6,7 @@ from src.controllers.sessao import salvar_arquivo_na_sessao
 from src.exceptions import ArquivoVnaInvalidoError
 from src.forms.upload_file_form import UploadFileForm
 from src.models.dados_vna import DadosVna
+from src.services.limpeza_service import limpar_arquivos_antigos
 from src.utils.caminhos import caminho_arquivo_exemplo, caminho_csv_enviado
 from src.utils.gerar_identificador import gerar_identificador
 
@@ -19,6 +20,7 @@ def enviar_arquivo():
     form = UploadFileForm()
 
     if form.validate_on_submit():
+        limpar_arquivos_antigos()
         arquivo = form.file.data
         identificador_arquivo = gerar_identificador()
         logger.info(
