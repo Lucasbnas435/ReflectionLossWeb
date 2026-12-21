@@ -8,7 +8,7 @@
     </form>
 
     <div class="grafico-container">
-        <img src="{{ url_for('static', filename='images/graficos_gerados/' + nome_arquivo_imagem) }}">
+        <img src="{{ url_for('static', filename='images/graficos_gerados/' + nome_arquivo_imagem, t=timestamp) }}" alt="Gráfico gerado">
     </div>
 
     <div class="controles-grafico">

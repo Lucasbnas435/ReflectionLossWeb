@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime
 from matplotlib.figure import Figure
 
 from src.utils.caminhos import pasta_graficos_gerados, pasta_saidas
@@ -54,6 +55,7 @@ class GraficoEspessuraFixa(GraficoReflectionLoss):
         dados_plotagem = {
             "caminho_imagem": caminho_imagem,
             "nome_arquivo_imagem": nome_arquivo_imagem,
+            "timestamp": datetime.now().timestamp(),  # usado para cache busting
         }
         return dados_plotagem
 

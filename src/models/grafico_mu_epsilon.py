@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime
 from matplotlib.figure import Figure
 import numpy as np
 
@@ -76,6 +77,7 @@ class GraficoMuEpsilon(Grafico):
 
         dados_plotagem = {
             "nome_arquivo_imagem": nome_arquivo_imagem,
+            "timestamp": datetime.now().timestamp(),  # usado para cache busting
         }
 
         return dados_plotagem
