@@ -23,6 +23,17 @@ def test_home(client):
     assert "Analisador de Amostras VNA" in resposta.get_data(as_text=True)
 
 
+def test_rodape_pede_citacao_pelo_doi(client):
+    html = client.get("/").get_data(as_text=True)
+    assert (
+        "Se este site foi útil para sua pesquisa, cite nosso trabalho usando "
+        "o DOI: "
+    ) in html
+    assert (
+        'href="https://doi.org/10.21708/issn27635325.v7n1.a14204.2025"' in html
+    )
+
+
 def test_baixar_arquivo_exemplo(client, conteudo_csv_exemplo):
     resposta = client.get("/arquivo/baixar-arquivo-exemplo")
     assert resposta.status_code == 200
