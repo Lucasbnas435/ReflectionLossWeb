@@ -25,7 +25,7 @@ from src.controllers.sessao import (
     redirecionar_para_envio,
 )
 from src.exceptions import ParametroInvalidoError
-from src.interfaces.grafico import ArquivoDownload, Grafico
+from src.models.grafico import ArquivoDownload, Grafico
 from src.models.grafico_espessura_dinamica import GraficoEspessuraDinamica
 from src.models.grafico_espessura_fixa import GraficoEspessuraFixa
 from src.models.grafico_espessura_variavel import GraficoEspessuraVariavel

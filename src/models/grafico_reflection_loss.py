@@ -6,7 +6,7 @@ import numpy as np
 from matplotlib import colormaps
 from matplotlib.figure import Figure
 
-from src.interfaces.grafico import TAMANHO_FIGURA, ArquivoDownload, Grafico
+from src.models.grafico import TAMANHO_FIGURA, ArquivoDownload, Grafico
 from src.utils.unidades import fator_frequencia_hz
 
 logger = logging.getLogger(__name__)

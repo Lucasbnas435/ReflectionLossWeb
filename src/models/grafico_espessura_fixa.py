@@ -1,4 +1,4 @@
-from src.interfaces.grafico import ArquivoDownload
+from src.models.grafico import ArquivoDownload
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
 
 

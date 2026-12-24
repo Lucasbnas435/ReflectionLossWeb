@@ -1,4 +1,4 @@
-from src.interfaces.grafico import ArquivoDownload
+from src.models.grafico import ArquivoDownload
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
 from src.services.zip_service import criar_zip
 from src.utils.espessuras import gerar_espessuras
