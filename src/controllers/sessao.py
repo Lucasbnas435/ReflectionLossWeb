@@ -14,39 +14,33 @@ from src.utils.caminhos import caminho_txt_gerado
 
 CHAVE_IDENTIFICADOR = "identificador_arquivo"
 
+# Metadados lidos do cabeçalho do arquivo do VNA (atributos de DadosVna com
+# o mesmo nome), exibidos na tela de informações
+CAMPOS_METADADOS = (
+    "frequencia_corte",
+    "unidade_frequencia",
+    "comprimento_suporte_amostra",
+    "distancia_amostra",
+    "espessura_amostra",
+    "ifbw",
+    "power",
+    "nome_banda",
+)
+
 
 def salvar_arquivo_na_sessao(nome_arquivo_csv: str, dados_vna: DadosVna):
     session.clear()
-    session.update(
-        {
-            CHAVE_IDENTIFICADOR: dados_vna.identificador_arquivo,
-            "nome_arquivo_csv": nome_arquivo_csv,
-            "frequencia_corte": dados_vna.frequencia_corte,
-            "unidade_frequencia": dados_vna.unidade_frequencia,
-            "comprimento_suporte_amostra": dados_vna.comprimento_suporte_amostra,
-            "distancia_amostra": dados_vna.distancia_amostra,
-            "espessura_amostra": dados_vna.espessura_amostra,
-            "ifbw": dados_vna.ifbw,
-            "power": dados_vna.power,
-            "nome_banda": dados_vna.nome_banda,
-        }
-    )
+    session[CHAVE_IDENTIFICADOR] = dados_vna.identificador_arquivo
+    session["nome_arquivo_csv"] = nome_arquivo_csv
+    for campo in CAMPOS_METADADOS:
+        session[campo] = getattr(dados_vna, campo)
 
 
 def informacoes_arquivo() -> dict:
-    """Metadados do arquivo enviado, para a tela de informações."""
+    """Nome e metadados do arquivo enviado, para a tela de informações."""
     return {
-        "nome_arquivo_csv": session.get("nome_arquivo_csv", ""),
-        "frequencia_corte": session.get("frequencia_corte", ""),
-        "unidade_frequencia": session.get("unidade_frequencia", ""),
-        "comprimento_suporte_amostra": session.get(
-            "comprimento_suporte_amostra", ""
-        ),
-        "distancia_amostra": session.get("distancia_amostra", ""),
-        "espessura_amostra": session.get("espessura_amostra", ""),
-        "ifbw": session.get("ifbw", ""),
-        "power": session.get("power", ""),
-        "nome_banda": session.get("nome_banda", ""),
+        campo: session.get(campo, "")
+        for campo in ("nome_arquivo_csv", *CAMPOS_METADADOS)
     }
 
 
