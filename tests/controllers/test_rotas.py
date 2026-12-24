@@ -66,6 +66,13 @@ def test_baixar_arquivo_exemplo(client, conteudo_csv_exemplo):
     assert resposta.data == conteudo_csv_exemplo
 
 
+def test_informacoes_tem_campos_com_rotulos_e_limites(client_com_arquivo):
+    html = client_com_arquivo.get("/informacoes").get_data(as_text=True)
+    assert '<label for="variavel-inicio">' in html
+    assert 'name="passo" step="0.001" min="0.001" max="100" value="0.5"' in html
+    assert 'name="fim_slider" step="0.001" min="0.001" max="100" value="5"' in html
+
+
 def test_envio_valido_redireciona_para_informacoes(client_com_arquivo):
     resposta = client_com_arquivo.get("/informacoes")
     html = resposta.get_data(as_text=True)
