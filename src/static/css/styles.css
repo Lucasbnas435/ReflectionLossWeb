@@ -324,3 +324,16 @@ a.botao:hover {
     text-align: center;
     margin-top: 30px;
 }
+
+/* Gráfico dinâmico: imagem esmaecida enquanto a nova é gerada */
+#imagem-grafico {
+    transition: opacity 0.2s ease;
+}
+
+#imagem-grafico.carregando {
+    opacity: 0.5;
+}
+
+.texto-centralizado {
+    text-align: center;
+}

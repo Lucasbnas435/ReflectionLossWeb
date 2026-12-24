@@ -42,5 +42,15 @@ class GraficoEspessuraDinamica(GraficoReflectionLoss):
         )
         return dados_plotagem
 
+    def gerar_png(self) -> bytes:
+        """
+        Gera apenas a imagem PNG do gráfico, em memória. Usado para atualizar
+        o gráfico quando o slider é movido, sem recarregar a página.
+        """
+        fig, _ = self._criar_figura_curvas(
+            self._ler_dados_arquivo_txt(), [self._espessura_amostra]
+        )
+        return self._figura_em_png(fig)
+
     def baixar_dados_grafico(self) -> str:
         return self._baixar_espessura_unica(self._espessura_amostra)

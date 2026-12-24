@@ -1,3 +1,4 @@
+import io
 import logging
 from abc import ABC, abstractmethod
 from datetime import datetime
@@ -71,6 +72,13 @@ class Grafico(ABC):
             "nome_arquivo_imagem": nome_arquivo_imagem,
             "timestamp": datetime.now().timestamp(),  # usado para cache busting
         }
+
+    @staticmethod
+    def _figura_em_png(fig: Figure) -> bytes:
+        """Renderiza a figura como PNG em memória, sem gravar arquivo."""
+        buffer = io.BytesIO()
+        fig.savefig(buffer, format="png")
+        return buffer.getvalue()
 
     @abstractmethod
     def plotar_grafico(self) -> dict[str, Any]:

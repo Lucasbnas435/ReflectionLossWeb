@@ -78,7 +78,7 @@ software and, in a few clicks:
 | μ and ε graph | ε', ε'', μ' and μ'' versus frequency, side by side. |
 | RL – fixed thickness | RL curve for the thickness recorded in the VNA file. |
 | RL – variable thickness | One RL curve per thickness, from a start to an end thickness (both included) with a given step, highlighting the thickness with the lowest RL. |
-| RL – dynamic thickness | RL curve for a thickness selected with a slider within a chosen range. |
+| RL – dynamic thickness | RL curve for a thickness selected with a slider within a chosen range; the graph is updated without reloading the page. |
 | Data download | `.txt` files (TAB-separated) for every graph; the variable-thickness graph is downloaded as a `.zip` with one file per thickness plus a combined file. |
 | Example file | A real VNA file can be downloaded from the upload page. |
 | About page | Presents the project, how RL is calculated, the academic context and the authors. |
@@ -231,7 +231,10 @@ are Hz, kHz, MHz and GHz.
      last curve (e.g. 1 to 2.5 mm with step 1 → 1.0, 2.0 and 2.5 mm). The page
      shows the thickness whose curve reaches the lowest RL.
    - **Step 5 – RL, dynamic:** enter a minimum and maximum thickness, then move
-     the slider (0.001 mm resolution); the graph is redrawn for each position.
+     the slider (0.001 mm resolution). When the slider is released, only the
+     graph image is updated, without reloading the page; the minimum and
+     maximum can also be changed on the same page. The page address keeps the
+     chosen thickness, so it can be reloaded or shared.
 4. On any graph page, **"Baixar dados do gráfico"** downloads the plotted data.
 
 Input rules (invalid values return to the information page with a message):
@@ -500,6 +503,7 @@ ReflectionLossWeb/
 │   ├── templates/                # Jinja2 pages
 │   └── static/
 │       ├── css/, images/         # styles and logos
+│       ├── js/grafico_dinamico.js   # updates the dynamic graph without reloading
 │       ├── files/exemplos/       # example VNA file
 │       └── files/…, images/graficos_gerados/   # generated at runtime
 ├── tests/                        # pytest suite (models, controllers, services, utils)
@@ -546,6 +550,7 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 | GET | `/grafico/rl-espessura-variavel?inicio=&fim=&passo=` | RL, variable thickness |
 | GET | `/grafico/rl-espessura-variavel/baixar-dados?inicio=&fim=&passo=` | Zip with the curves |
 | GET | `/grafico/rl-espessura-dinamica?inicio_slider=&fim_slider=&espessura_amostra=` | RL, dynamic thickness |
+| GET | `/grafico/rl-espessura-dinamica/imagem?inicio_slider=&fim_slider=&espessura_amostra=` | PNG only, used by the page to update the graph without reloading |
 | GET | `/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=` | RL data, dynamic thickness |
 
 ### Evolution since the thesis
@@ -574,6 +579,10 @@ same MVC layers and URLs:
 - **Plotting:** Matplotlib's object-oriented `Figure` API (no `pyplot`), which
   is thread-safe and does not leak figures. Image URLs carry a timestamp to
   avoid stale browser caches.
+- **Dynamic graph:** `src/static/js/grafico_dinamico.js` requests only the new
+  PNG from `/grafico/rl-espessura-dinamica/imagem` (rendered in memory, not
+  saved to disk) and swaps the image, updating the download link and the page
+  address. Without JavaScript, the form still works by reloading the page.
 - **Session:** a signed cookie stores only the file identifier and the
   metadata shown on the information page; file paths are derived from the
   identifier, and graph parameters travel in the query string.

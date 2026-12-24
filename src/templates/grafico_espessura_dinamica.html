@@ -5,13 +5,20 @@
 {% block content %}
     <a href="{{ url_for('paginas.informacoes') }}" class="botao">Retornar ao menu</a>
     <div id="grafico" class="grafico-container">
-        <img src="{{ url_for('static', filename='images/graficos_gerados/' + nome_arquivo_imagem, t=timestamp) }}" alt="Gráfico gerado">
+        <img id="imagem-grafico" src="{{ url_for('static', filename='images/graficos_gerados/' + nome_arquivo_imagem, t=timestamp) }}" alt="Gráfico de Perda por Reflexão para a espessura escolhida">
     </div>
+    <p id="mensagem-grafico" class="mensagem-erro texto-centralizado" role="alert" hidden></p>
 
     <div class="controles-grafico">
-        <a href="{{ url_for('graficos.baixar_rl_espessura_dinamica', espessura_amostra=espessura_amostra) }}" class="botao">Baixar dados do gráfico</a>
+        <a id="link-download" href="{{ url_for('graficos.baixar_rl_espessura_dinamica', espessura_amostra=espessura_amostra) }}" class="botao">Baixar dados do gráfico</a>
 
-        <form action="{{ url_for('graficos.plotar_rl_espessura_dinamica') }}#grafico" method="get">
+        {# Sem JavaScript, o formulário recarrega a página; com JavaScript, o
+           script grafico_dinamico.js atualiza apenas a imagem. #}
+        <form id="form-grafico-dinamico"
+              action="{{ url_for('graficos.plotar_rl_espessura_dinamica') }}#grafico" method="get"
+              data-url-pagina="{{ url_for('graficos.plotar_rl_espessura_dinamica') }}"
+              data-url-imagem="{{ url_for('graficos.imagem_rl_espessura_dinamica') }}"
+              data-url-download="{{ url_for('graficos.baixar_rl_espessura_dinamica') }}">
             <div class="campo-input">
                 Espessura mínima em mm: <input type="number" name="inicio_slider" step="any" value="{{ inicio_slider }}" required>
             </div>
@@ -21,9 +28,13 @@
             </div>
 
             <div class="campo slider-container">
-                <input type="range" id="espessura_amostra" name="espessura_amostra" min="{{ inicio_slider }}" max="{{ fim_slider }}" step="0.001" value="{{ espessura_amostra }}" onchange="this.form.submit()">
-                <span class="slider-text">Espessura: {{ espessura_amostra }} mm</span>
+                <input type="range" id="espessura_amostra" name="espessura_amostra" min="{{ inicio_slider }}" max="{{ fim_slider }}" step="0.001" value="{{ espessura_amostra }}" aria-label="Espessura da amostra em mm">
+                <span id="texto-espessura" class="slider-text">Espessura: {{ espessura_amostra }} mm</span>
             </div>
+
+            <button type="submit" id="botao-atualizar">Atualizar gráfico</button>
         </form>
     </div>
+
+    <script src="{{ url_for('static', filename='js/grafico_dinamico.js') }}" defer></script>
 {% endblock %}

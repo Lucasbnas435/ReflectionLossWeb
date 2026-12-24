@@ -65,15 +65,15 @@ class GraficoReflectionLoss(Grafico, ABC):
         rl = -20 * np.log10(np.abs((z - Z0) / (z + Z0)))  # [dB]
         return frequencias, rl
 
-    def _plotar_curvas(
-        self, dados: np.ndarray, espessuras: list[float], prefixo: str
-    ) -> tuple[dict[str, Any], float]:
+    def _criar_figura_curvas(
+        self, dados: np.ndarray, espessuras: list[float]
+    ) -> tuple[Figure, float]:
         """
-        Plota uma curva de RL por espessura no mesmo gráfico.
+        Cria a figura com uma curva de RL por espessura.
 
         Returns:
-            tuple[dict[str, Any], float]: Dados da imagem salva e a espessura
-                cuja curva atinge a menor RL.
+            tuple[Figure, float]: A figura e a espessura cuja curva atinge a
+                menor RL.
         """
         fig = Figure(figsize=TAMANHO_FIGURA)
         ax = fig.subplots()
@@ -91,6 +91,19 @@ class GraficoReflectionLoss(Grafico, ABC):
         ax.set_xlabel(self._rotulo_frequencia())
         ax.set_ylabel("Perda por Reflexão (dB)")
         ax.set_title(f"Arquivo: {self._nome_arquivo_csv}")
+        return fig, espessura_menor_rl
+
+    def _plotar_curvas(
+        self, dados: np.ndarray, espessuras: list[float], prefixo: str
+    ) -> tuple[dict[str, Any], float]:
+        """
+        Plota uma curva de RL por espessura no mesmo gráfico e salva a imagem.
+
+        Returns:
+            tuple[dict[str, Any], float]: Dados da imagem salva e a espessura
+                cuja curva atinge a menor RL.
+        """
+        fig, espessura_menor_rl = self._criar_figura_curvas(dados, espessuras)
         return self._salvar_figura(fig, prefixo), espessura_menor_rl
 
     def _gravar_curva(

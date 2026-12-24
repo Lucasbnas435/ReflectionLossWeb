@@ -231,3 +231,67 @@ def test_pagina_inexistente_retorna_404(client):
 
 def test_metodo_nao_permitido_retorna_405(client_com_arquivo):
     assert client_com_arquivo.post("/grafico/mu-epsilon").status_code == 405
+
+
+# --- Gráfico dinâmico sem recarregar a página ------------------------------
+
+
+def test_imagem_dinamica_retorna_png_sem_cache(client_com_arquivo):
+    resposta = client_com_arquivo.get(
+        "/grafico/rl-espessura-dinamica/imagem"
+        "?inicio_slider=1&fim_slider=4&espessura_amostra=2.5"
+    )
+    assert resposta.status_code == 200
+    assert resposta.mimetype == "image/png"
+    assert resposta.data.startswith(b"\x89PNG")
+    assert resposta.headers["Cache-Control"] == "no-store"
+
+
+def test_imagem_dinamica_muda_com_a_espessura(client_com_arquivo):
+    url = "/grafico/rl-espessura-dinamica/imagem?inicio_slider=1&fim_slider=4"
+    imagem_1 = client_com_arquivo.get(url + "&espessura_amostra=1.5").data
+    imagem_2 = client_com_arquivo.get(url + "&espessura_amostra=3.5").data
+    assert imagem_1 != imagem_2
+
+
+def test_imagem_dinamica_nao_grava_arquivo(client_com_arquivo, pasta_static):
+    client_com_arquivo.get(
+        "/grafico/rl-espessura-dinamica/imagem"
+        "?inicio_slider=1&fim_slider=4&espessura_amostra=2"
+    )
+    assert not any(
+        (pasta_static / "images" / "graficos_gerados").glob("*dinamica*")
+    )
+
+
+@pytest.mark.parametrize(
+    "consulta",
+    [
+        "inicio_slider=4&fim_slider=1&espessura_amostra=2",
+        "inicio_slider=1&fim_slider=4&espessura_amostra=abc",
+        "fim_slider=4&espessura_amostra=2",
+    ],
+)
+def test_imagem_dinamica_com_parametros_invalidos(client_com_arquivo, consulta):
+    resposta = client_com_arquivo.get(
+        "/grafico/rl-espessura-dinamica/imagem?" + consulta
+    )
+    assert resposta.status_code == 400
+    assert resposta.mimetype == "text/plain"
+
+
+def test_imagem_dinamica_sem_arquivo_redireciona(client):
+    resposta = client.get(
+        "/grafico/rl-espessura-dinamica/imagem"
+        "?inicio_slider=1&fim_slider=4&espessura_amostra=2"
+    )
+    assert resposta.status_code == 302
+
+
+def test_pagina_dinamica_carrega_script_e_urls(client_com_arquivo):
+    html = client_com_arquivo.get(
+        "/grafico/rl-espessura-dinamica?inicio_slider=1&fim_slider=4"
+    ).get_data(as_text=True)
+    assert "js/grafico_dinamico.js" in html
+    assert 'data-url-imagem="/grafico/rl-espessura-dinamica/imagem"' in html
+    assert 'onchange="this.form.submit()"' not in html

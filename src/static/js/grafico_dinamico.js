@@ -1,0 +1,131 @@
+/*
+ * Gráfico de Perda por Reflexão dinâmico.
+ *
+ * Ao mover o slider ou alterar a faixa de espessuras, pede ao servidor apenas
+ * a nova imagem do gráfico (gerada pelo Matplotlib) e troca o <img>, sem
+ * recarregar a página. Também mantém atualizados o link de download e a URL
+ * da barra de endereço.
+ */
+(function () {
+    "use strict";
+
+    const ESPESSURA_MAXIMA_MM = 100;
+
+    const formulario = document.getElementById("form-grafico-dinamico");
+    if (!formulario) {
+        return;
+    }
+
+    const slider = formulario.elements["espessura_amostra"];
+    const campoMinimo = formulario.elements["inicio_slider"];
+    const campoMaximo = formulario.elements["fim_slider"];
+    const textoEspessura = document.getElementById("texto-espessura");
+    const imagem = document.getElementById("imagem-grafico");
+    const linkDownload = document.getElementById("link-download");
+    const mensagem = document.getElementById("mensagem-grafico");
+    const botaoAtualizar = document.getElementById("botao-atualizar");
+
+    // Com JavaScript o gráfico é atualizado automaticamente
+    botaoAtualizar.hidden = true;
+
+    function mostrarErro(texto) {
+        mensagem.textContent = texto;
+        mensagem.hidden = !texto;
+    }
+
+    // Mesmo formato exibido pelo servidor (ex.: "3.0" em vez de "3")
+    function formatarEspessura(valor) {
+        const numero = Number(valor);
+        return Number.isInteger(numero) ? numero.toFixed(1) : String(numero);
+    }
+
+    function atualizarTextoEspessura() {
+        textoEspessura.textContent =
+            "Espessura: " + formatarEspessura(slider.value) + " mm";
+    }
+
+    function parametrosAtuais() {
+        return new URLSearchParams({
+            inicio_slider: campoMinimo.value,
+            fim_slider: campoMaximo.value,
+            espessura_amostra: slider.value,
+        });
+    }
+
+    function atualizarGrafico() {
+        const parametros = parametrosAtuais();
+        imagem.classList.add("carregando");
+        // Se o slider mudar de novo antes do fim, o navegador descarta a
+        // requisição anterior e mostra apenas a imagem mais recente
+        imagem.src = formulario.dataset.urlImagem + "?" + parametros;
+        linkDownload.href =
+            formulario.dataset.urlDownload +
+            "?" +
+            new URLSearchParams({ espessura_amostra: slider.value });
+        history.replaceState(
+            null,
+            "",
+            formulario.dataset.urlPagina + "?" + parametros + "#grafico"
+        );
+    }
+
+    function aplicarFaixa() {
+        const minimo = parseFloat(campoMinimo.value);
+        const maximo = parseFloat(campoMaximo.value);
+        if (!Number.isFinite(minimo) || !Number.isFinite(maximo)) {
+            mostrarErro("Informe a espessura mínima e a máxima.");
+            return false;
+        }
+        if (minimo <= 0 || maximo > ESPESSURA_MAXIMA_MM) {
+            mostrarErro(
+                "As espessuras devem ser maiores que 0 e no máximo " +
+                    ESPESSURA_MAXIMA_MM +
+                    " mm."
+            );
+            return false;
+        }
+        if (minimo >= maximo) {
+            mostrarErro("A espessura mínima deve ser menor que a máxima.");
+            return false;
+        }
+        const espessura = Math.min(
+            Math.max(parseFloat(slider.value), minimo),
+            maximo
+        );
+        slider.min = minimo;
+        slider.max = maximo;
+        slider.value = espessura;
+        return true;
+    }
+
+    function atualizarFaixaEGrafico() {
+        if (aplicarFaixa()) {
+            atualizarTextoEspessura();
+            atualizarGrafico();
+        }
+    }
+
+    imagem.addEventListener("load", function () {
+        imagem.classList.remove("carregando");
+        mostrarErro("");
+    });
+
+    imagem.addEventListener("error", function () {
+        imagem.classList.remove("carregando");
+        mostrarErro(
+            "Não foi possível atualizar o gráfico. Recarregue a página e tente novamente."
+        );
+    });
+
+    // Texto acompanha o arraste; a imagem é atualizada ao soltar o slider
+    slider.addEventListener("input", atualizarTextoEspessura);
+    slider.addEventListener("change", atualizarGrafico);
+
+    campoMinimo.addEventListener("change", atualizarFaixaEGrafico);
+    campoMaximo.addEventListener("change", atualizarFaixaEGrafico);
+
+    formulario.addEventListener("submit", function (evento) {
+        evento.preventDefault();
+        atualizarFaixaEGrafico();
+    });
+})();

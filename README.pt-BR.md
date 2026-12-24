@@ -80,7 +80,7 @@ e, em poucos cliques:
 | Gráfico de μ e ε | ε', ε'', μ' e μ'' em função da frequência, lado a lado. |
 | RL – espessura fixa | Curva de RL para a espessura registrada no arquivo do VNA. |
 | RL – espessura variável | Uma curva de RL por espessura, da espessura inicial à final (ambas incluídas) com uma variação definida, destacando a espessura de menor RL. |
-| RL – espessura dinâmica | Curva de RL para uma espessura escolhida em um slider, dentro de uma faixa definida. |
+| RL – espessura dinâmica | Curva de RL para uma espessura escolhida em um slider, dentro de uma faixa definida; o gráfico é atualizado sem recarregar a página. |
 | Download dos dados | Arquivos `.txt` (separados por TAB) para todos os gráficos; o gráfico de espessura variável é baixado como `.zip`, com um arquivo por espessura e um arquivo com todas as curvas. |
 | Arquivo de exemplo | Um arquivo real do VNA pode ser baixado na página de envio. |
 | Página Sobre | Apresenta o projeto, como a RL é calculada, o contexto acadêmico e os autores. |
@@ -236,7 +236,10 @@ unidades de frequência suportadas são Hz, kHz, MHz e GHz.
      (ex.: de 1 a 2,5 mm com variação 1 → 1,0, 2,0 e 2,5 mm). A página mostra a
      espessura cuja curva atinge a menor RL.
    - **Passo 5 – RL dinâmica:** informe a espessura mínima e a máxima e mova o
-     slider (resolução de 0,001 mm); o gráfico é redesenhado a cada posição.
+     slider (resolução de 0,001 mm). Ao soltar o slider, apenas a imagem do
+     gráfico é atualizada, sem recarregar a página; a mínima e a máxima também
+     podem ser alteradas na mesma página. O endereço da página guarda a
+     espessura escolhida, para que ela possa ser recarregada ou compartilhada.
 4. Em qualquer página de gráfico, **"Baixar dados do gráfico"** baixa os dados
    plotados.
 
@@ -509,6 +512,7 @@ ReflectionLossWeb/
 │   ├── templates/                # páginas Jinja2
 │   └── static/
 │       ├── css/, images/         # estilos e logotipos
+│       ├── js/grafico_dinamico.js   # atualiza o gráfico dinâmico sem recarregar
 │       ├── files/exemplos/       # arquivo de exemplo do VNA
 │       └── files/…, images/graficos_gerados/   # gerados em tempo de execução
 ├── tests/                        # suíte pytest (models, controllers, services, utils)
@@ -555,6 +559,7 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 | GET | `/grafico/rl-espessura-variavel?inicio=&fim=&passo=` | RL, espessura variável |
 | GET | `/grafico/rl-espessura-variavel/baixar-dados?inicio=&fim=&passo=` | Zip com as curvas |
 | GET | `/grafico/rl-espessura-dinamica?inicio_slider=&fim_slider=&espessura_amostra=` | RL, espessura dinâmica |
+| GET | `/grafico/rl-espessura-dinamica/imagem?inicio_slider=&fim_slider=&espessura_amostra=` | Apenas o PNG, usado pela página para atualizar o gráfico sem recarregar |
 | GET | `/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=` | Dados da RL, espessura dinâmica |
 
 ### Evolução desde o TG
@@ -584,6 +589,10 @@ camadas MVC e as mesmas URLs:
 - **Plotagem:** API orientada a objetos do Matplotlib (`Figure`, sem
   `pyplot`), segura com várias threads e sem vazamento de figuras. As URLs das
   imagens levam um timestamp para evitar cache desatualizado no navegador.
+- **Gráfico dinâmico:** `src/static/js/grafico_dinamico.js` pede apenas o novo
+  PNG a `/grafico/rl-espessura-dinamica/imagem` (gerado em memória, sem gravar
+  em disco) e troca a imagem, atualizando o link de download e o endereço da
+  página. Sem JavaScript, o formulário continua funcionando com recarregamento.
 - **Sessão:** um cookie assinado guarda apenas o identificador do arquivo e os
   metadados exibidos na tela de informações; os caminhos são derivados do
   identificador, e os parâmetros dos gráficos vão na query string.

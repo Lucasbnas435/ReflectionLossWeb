@@ -1,6 +1,6 @@
 import logging
 
-from flask import Blueprint, render_template, request, send_file
+from flask import Blueprint, Response, render_template, request, send_file
 
 from src.controllers.sessao import (
     arquivo_enviado_disponivel,
@@ -9,6 +9,7 @@ from src.controllers.sessao import (
     identificador_arquivo,
     redirecionar_para_envio,
 )
+from src.exceptions import ParametroInvalidoError
 from src.models.grafico_espessura_dinamica import GraficoEspessuraDinamica
 from src.models.grafico_espessura_fixa import GraficoEspessuraFixa
 from src.models.grafico_espessura_variavel import GraficoEspessuraVariavel
@@ -123,21 +124,26 @@ def baixar_rl_espessura_variavel():
 # --- Perda por reflexão com espessura dinâmica (slider) ---------------------
 
 
-@graficos_bp.route("/rl-espessura-dinamica")
-def plotar_rl_espessura_dinamica():
-    inicio_slider = ler_numero(
-        request.args, "inicio_slider", "Espessura mínima"
-    )
-    fim_slider = ler_numero(request.args, "fim_slider", "Espessura máxima")
+def _ler_parametros_dinamica(origem) -> tuple[float, float, float]:
+    """Lê e valida a faixa do slider e a espessura escolhida."""
+    inicio_slider = ler_numero(origem, "inicio_slider", "Espessura mínima")
+    fim_slider = ler_numero(origem, "fim_slider", "Espessura máxima")
     validar_faixa(
         inicio_slider, fim_slider, "Espessura mínima", "Espessura máxima"
     )
     # Na primeira exibição o slider começa na espessura mínima
     espessura_amostra = ler_numero(
-        request.args, "espessura_amostra", "Espessura", padrao=inicio_slider
+        origem, "espessura_amostra", "Espessura", padrao=inicio_slider
     )
     espessura_amostra = min(max(espessura_amostra, inicio_slider), fim_slider)
+    return inicio_slider, fim_slider, espessura_amostra
 
+
+@graficos_bp.route("/rl-espessura-dinamica")
+def plotar_rl_espessura_dinamica():
+    inicio_slider, fim_slider, espessura_amostra = _ler_parametros_dinamica(
+        request.args
+    )
     grafico = GraficoEspessuraDinamica(
         **argumentos_grafico(),
         espessura_amostra=espessura_amostra,
@@ -147,6 +153,25 @@ def plotar_rl_espessura_dinamica():
     return render_template(
         "grafico_espessura_dinamica.html", **grafico.plotar_grafico()
     )
+
+
+@graficos_bp.route("/rl-espessura-dinamica/imagem")
+def imagem_rl_espessura_dinamica():
+    """
+    Devolve apenas o PNG do gráfico dinâmico. É chamada pelo JavaScript da
+    página quando o slider é movido, para trocar a imagem sem recarregar.
+    """
+    try:
+        _, _, espessura_amostra = _ler_parametros_dinamica(request.args)
+    except ParametroInvalidoError as erro:
+        return Response(str(erro), status=400, mimetype="text/plain")
+
+    grafico = GraficoEspessuraDinamica(
+        **argumentos_grafico(), espessura_amostra=espessura_amostra
+    )
+    resposta = Response(grafico.gerar_png(), mimetype="image/png")
+    resposta.headers["Cache-Control"] = "no-store"
+    return resposta
 
 
 @graficos_bp.route("/rl-espessura-dinamica/baixar-dados")
