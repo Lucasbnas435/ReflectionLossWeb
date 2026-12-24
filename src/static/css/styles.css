@@ -117,6 +117,20 @@ a.botao:hover {
     padding: 20px;
 }
 
+/* Imagens ilustrativas nunca ultrapassam a largura da tela */
+.instrucoes-home img {
+    max-width: 100%;
+    height: auto;
+}
+
+@media (max-width: 960px) {
+    .apresentacao-ferramenta,
+    .instrucoes-home {
+        width: auto;
+        padding: 15px;
+    }
+}
+
 footer{
     background-color: #033c79;
     color: white;
