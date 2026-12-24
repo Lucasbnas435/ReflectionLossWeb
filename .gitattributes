@@ -1,0 +1,7 @@
+# Fim de linha LF no repositório para todos os arquivos de texto
+* text=auto eol=lf
+
+# Arquivos binários
+*.png binary
+*.ico binary
+*.pdf binary
