@@ -35,17 +35,18 @@ Analyzer (VNA)** into permittivity/permeability graphs and **Reflection Loss
 3. [Scientific background](#scientific-background)
 4. [Input file format](#input-file-format)
 5. [Using the application](#using-the-application)
-6. [Downloaded files](#downloaded-files)
-7. [Getting started](#getting-started)
-8. [Configuration](#configuration)
-9. [Deployment](#deployment)
-10. [Tests](#tests)
-11. [Project structure](#project-structure)
-12. [Architecture](#architecture)
-13. [Limitations](#limitations)
-14. [Documentation](#documentation)
-15. [Acknowledgments](#acknowledgments)
-16. [License](#license)
+6. [Trying it out with the example file](#trying-it-out-with-the-example-file)
+7. [Downloaded files](#downloaded-files)
+8. [Getting started](#getting-started)
+9. [Configuration](#configuration)
+10. [Deployment](#deployment)
+11. [Tests](#tests)
+12. [Project structure](#project-structure)
+13. [Architecture](#architecture)
+14. [Limitations](#limitations)
+15. [Documentation](#documentation)
+16. [Acknowledgments](#acknowledgments)
+17. [License](#license)
 
 ---
 
@@ -243,6 +244,39 @@ Input rules (invalid values return to the information page with a message):
 
 Uploaded and generated files are kept for 24 hours by default. After that, the
 user is asked to upload the file again.
+
+## Trying it out with the example file
+
+A real VNA measurement file is included so that anyone can try the application
+without having their own measurement:
+
+- **On the website:** on the upload page, use the "clique aqui" link, or
+  download it directly from
+  https://lucasbnas.pythonanywhere.com/arquivo/baixar-arquivo-exemplo.
+- **In the repository:**
+  [`src/static/files/exemplos/exemplo.csv`](src/static/files/exemplos/exemplo.csv)
+  (the same file is used by the automated tests, in `tests/fixtures/`).
+
+It was exported by an Agilent N5230C VNA with the *Transmission Line and Free
+Space Method* software (waveguide, Reflection/Transmission Mu and Epsilon
+model), covering the X-band from 8.2 to 12.4 GHz with 1601 points, for a
+2.3 mm sample.
+
+Upload it and compare with the expected results:
+
+| Step | Input | Expected result |
+| --- | --- | --- |
+| Information | – | Cutoff frequency 6.56001 GHz, sample holder length 9.7 mm, distance to sample 0.0 mm, thickness 2.3 mm, IFBW 300.0 Hz, power 0.0 dBm, band "Banda X" |
+| μ and ε | – | ε' around 3.9 and ε'' around 0.1; μ' around 1.0 and μ'' close to 0 |
+| RL – fixed thickness | 2.3 mm (from the file) | Minimum RL of about −0.79 dB at 10.83 GHz |
+| RL – variable thickness | 1 to 5 mm, step 0.5 mm | 9 curves; lowest RL with **3.5 mm** (about −1.85 dB at 10.83 GHz) |
+| RL – dynamic thickness | minimum 1 mm, maximum 5 mm | The valley deepens up to about 3.5 mm and becomes shallower after that |
+
+This sample has low losses (small ε'' and μ''), so its RL stays above −2 dB
+in this thickness range: it is useful to check that the tool works, but it is
+not an example of a good absorber. For a high-performance material, see the
+carbonyl iron case study in the paper, which reaches about −15 dB (see
+[Validation](#validation)).
 
 ## Downloaded files
 

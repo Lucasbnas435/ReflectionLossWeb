@@ -36,17 +36,18 @@ absorvedores de radiação eletromagnética (MARE/RAM), com download dos dados.
 3. [Fundamentação científica](#fundamentação-científica)
 4. [Formato do arquivo de entrada](#formato-do-arquivo-de-entrada)
 5. [Como usar a aplicação](#como-usar-a-aplicação)
-6. [Arquivos para download](#arquivos-para-download)
-7. [Primeiros passos](#primeiros-passos)
-8. [Configuração](#configuração)
-9. [Implantação](#implantação)
-10. [Testes](#testes)
-11. [Estrutura do projeto](#estrutura-do-projeto)
-12. [Arquitetura](#arquitetura)
-13. [Limitações](#limitações)
-14. [Documentação](#documentação)
-15. [Agradecimentos](#agradecimentos)
-16. [Licença](#licença)
+6. [Teste com o arquivo de exemplo](#teste-com-o-arquivo-de-exemplo)
+7. [Arquivos para download](#arquivos-para-download)
+8. [Primeiros passos](#primeiros-passos)
+9. [Configuração](#configuração)
+10. [Implantação](#implantação)
+11. [Testes](#testes)
+12. [Estrutura do projeto](#estrutura-do-projeto)
+13. [Arquitetura](#arquitetura)
+14. [Limitações](#limitações)
+15. [Documentação](#documentação)
+16. [Agradecimentos](#agradecimentos)
+17. [Licença](#licença)
 
 ---
 
@@ -250,6 +251,39 @@ mensagem):
 
 Os arquivos enviados e gerados são mantidos por 24 horas por padrão. Depois
 disso, o usuário é orientado a enviar o arquivo novamente.
+
+## Teste com o arquivo de exemplo
+
+Um arquivo real de medição do VNA acompanha a aplicação, para que qualquer
+pessoa possa testá-la sem ter uma medição própria:
+
+- **No site:** na página de envio, use o link "clique aqui" ou baixe
+  diretamente em
+  https://lucasbnas.pythonanywhere.com/arquivo/baixar-arquivo-exemplo.
+- **No repositório:**
+  [`src/static/files/exemplos/exemplo.csv`](src/static/files/exemplos/exemplo.csv)
+  (o mesmo arquivo é usado pelos testes automatizados, em `tests/fixtures/`).
+
+Ele foi exportado por um VNA Agilent N5230C com o software *Transmission Line
+and Free Space Method* (guia de onda, modelo Reflection/Transmission Mu and
+Epsilon), na Banda X de 8,2 a 12,4 GHz com 1601 pontos, para uma amostra de
+2,3 mm.
+
+Envie o arquivo e compare com os resultados esperados:
+
+| Etapa | Entrada | Resultado esperado |
+| --- | --- | --- |
+| Informações | – | Frequência de corte 6.56001 GHz, comprimento do suporte 9.7 mm, distância da amostra 0.0 mm, espessura 2.3 mm, IFBW 300.0 Hz, potência 0.0 dBm, banda "Banda X" |
+| μ e ε | – | ε' em torno de 3,9 e ε'' em torno de 0,1; μ' em torno de 1,0 e μ'' próximo de 0 |
+| RL – espessura fixa | 2,3 mm (do arquivo) | RL mínima de cerca de −0,79 dB em 10,83 GHz |
+| RL – espessura variável | 1 a 5 mm, variação de 0,5 mm | 9 curvas; menor RL com **3,5 mm** (cerca de −1,85 dB em 10,83 GHz) |
+| RL – espessura dinâmica | mínima 1 mm, máxima 5 mm | O vale se aprofunda até cerca de 3,5 mm e fica mais raso depois disso |
+
+Esta amostra tem baixas perdas (ε'' e μ'' pequenos), por isso sua RL fica
+acima de −2 dB nessa faixa de espessuras: ela serve para verificar que a
+ferramenta funciona, mas não é um exemplo de bom absorvedor. Para um material
+de alto desempenho, veja o estudo de caso com ferrocarbonila do artigo, que
+chega a cerca de −15 dB (veja [Validação](#validação)).
 
 ## Arquivos para download
 
