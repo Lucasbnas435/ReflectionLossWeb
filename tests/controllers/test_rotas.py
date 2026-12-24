@@ -365,6 +365,7 @@ def test_pagina_dinamica_carrega_script_e_urls(client_com_arquivo):
     ).get_data(as_text=True)
     assert "js/grafico_dinamico.js" in html
     assert 'data-url-imagem="/grafico/rl-espessura-dinamica/imagem"' in html
+    assert 'data-espessura-maxima="100"' in html
     assert 'onchange="this.form.submit()"' not in html
 
 

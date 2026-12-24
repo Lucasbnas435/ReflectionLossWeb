@@ -9,12 +9,13 @@
 (function () {
     "use strict";
 
-    const ESPESSURA_MAXIMA_MM = 100;
-
     const formulario = document.getElementById("form-grafico-dinamico");
     if (!formulario) {
         return;
     }
+
+    // Mesmo limite validado pelo servidor (vem do template)
+    const ESPESSURA_MAXIMA_MM = Number(formulario.dataset.espessuraMaxima);
 
     const slider = formulario.elements["espessura_amostra"];
     const campoMinimo = formulario.elements["inicio_slider"];

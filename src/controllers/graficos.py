@@ -30,6 +30,7 @@ from src.models.grafico_espessura_fixa import GraficoEspessuraFixa
 from src.models.grafico_espessura_variavel import GraficoEspessuraVariavel
 from src.models.grafico_mu_epsilon import GraficoMuEpsilon
 from src.utils.validacao import (
+    ESPESSURA_MAXIMA_MM,
     ler_numero,
     validar_espessura,
     validar_faixa,
@@ -204,6 +205,7 @@ def plotar_rl_espessura_dinamica():
         url_imagem=url_for(
             "graficos.imagem_rl_espessura_dinamica", **parametros
         ),
+        espessura_maxima=f"{ESPESSURA_MAXIMA_MM:g}",
         **parametros,
     )
 
