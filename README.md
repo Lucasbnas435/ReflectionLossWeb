@@ -73,7 +73,7 @@ software and, in a few clicks:
 
 | Feature | Description |
 | --- | --- |
-| File upload | Accepts the VNA `.csv` file, validates its structure and shows a clear message when the file is not in the expected format. |
+| File upload | Accepts the VNA `.csv` file (up to 2 MB), validates its structure and shows a clear message when the file is not in the expected format. |
 | Sample information | Cutoff frequency, sample holder length (offset), distance to sample, sample thickness, IFBW, power and the detected frequency band (X, Ku, K or Ka). |
 | μ and ε graph | ε', ε'', μ' and μ'' versus frequency, side by side. |
 | RL – fixed thickness | RL curve for the thickness recorded in the VNA file. |
@@ -213,7 +213,8 @@ column header, unreadable header values, unsupported frequency unit or a data
 row without 5 numbers), the upload is rejected with a message that points to
 the problem (for example, "Linha 18 do arquivo não contém os 5 valores
 numéricos esperados.") and the file is discarded. Supported frequency units
-are Hz, kHz, MHz and GHz.
+are Hz, kHz, MHz and GHz. Files with another extension or larger than 2 MB
+(a VNA file has about 80 KB) are also refused with a message.
 
 ## Using the application
 
@@ -245,8 +246,8 @@ Input rules (invalid values return to the information page with a message):
 - the variable-thickness graph is limited to 50 curves;
 - decimal commas are accepted (`1,5` = `1.5`).
 
-Uploaded and generated files are kept for 24 hours by default. After that, the
-user is asked to upload the file again.
+The data of each upload is kept for 24 hours by default. After that, the user
+is asked to upload the file again.
 
 ## Trying it out with the example file
 
@@ -285,7 +286,10 @@ carbonyl iron case study in the paper, which reaches about −15 dB (see
 
 All files are UTF-8 text with TAB-separated columns.
 
-**μ and ε** – `mu_epsilon_<id>.txt` (values exactly as measured by the VNA):
+Downloaded files are named after the uploaded file (for example, `amostra.csv`
+→ `amostra_rl_2.3mm.txt`).
+
+**μ and ε** – `<file>_mu_epsilon.txt` (values exactly as measured by the VNA):
 
 ```text
 F(GHz)	e'	e''	mu'	mu''
@@ -293,7 +297,7 @@ F(GHz)	e'	e''	mu'	mu''
 8.2026	3.8779	0.1004	1.0388	0.0136
 ```
 
-**RL, fixed or dynamic thickness** – `<thickness>_mm.txt`:
+**RL, fixed or dynamic thickness** – `<file>_rl_<thickness>mm.txt`:
 
 ```text
 Frequência(GHz)	RL(dB)
@@ -301,7 +305,7 @@ Frequência(GHz)	RL(dB)
 8.202600	-0.175641
 ```
 
-**RL, variable thickness** – `<id>.zip` containing one `mm_<thickness>mm.txt`
+**RL, variable thickness** – `<file>_rl_<start>-<end>mm.zip` containing one `mm_<thickness>mm.txt`
 file per thickness (same format as above) and `todos.txt` with all curves:
 
 ```text
@@ -394,12 +398,12 @@ About the image:
 - based on `python:3.13-slim`, served by **Gunicorn** (2 workers × 4 threads
   by default, started with `--preload` so every worker shares the same
   configuration);
-- runs as a non-root user, with write access only to the folders of generated
-  files;
+- runs as a non-root user, with write access only to the data folder
+  (`instance/dados`);
 - has a health check on `/`;
 - Compose refuses to start without `SECRET_KEY`;
-- uploaded and generated files live inside the container and are removed after
-  24 hours, so no volume is needed.
+- the data of each upload lives inside the container and is removed after 24
+  hours, so no volume is needed.
 
 ## Configuration
 
@@ -409,15 +413,17 @@ repository root.
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
 | `SECRET_KEY` | Yes, in production | random temporary key | Signs the session cookie. Without it a temporary key is generated and sessions are lost whenever the server restarts. |
-| `STATIC_FOLDER_PATH` | No | `src/static` | Alternative static folder (CSS, images and generated files). Relative paths are resolved from `src/`. |
-| `IDADE_MAXIMA_ARQUIVOS_HORAS` | No | `24` | Hours after which uploaded and generated files are deleted. |
+| `PASTA_DADOS` | No | `instance/dados` | Folder for the uploaded data (outside `static/`, so it is not reachable by URL). Relative paths are resolved from the repository root. |
+| `IDADE_MAXIMA_ARQUIVOS_HORAS` | No | `24` | Hours after which the uploaded data is deleted. |
+| `SESSION_COOKIE_SECURE` | No | off | Set to `1` in production with HTTPS so the session cookie is only sent over HTTPS. |
+| `STATIC_FOLDER_PATH` | No | `src/static` | Alternative static folder (CSS, JavaScript, images and the example file). Relative paths are resolved from `src/`. |
 | `LOG_LEVEL` | No | `INFO` | Logging level (`DEBUG`, `INFO`, `WARNING`, …). |
 | `PORT` | No | `8000` | Docker only: port published by Compose on the host (inside the container, Gunicorn port). |
 | `GUNICORN_WORKERS` | No | `2` | Docker only: number of Gunicorn worker processes. |
 | `GUNICORN_THREADS` | No | `4` | Docker only: threads per Gunicorn worker. |
 
 The dependency versions are pinned in `requirements.txt`, and
-`requirements-dev.txt` adds the test dependencies.
+`requirements-dev.txt` adds the test and lint tools (pytest and Ruff).
 
 ## Deployment
 
@@ -437,7 +443,10 @@ The application runs on any WSGI server. On **PythonAnywhere**:
    from src.app import app as application
    ```
 
-4. Create the `.env` file (at least `SECRET_KEY`) in the repository root.
+4. Create the `.env` file in the repository root with at least `SECRET_KEY`
+   and, since PythonAnywhere serves the site over HTTPS,
+   `SESSION_COOKIE_SECURE=1`. The data folder (`instance/dados`) is created
+   automatically.
 5. Optionally map the URL `/static/` to `<repository>/src/static` in the
    *Static files* section, so that static files are served directly.
 
@@ -454,8 +463,8 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The suite (pytest, configured in `pytest.ini`) runs in a temporary static folder
-and covers:
+The suite (pytest, configured in `pytest.ini`) runs in temporary folders and
+covers:
 
 - **Models:** VNA file parsing and validation, txt generation, every graph
   class, RL calculation and frequency-unit conversion.
@@ -467,6 +476,30 @@ and covers:
   input validation and HTTP errors.
 - **Services and utilities:** old-file cleanup, input validation, thickness
   sequence and path resolution.
+- **Security:** upload size limit, security headers and session cookie.
+
+**Browser tests (optional).** `tests/e2e` uses Playwright to upload the example
+file, move the slider (checking that the page is not reloaded) and check that
+every graph page loads and fits the screen at 1366×768 and 390×844. They are
+skipped by default:
+
+```bash
+pip install playwright
+playwright install chromium
+pytest -m e2e      # E2E_CANAL_NAVEGADOR=msedge uses an installed Edge
+```
+
+**Lint and formatting** use [Ruff](https://docs.astral.sh/ruff/), configured in
+`pyproject.toml`:
+
+```bash
+ruff check src tests
+ruff format src tests
+```
+
+**Continuous integration.** `.github/workflows/ci.yml` runs Ruff and pytest on
+Python 3.10 and 3.13, the browser tests, and builds and starts the Docker image
+on every push to `main` and every pull request.
 
 ## Project structure
 
@@ -483,34 +516,36 @@ ReflectionLossWeb/
 │   │   ├── sessao.py             # session access and "file required" guard
 │   │   └── erros.py              # error handlers
 │   ├── forms/upload_file_form.py # Flask-WTF upload form
-│   ├── interfaces/grafico.py     # Grafico base class
 │   ├── models/
 │   │   ├── dados_vna.py          # reads and validates the VNA file
+│   │   ├── grafico.py            # Grafico base class (PNG and downloads in memory)
 │   │   ├── grafico_mu_epsilon.py
 │   │   ├── grafico_reflection_loss.py   # RL calculation and shared plotting
 │   │   ├── grafico_espessura_fixa.py
 │   │   ├── grafico_espessura_variavel.py
 │   │   └── grafico_espessura_dinamica.py
 │   ├── services/
-│   │   ├── zip_service.py        # zips the variable-thickness export
-│   │   └── limpeza_service.py    # deletes old uploaded/generated files
+│   │   ├── zip_service.py        # builds the variable-thickness zip in memory
+│   │   └── limpeza_service.py    # deletes old uploaded data
 │   ├── utils/
 │   │   ├── caminhos.py           # single source of file paths
 │   │   ├── espessuras.py         # thickness sequence (end included)
 │   │   ├── validacao.py          # user input validation
 │   │   ├── unidades.py           # frequency unit factors
 │   │   └── gerar_identificador.py
-│   ├── templates/                # Jinja2 pages
-│   └── static/
-│       ├── css/, images/         # styles and logos
+│   ├── templates/                # Jinja2 pages (graph pages extend base_grafico.html)
+│   └── static/                   # public files only
+│       ├── css/, images/         # styles, logos and favicon
 │       ├── js/grafico_dinamico.js   # updates the dynamic graph without reloading
-│       ├── files/exemplos/       # example VNA file
-│       └── files/…, images/graficos_gerados/   # generated at runtime
-├── tests/                        # pytest suite (models, controllers, services, utils)
+│       └── files/exemplos/       # example VNA file
+├── instance/dados/               # uploaded data (created at runtime, not versioned)
+├── tests/                        # pytest suite (models, controllers, services, utils, e2e)
+├── .github/workflows/ci.yml      # continuous integration
 ├── .dockerignore
 ├── .env.example
 ├── Dockerfile                    # production image (Gunicorn)
 ├── docker-compose.yml
+├── pyproject.toml                # Ruff configuration
 ├── pytest.ini
 ├── requirements.txt
 └── requirements-dev.txt
@@ -531,7 +566,7 @@ upload (.csv) ──► DadosVna: validate + read header + write .txt (5 columns
 GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
                   Fixa               Variavel            Dinamica
      │               │                  │                    │
-     └──── PNG in static/images/graficos_gerados + .txt / .zip downloads
+     └──── PNG images and .txt / .zip downloads generated in memory
 ```
 
 ### Routes
@@ -541,16 +576,20 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 | GET | `/` | Home page |
 | GET, POST | `/enviar-arquivo` | Upload form |
 | GET | `/arquivo/baixar-arquivo-exemplo` | Example VNA file |
+| GET | `/favicon.ico` | Site icon |
 | GET | `/sobre` | About the project and its authors |
 | GET | `/informacoes` | Sample information and graph options |
 | GET | `/grafico/mu-epsilon` | μ and ε graph |
+| GET | `/grafico/mu-epsilon/imagem` | μ and ε graph image (PNG) |
 | GET | `/grafico/mu-epsilon/baixar-dados` | μ and ε data |
 | GET | `/grafico/rl-espessura-fixa` | RL, fixed thickness |
+| GET | `/grafico/rl-espessura-fixa/imagem` | Graph image (PNG), fixed thickness |
 | GET | `/grafico/rl-espessura-fixa/baixar-dados` | RL data, fixed thickness |
 | GET | `/grafico/rl-espessura-variavel?inicio=&fim=&passo=` | RL, variable thickness |
+| GET | `/grafico/rl-espessura-variavel/imagem?inicio=&fim=&passo=` | Graph image (PNG), variable thickness |
 | GET | `/grafico/rl-espessura-variavel/baixar-dados?inicio=&fim=&passo=` | Zip with the curves |
 | GET | `/grafico/rl-espessura-dinamica?inicio_slider=&fim_slider=&espessura_amostra=` | RL, dynamic thickness |
-| GET | `/grafico/rl-espessura-dinamica/imagem?inicio_slider=&fim_slider=&espessura_amostra=` | PNG only, used by the page to update the graph without reloading |
+| GET | `/grafico/rl-espessura-dinamica/imagem?inicio_slider=&fim_slider=&espessura_amostra=` | Graph image (PNG), also used to update the graph without reloading |
 | GET | `/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=` | RL data, dynamic thickness |
 
 ### Evolution since the thesis
@@ -564,21 +603,25 @@ same MVC layers and URLs:
 | 12 controllers (`home`, `informacoes`, `enviar_arquivo`, `baixar_arquivo_exemplo`, `plotar_*`, `baixar_*`) | 3 blueprints: `paginas`, `arquivo` and `graficos`, plus `sessao` and `erros` |
 | Models `dados_vna`, `grafico_*`, `grafico_reflection_loss` | Same models, with a shared base class and vectorized RL calculation |
 | Views `base`, `home`, `tela_*`, `grafico_*` | Same templates |
-| Graphs returned to the page (sequence diagram) | Graphs saved as PNG and referenced by the page |
+| Graphs returned to the page (sequence diagram) | Graphs generated in memory and served by an image route for each graph |
 
 ### Design notes
 
 - **Application factory:** `create_app()` configures logging, the secret key,
   CSRF protection (Flask-WTF), the folders and the blueprints; `src.app:app`
   is the instance used by the WSGI server.
-- **Models:** `Grafico` provides the constructor, the txt reader (NumPy), and
-  figure saving. Graph-specific parameters are passed to the constructor, so
-  every graph exposes `plotar_grafico()` and `baixar_dados_grafico()` with the
-  same signature. `GraficoReflectionLoss` holds the vectorized RL calculation
-  and the shared plotting/export code.
+- **Models:** `Grafico` (`src/models/grafico.py`) provides the constructor and
+  the txt reader (NumPy). Graph-specific parameters are passed to the
+  constructor, so every graph exposes `gerar_png()` and `gerar_download()`
+  with the same signature. `GraficoReflectionLoss` holds the vectorized RL
+  calculation and the shared plotting/export code.
 - **Plotting:** Matplotlib's object-oriented `Figure` API (no `pyplot`), which
-  is thread-safe and does not leak figures. Image URLs carry a timestamp to
-  avoid stale browser caches.
+  is thread-safe and does not leak figures. Images and downloads are generated
+  in memory; images are served with `Cache-Control: no-store`, since the same
+  URL shows a different graph for each uploaded file.
+- **Pages:** the four graph pages extend `base_grafico.html`: graph and
+  controls panel side by side on wide screens, panel fixed at the bottom on
+  narrow screens.
 - **Dynamic graph:** `src/static/js/grafico_dinamico.js` requests only the new
   PNG from `/grafico/rl-espessura-dinamica/imagem` (rendered in memory, not
   saved to disk) and swaps the image, updating the download link and the page
@@ -590,8 +633,14 @@ same MVC layers and URLs:
   invalid parameters redirect to the information page with a message; HTTP
   errors keep their status code (404, 405…); unexpected errors are logged with
   their traceback.
-- **Storage:** files are named after a UUID per upload and deleted after
+- **Storage:** only the data `.txt` of each upload is kept on disk, in
+  `instance/dados` (outside `static/`), named after a UUID; the uploaded CSV
+  is deleted right after conversion, and the data is deleted after
   `IDADE_MAXIMA_ARQUIVOS_HORAS` (checked on each upload).
+- **Security:** CSRF protection, 2 MB upload limit, session cookie with
+  `HttpOnly`, `SameSite=Lax` and optional `Secure`, and a same-origin
+  Content-Security-Policy plus `X-Content-Type-Options`, `X-Frame-Options` and
+  `Referrer-Policy` headers.
 
 ## Limitations
 
@@ -599,8 +648,8 @@ same MVC layers and URLs:
   fixed header); edited or differently formatted files are rejected.
 - The RL model covers a **single layer** on a metal plate; multilayer
   absorbers are not simulated.
-- Generated files are temporary (24 hours by default) and are not tied to
-  user accounts.
+- Uploaded data is temporary (24 hours by default) and is not tied to user
+  accounts.
 - The interface is in Portuguese.
 
 ## Documentation

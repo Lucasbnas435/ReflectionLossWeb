@@ -75,7 +75,7 @@ e, em poucos cliques:
 
 | Funcionalidade | Descrição |
 | --- | --- |
-| Envio de arquivo | Aceita o `.csv` do VNA, valida sua estrutura e mostra uma mensagem clara quando o arquivo não está no formato esperado. |
+| Envio de arquivo | Aceita o `.csv` do VNA (até 2 MB), valida sua estrutura e mostra uma mensagem clara quando o arquivo não está no formato esperado. |
 | Informações da amostra | Frequência de corte, comprimento do suporte da amostra (offset), distância da amostra, espessura da amostra, IFBW, potência e a banda de frequência detectada (X, Ku, K ou Ka). |
 | Gráfico de μ e ε | ε', ε'', μ' e μ'' em função da frequência, lado a lado. |
 | RL – espessura fixa | Curva de RL para a espessura registrada no arquivo do VNA. |
@@ -217,7 +217,9 @@ cabeçalho de colunas diferente, valores do cabeçalho ilegíveis, unidade de
 frequência não suportada ou linha de dados sem 5 números), o envio é recusado
 com uma mensagem que aponta o problema (por exemplo, "Linha 18 do arquivo não
 contém os 5 valores numéricos esperados.") e o arquivo é descartado. As
-unidades de frequência suportadas são Hz, kHz, MHz e GHz.
+unidades de frequência suportadas são Hz, kHz, MHz e GHz. Arquivos com outra
+extensão ou maiores que 2 MB (um arquivo do VNA tem cerca de 80 KB) também são
+recusados com uma mensagem.
 
 ## Como usar a aplicação
 
@@ -252,8 +254,8 @@ mensagem):
 - o gráfico de espessura variável é limitado a 50 curvas;
 - vírgula decimal é aceita (`1,5` = `1.5`).
 
-Os arquivos enviados e gerados são mantidos por 24 horas por padrão. Depois
-disso, o usuário é orientado a enviar o arquivo novamente.
+Os dados de cada envio são mantidos por 24 horas por padrão. Depois disso, o
+usuário é orientado a enviar o arquivo novamente.
 
 ## Teste com o arquivo de exemplo
 
@@ -292,7 +294,10 @@ chega a cerca de −15 dB (veja [Validação](#validação)).
 
 Todos os arquivos são texto UTF-8 com colunas separadas por TAB.
 
-**μ e ε** – `mu_epsilon_<id>.txt` (valores exatamente como medidos pelo VNA):
+Os arquivos baixados recebem o nome do arquivo enviado (por exemplo,
+`amostra.csv` → `amostra_rl_2.3mm.txt`).
+
+**μ e ε** – `<arquivo>_mu_epsilon.txt` (valores exatamente como medidos pelo VNA):
 
 ```text
 F(GHz)	e'	e''	mu'	mu''
@@ -300,7 +305,7 @@ F(GHz)	e'	e''	mu'	mu''
 8.2026	3.8779	0.1004	1.0388	0.0136
 ```
 
-**RL, espessura fixa ou dinâmica** – `<espessura>_mm.txt`:
+**RL, espessura fixa ou dinâmica** – `<arquivo>_rl_<espessura>mm.txt`:
 
 ```text
 Frequência(GHz)	RL(dB)
@@ -308,7 +313,7 @@ Frequência(GHz)	RL(dB)
 8.202600	-0.175641
 ```
 
-**RL, espessura variável** – `<id>.zip` com um arquivo `mm_<espessura>mm.txt`
+**RL, espessura variável** – `<arquivo>_rl_<inicial>-<final>mm.zip` com um arquivo `mm_<espessura>mm.txt`
 por espessura (mesmo formato acima) e o `todos.txt` com todas as curvas:
 
 ```text
@@ -401,12 +406,12 @@ Sobre a imagem:
 - baseada em `python:3.13-slim`, servida pelo **Gunicorn** (2 workers × 4
   threads por padrão, iniciado com `--preload` para que todos os workers
   compartilhem a mesma configuração);
-- roda com um usuário sem privilégios, com permissão de escrita apenas nas
-  pastas de arquivos gerados;
+- roda com um usuário sem privilégios, com permissão de escrita apenas na
+  pasta de dados (`instance/dados`);
 - tem verificação de saúde (health check) em `/`;
 - o Compose não inicia sem a `SECRET_KEY`;
-- os arquivos enviados e gerados ficam dentro do container e são apagados após
-  24 horas, então não é necessário volume.
+- os dados de cada envio ficam dentro do container e são apagados após 24
+  horas, então não é necessário volume.
 
 ## Configuração
 
@@ -416,15 +421,18 @@ raiz do repositório.
 | Variável | Obrigatória | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `SECRET_KEY` | Sim, em produção | chave temporária aleatória | Assina o cookie de sessão. Sem ela, uma chave temporária é gerada e as sessões se perdem sempre que o servidor reinicia. |
-| `STATIC_FOLDER_PATH` | Não | `src/static` | Pasta static alternativa (CSS, imagens e arquivos gerados). Caminhos relativos partem de `src/`. |
-| `IDADE_MAXIMA_ARQUIVOS_HORAS` | Não | `24` | Horas após as quais os arquivos enviados e gerados são apagados. |
+| `PASTA_DADOS` | Não | `instance/dados` | Pasta dos dados enviados (fora de `static/`, para não ficarem acessíveis por URL). Caminhos relativos partem da raiz do repositório. |
+| `IDADE_MAXIMA_ARQUIVOS_HORAS` | Não | `24` | Horas após as quais os dados enviados são apagados. |
+| `SESSION_COOKIE_SECURE` | Não | desligado | Defina `1` em produção com HTTPS para o cookie de sessão só trafegar por HTTPS. |
+| `STATIC_FOLDER_PATH` | Não | `src/static` | Pasta static alternativa (CSS, JavaScript, imagens e o arquivo de exemplo). Caminhos relativos partem de `src/`. |
 | `LOG_LEVEL` | Não | `INFO` | Nível de log (`DEBUG`, `INFO`, `WARNING`, …). |
 | `PORT` | Não | `8000` | Apenas Docker: porta publicada pelo Compose no host (dentro do container, porta do Gunicorn). |
 | `GUNICORN_WORKERS` | Não | `2` | Apenas Docker: número de processos (workers) do Gunicorn. |
 | `GUNICORN_THREADS` | Não | `4` | Apenas Docker: threads por worker do Gunicorn. |
 
 As versões das dependências estão fixadas em `requirements.txt`, e o
-`requirements-dev.txt` acrescenta as dependências de teste.
+`requirements-dev.txt` acrescenta as ferramentas de teste e lint (pytest e
+Ruff).
 
 ## Implantação
 
@@ -444,7 +452,9 @@ A aplicação roda em qualquer servidor WSGI. No **PythonAnywhere**:
    from src.app import app as application
    ```
 
-4. Crie o arquivo `.env` (no mínimo com `SECRET_KEY`) na raiz do repositório.
+4. Crie o arquivo `.env` na raiz do repositório com no mínimo `SECRET_KEY` e,
+   como o PythonAnywhere serve o site por HTTPS, `SESSION_COOKIE_SECURE=1`. A
+   pasta de dados (`instance/dados`) é criada automaticamente.
 5. Opcionalmente, mapeie a URL `/static/` para `<repositorio>/src/static` na
    seção *Static files*, para que os arquivos estáticos sejam servidos
    diretamente.
@@ -463,8 +473,8 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-A suíte (pytest, configurado em `pytest.ini`) roda em uma pasta static
-temporária e cobre:
+A suíte (pytest, configurado em `pytest.ini`) roda em pastas temporárias e
+cobre:
 
 - **Modelos:** leitura e validação do arquivo do VNA, geração do txt, todas as
   classes de gráfico, cálculo da RL e conversão de unidade de frequência.
@@ -476,6 +486,31 @@ temporária e cobre:
   do zip, validação de entrada e erros HTTP.
 - **Serviços e utilitários:** limpeza de arquivos antigos, validação de
   entrada, sequência de espessuras e resolução de caminhos.
+- **Segurança:** limite de tamanho do envio, cabeçalhos de segurança e cookie
+  de sessão.
+
+**Testes no navegador (opcionais).** `tests/e2e` usa o Playwright para enviar o
+arquivo de exemplo, mover o slider (verificando que a página não recarrega) e
+conferir que todas as páginas de gráfico carregam e cabem na tela em 1366×768 e
+390×844. Eles não rodam por padrão:
+
+```bash
+pip install playwright
+playwright install chromium
+pytest -m e2e      # E2E_CANAL_NAVEGADOR=msedge usa um Edge já instalado
+```
+
+**Lint e formatação** usam o [Ruff](https://docs.astral.sh/ruff/), configurado
+no `pyproject.toml`:
+
+```bash
+ruff check src tests
+ruff format src tests
+```
+
+**Integração contínua.** `.github/workflows/ci.yml` roda o Ruff e o pytest no
+Python 3.10 e 3.13, os testes no navegador, e constrói e inicia a imagem Docker
+a cada push na `main` e em todo pull request.
 
 ## Estrutura do projeto
 
@@ -492,34 +527,36 @@ ReflectionLossWeb/
 │   │   ├── sessao.py             # acesso à sessão e proteção "arquivo obrigatório"
 │   │   └── erros.py              # tratadores de erro
 │   ├── forms/upload_file_form.py # formulário de envio (Flask-WTF)
-│   ├── interfaces/grafico.py     # classe base Grafico
 │   ├── models/
 │   │   ├── dados_vna.py          # lê e valida o arquivo do VNA
+│   │   ├── grafico.py            # classe base Grafico (PNG e downloads em memória)
 │   │   ├── grafico_mu_epsilon.py
 │   │   ├── grafico_reflection_loss.py   # cálculo da RL e plotagem comum
 │   │   ├── grafico_espessura_fixa.py
 │   │   ├── grafico_espessura_variavel.py
 │   │   └── grafico_espessura_dinamica.py
 │   ├── services/
-│   │   ├── zip_service.py        # compacta a exportação de espessura variável
-│   │   └── limpeza_service.py    # apaga arquivos enviados/gerados antigos
+│   │   ├── zip_service.py        # monta em memória o zip da espessura variável
+│   │   └── limpeza_service.py    # apaga dados enviados antigos
 │   ├── utils/
 │   │   ├── caminhos.py           # fonte única dos caminhos de arquivos
 │   │   ├── espessuras.py         # sequência de espessuras (final incluída)
 │   │   ├── validacao.py          # validação da entrada do usuário
 │   │   ├── unidades.py           # fatores das unidades de frequência
 │   │   └── gerar_identificador.py
-│   ├── templates/                # páginas Jinja2
-│   └── static/
-│       ├── css/, images/         # estilos e logotipos
+│   ├── templates/                # páginas Jinja2 (as de gráfico estendem base_grafico.html)
+│   └── static/                   # apenas arquivos públicos
+│       ├── css/, images/         # estilos, logotipos e favicon
 │       ├── js/grafico_dinamico.js   # atualiza o gráfico dinâmico sem recarregar
-│       ├── files/exemplos/       # arquivo de exemplo do VNA
-│       └── files/…, images/graficos_gerados/   # gerados em tempo de execução
-├── tests/                        # suíte pytest (models, controllers, services, utils)
+│       └── files/exemplos/       # arquivo de exemplo do VNA
+├── instance/dados/               # dados enviados (criada em execução, não versionada)
+├── tests/                        # suíte pytest (models, controllers, services, utils, e2e)
+├── .github/workflows/ci.yml      # integração contínua
 ├── .dockerignore
 ├── .env.example
 ├── Dockerfile                    # imagem de produção (Gunicorn)
 ├── docker-compose.yml
+├── pyproject.toml                # configuração do Ruff
 ├── pytest.ini
 ├── requirements.txt
 └── requirements-dev.txt
@@ -540,7 +577,7 @@ envio (.csv) ──► DadosVna: valida + lê cabeçalho + grava .txt (5 colunas
 GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
                   Fixa               Variavel            Dinamica
      │               │                  │                    │
-     └──── PNG em static/images/graficos_gerados + downloads .txt / .zip
+     └──── imagens PNG e downloads .txt / .zip gerados em memória
 ```
 
 ### Rotas
@@ -550,16 +587,20 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 | GET | `/` | Página inicial |
 | GET, POST | `/enviar-arquivo` | Formulário de envio |
 | GET | `/arquivo/baixar-arquivo-exemplo` | Arquivo de exemplo do VNA |
+| GET | `/favicon.ico` | Ícone do site |
 | GET | `/sobre` | Sobre o projeto e seus autores |
 | GET | `/informacoes` | Informações da amostra e opções de gráfico |
 | GET | `/grafico/mu-epsilon` | Gráfico de μ e ε |
+| GET | `/grafico/mu-epsilon/imagem` | Imagem (PNG) do gráfico de μ e ε |
 | GET | `/grafico/mu-epsilon/baixar-dados` | Dados de μ e ε |
 | GET | `/grafico/rl-espessura-fixa` | RL, espessura fixa |
+| GET | `/grafico/rl-espessura-fixa/imagem` | Imagem (PNG) do gráfico, espessura fixa |
 | GET | `/grafico/rl-espessura-fixa/baixar-dados` | Dados da RL, espessura fixa |
 | GET | `/grafico/rl-espessura-variavel?inicio=&fim=&passo=` | RL, espessura variável |
+| GET | `/grafico/rl-espessura-variavel/imagem?inicio=&fim=&passo=` | Imagem (PNG) do gráfico, espessura variável |
 | GET | `/grafico/rl-espessura-variavel/baixar-dados?inicio=&fim=&passo=` | Zip com as curvas |
 | GET | `/grafico/rl-espessura-dinamica?inicio_slider=&fim_slider=&espessura_amostra=` | RL, espessura dinâmica |
-| GET | `/grafico/rl-espessura-dinamica/imagem?inicio_slider=&fim_slider=&espessura_amostra=` | Apenas o PNG, usado pela página para atualizar o gráfico sem recarregar |
+| GET | `/grafico/rl-espessura-dinamica/imagem?inicio_slider=&fim_slider=&espessura_amostra=` | Imagem (PNG) do gráfico, também usada para atualizá-lo sem recarregar |
 | GET | `/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=` | Dados da RL, espessura dinâmica |
 
 ### Evolução desde o TG
@@ -573,22 +614,26 @@ camadas MVC e as mesmas URLs:
 | 12 controllers (`home`, `informacoes`, `enviar_arquivo`, `baixar_arquivo_exemplo`, `plotar_*`, `baixar_*`) | 3 blueprints: `paginas`, `arquivo` e `graficos`, além de `sessao` e `erros` |
 | Models `dados_vna`, `grafico_*`, `grafico_reflection_loss` | Os mesmos models, com classe base comum e cálculo da RL vetorizado |
 | Views `base`, `home`, `tela_*`, `grafico_*` | Os mesmos templates |
-| Gráficos devolvidos para a página (diagrama de sequência) | Gráficos salvos em PNG e referenciados pela página |
+| Gráficos devolvidos para a página (diagrama de sequência) | Gráficos gerados em memória e servidos por uma rota de imagem para cada gráfico |
 
 ### Decisões de projeto
 
 - **Application factory:** `create_app()` configura o logging, a chave
   secreta, a proteção CSRF (Flask-WTF), as pastas e os blueprints;
   `src.app:app` é a instância usada pelo servidor WSGI.
-- **Modelos:** `Grafico` fornece o construtor, a leitura do txt (NumPy) e o
-  salvamento das figuras. Os parâmetros específicos de cada gráfico são
-  passados no construtor, então todos os gráficos expõem `plotar_grafico()` e
-  `baixar_dados_grafico()` com a mesma assinatura. `GraficoReflectionLoss`
-  concentra o cálculo vetorizado da RL e o código comum de plotagem e
-  exportação.
+- **Modelos:** `Grafico` (`src/models/grafico.py`) fornece o construtor e a
+  leitura do txt (NumPy). Os parâmetros específicos de cada gráfico são
+  passados no construtor, então todos os gráficos expõem `gerar_png()` e
+  `gerar_download()` com a mesma assinatura. `GraficoReflectionLoss` concentra
+  o cálculo vetorizado da RL e o código comum de plotagem e exportação.
 - **Plotagem:** API orientada a objetos do Matplotlib (`Figure`, sem
-  `pyplot`), segura com várias threads e sem vazamento de figuras. As URLs das
-  imagens levam um timestamp para evitar cache desatualizado no navegador.
+  `pyplot`), segura com várias threads e sem vazamento de figuras. Imagens e
+  downloads são gerados em memória; as imagens são servidas com
+  `Cache-Control: no-store`, já que a mesma URL mostra um gráfico diferente
+  para cada arquivo enviado.
+- **Páginas:** as quatro páginas de gráfico estendem `base_grafico.html`:
+  gráfico e painel de controles lado a lado em telas largas, painel fixo
+  embaixo em telas estreitas.
 - **Gráfico dinâmico:** `src/static/js/grafico_dinamico.js` pede apenas o novo
   PNG a `/grafico/rl-espessura-dinamica/imagem` (gerado em memória, sem gravar
   em disco) e troca a imagem, atualizando o link de download e o endereço da
@@ -600,8 +645,14 @@ camadas MVC e as mesmas URLs:
   (HTTP 400); parâmetros inválidos voltam para a tela de informações com uma
   mensagem; erros HTTP mantêm o código (404, 405…); erros inesperados são
   registrados no log com o traceback.
-- **Armazenamento:** os arquivos recebem o nome de um UUID por envio e são
-  apagados após `IDADE_MAXIMA_ARQUIVOS_HORAS` (verificado a cada envio).
+- **Armazenamento:** só o `.txt` de dados de cada envio fica em disco, em
+  `instance/dados` (fora de `static/`), com o nome de um UUID; o CSV enviado é
+  apagado logo após a conversão, e os dados são apagados após
+  `IDADE_MAXIMA_ARQUIVOS_HORAS` (verificado a cada envio).
+- **Segurança:** proteção CSRF, limite de 2 MB no envio, cookie de sessão com
+  `HttpOnly`, `SameSite=Lax` e `Secure` opcional, e cabeçalhos
+  Content-Security-Policy (só a própria origem), `X-Content-Type-Options`,
+  `X-Frame-Options` e `Referrer-Policy`.
 
 ## Limitações
 
@@ -609,7 +660,7 @@ camadas MVC e as mesmas URLs:
   pontos, cabeçalho fixo); arquivos editados ou em outro formato são recusados.
 - O modelo de RL cobre **uma única camada** sobre placa metálica; absorvedores
   multicamadas não são simulados.
-- Os arquivos gerados são temporários (24 horas por padrão) e não estão
+- Os dados enviados são temporários (24 horas por padrão) e não estão
   vinculados a contas de usuário.
 - A interface está em português.
 

@@ -10,4 +10,6 @@ services:
       SECRET_KEY: ${SECRET_KEY:?Defina SECRET_KEY no arquivo .env}
       IDADE_MAXIMA_ARQUIVOS_HORAS: ${IDADE_MAXIMA_ARQUIVOS_HORAS:-24}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # 1 quando o site estiver atrás de HTTPS
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-0}
     restart: unless-stopped
