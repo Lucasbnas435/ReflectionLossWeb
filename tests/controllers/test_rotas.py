@@ -387,3 +387,34 @@ def test_cookie_de_sessao(client_com_arquivo, app):
 def test_cookie_seguro_configuravel(monkeypatch, pasta_static):
     monkeypatch.setenv("SESSION_COOKIE_SECURE", "1")
     assert create_app({"SECRET_KEY": "x"}).config["SESSION_COOKIE_SECURE"]
+
+
+# --- Espessura inválida no arquivo ------------------------------------------
+
+
+@pytest.fixture
+def client_com_espessura_zero(client, conteudo_csv_exemplo):
+    conteudo = conteudo_csv_exemplo.replace(
+        b"Sample Thickness:, 2.300000 mm", b"Sample Thickness:, 0.000000 mm"
+    )
+    assert enviar_csv(client, conteudo).status_code == 302
+    return client
+
+
+def test_informacoes_avisa_espessura_invalida(client_com_espessura_zero):
+    html = client_com_espessura_zero.get("/informacoes").get_data(as_text=True)
+    assert "(inválida)" in html
+    assert "fora" in html
+    assert "gráfico R.L. espessura fixa" not in html
+
+
+def test_grafico_fixo_recusa_espessura_invalida(client_com_espessura_zero):
+    resposta = client_com_espessura_zero.get("/grafico/rl-espessura-fixa")
+    assert resposta.status_code == 302
+    assert resposta.location.endswith("/informacoes")
+    imagem = client_com_espessura_zero.get("/grafico/rl-espessura-fixa/imagem")
+    assert imagem.status_code == 400
+    download = client_com_espessura_zero.get(
+        "/grafico/rl-espessura-fixa/baixar-dados"
+    )
+    assert download.status_code == 302

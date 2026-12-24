@@ -27,7 +27,7 @@
             </tr>
             <tr>
                 <td>Espessura da amostra</td>
-                <td>{{ espessura_amostra }} mm</td>
+                <td>{{ espessura_amostra }} mm{% if not espessura_arquivo_valida %} <span class="mensagem-erro">(inválida)</span>{% endif %}</td>
             </tr>
             <tr>
                 <td>IFBW</td>
@@ -50,7 +50,15 @@
 
         <form action="{{ url_for('graficos.plotar_rl_espessura_fixa') }}" method="get">
             <h3><span class="passo">Passo 3:</span> Plotar gráfico de Perda por Reflexão versus frequência com espessura fixa</h3>
-            <button type="submit">Clique aqui para gráfico R.L. espessura fixa</button>
+            {% if espessura_arquivo_valida %}
+                <button type="submit">Clique aqui para gráfico R.L. espessura fixa</button>
+            {% else %}
+                <p class="mensagem-erro">
+                    A espessura informada no arquivo ({{ espessura_amostra }} mm) está fora
+                    do intervalo aceito (maior que 0 e até {{ espessura_maxima }} mm).
+                    Use os passos 4 e 5 para simular outras espessuras.
+                </p>
+            {% endif %}
         </form>
 
         <form action="{{ url_for('graficos.plotar_rl_espessura_variavel') }}" method="get">

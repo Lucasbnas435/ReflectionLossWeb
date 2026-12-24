@@ -100,13 +100,17 @@ def baixar_mu_epsilon():
 
 
 def _grafico_espessura_fixa() -> GraficoEspessuraFixa:
+    """Gráfico com a espessura do arquivo (recusada se fora dos limites)."""
+    espessura_amostra = espessura_amostra_csv()
+    validar_espessura(espessura_amostra, "Espessura informada no arquivo")
     return GraficoEspessuraFixa(
-        **argumentos_grafico(), espessura_amostra=espessura_amostra_csv()
+        **argumentos_grafico(), espessura_amostra=espessura_amostra
     )
 
 
 @graficos_bp.route("/rl-espessura-fixa")
 def plotar_rl_espessura_fixa():
+    _grafico_espessura_fixa()  # valida a espessura antes de montar a página
     return render_template(
         "grafico_espessura_fixa.html",
         url_imagem=url_for("graficos.imagem_rl_espessura_fixa"),
@@ -116,7 +120,11 @@ def plotar_rl_espessura_fixa():
 
 @graficos_bp.route("/rl-espessura-fixa/imagem")
 def imagem_rl_espessura_fixa():
-    return _resposta_png(_grafico_espessura_fixa())
+    try:
+        grafico = _grafico_espessura_fixa()
+    except ParametroInvalidoError as erro:
+        return _erro_imagem(erro)
+    return _resposta_png(grafico)
 
 
 @graficos_bp.route("/rl-espessura-fixa/baixar-dados")
