@@ -1,83 +1,53 @@
-import os
-from datetime import datetime
-
-import matplotlib.pyplot as plt
-
+from src.models.grafico import ArquivoDownload
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
 
 
 class GraficoEspessuraDinamica(GraficoReflectionLoss):
-    def plotar_grafico(
+    """
+    RL para uma espessura escolhida pelo usuário em um slider, limitado à
+    faixa entre ``inicio_slider`` e ``fim_slider``.
+    """
+
+    def __init__(
         self,
+        nome_arquivo_csv: str,
+        caminho_arquivo_txt: str,
+        unidade_frequencia: str,
+        identificador_arquivo: str,
         espessura_amostra: float = 1.0,
         inicio_slider: float = 1.0,
         fim_slider: float = 10.0,
     ):
-        conteudo_arquivo_txt = self._ler_dados_arquivo_txt()
-
-        frequencias_plotagem, s11_v = self._calcular_rl(
-            conteudo_arquivo_txt=conteudo_arquivo_txt,
-            espessura_amostra=espessura_amostra,
+        """
+        Args:
+            nome_arquivo_csv: Nome do arquivo csv enviado pelo usuário.
+            caminho_arquivo_txt: Caminho do arquivo txt que será lido.
+            unidade_frequencia: Unidade de medida da frequência.
+            identificador_arquivo: Identificador único do envio.
+            espessura_amostra: Espessura escolhida no slider, em mm.
+            inicio_slider: Espessura mínima do slider, em mm.
+            fim_slider: Espessura máxima do slider, em mm.
+        """
+        super().__init__(
+            nome_arquivo_csv=nome_arquivo_csv,
+            caminho_arquivo_txt=caminho_arquivo_txt,
+            unidade_frequencia=unidade_frequencia,
+            identificador_arquivo=identificador_arquivo,
         )
+        self._espessura_amostra = espessura_amostra
+        self._inicio_slider = inicio_slider
+        self._fim_slider = fim_slider
 
-        print("Gerando gráfico de perda por reflexão com espessura dinâmica.")
-        fig = plt.figure(figsize=(10, 5))
-        plt.plot(frequencias_plotagem, s11_v, label=str(espessura_amostra))
-        plt.legend(title="Espessura (mm)")
-        plt.xlabel(f"Frequência ({self._unidade_frequencia})")
-        plt.ylabel("Perda por Reflexão (dB)")
-        plt.title(f"Arquivo: {self._nome_arquivo_csv}")
-
-        nome_arquivo_imagem = (
-            f"rl_epessura_dinamica_{self._identificador_arquivo}.png"
-        )
-
-        caminho_imagem = f"{os.getenv("STATIC_FOLDER_PATH")}/images/graficos_gerados/{nome_arquivo_imagem}"
-        fig.savefig(caminho_imagem)
-        print("Gráfico de espessura dinâmica gerado com sucesso.")
-
-        dados_plotagem = {
-            "caminho_imagem": caminho_imagem,
-            "nome_arquivo_imagem": nome_arquivo_imagem,
-            "espessura_amostra": espessura_amostra,
-            "timestamp": datetime.now().timestamp(),  # usado para cache busting
-            "inicio_slider": inicio_slider,
-            "fim_slider": fim_slider,
+    def parametros_slider(self) -> dict[str, float]:
+        """Espessura escolhida e faixa do slider, para montar a página."""
+        return {
+            "espessura_amostra": self._espessura_amostra,
+            "inicio_slider": self._inicio_slider,
+            "fim_slider": self._fim_slider,
         }
-        return dados_plotagem
 
-    def baixar_dados_grafico(
-        self,
-        espessura_amostra: float = 1.0,
-    ):
-        print(
-            "Gerando arquivo com dados do gráfico de espessura dinâmica para download."
-        )
-        pasta_arquivo = f"{os.getenv("STATIC_FOLDER_PATH")}/files/saidas/saidas_{self._identificador_arquivo}"
-        os.makedirs(pasta_arquivo, exist_ok=True)
+    def gerar_png(self, escala: float = 1.0) -> bytes:
+        return self._png_espessura_unica(self._espessura_amostra, escala)
 
-        caminho_arquivo = (
-            f"{pasta_arquivo}/mm_{round(espessura_amostra, 2)}mm.txt"
-        )
-
-        with open(
-            caminho_arquivo,
-            "w",
-            encoding="utf-8",
-        ) as arquivo_dados_grafico:
-            # Cabeçalho do arquivo enviado para download
-            arquivo_dados_grafico.write(
-                f"Frequência({self._unidade_frequencia}) RL(dB)"
-            )
-
-            frequencias_plotagem, s11_v = self._calcular_rl(
-                conteudo_arquivo_txt=self._ler_dados_arquivo_txt(),
-                espessura_amostra=espessura_amostra,
-            )
-
-            for frequencia, rl in zip(frequencias_plotagem, s11_v):
-                arquivo_dados_grafico.write(f"\n{frequencia:.6f}\t{rl:.2f}")
-        print(
-            "Arquivo com dados do gráfico de espessura dinâmica gerado com sucesso."
-        )
-        return caminho_arquivo
+    def gerar_download(self) -> ArquivoDownload:
+        return self._download_espessura_unica(self._espessura_amostra)

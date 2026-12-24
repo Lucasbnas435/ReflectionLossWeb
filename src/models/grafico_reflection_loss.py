@@ -1,121 +1,154 @@
-from abc import ABC, abstractmethod
-from typing import Any
+"""
+Cálculo da Perda por Reflexão (RL) e código comum aos gráficos de RL.
+
+A RL segue o modelo de linha de transmissão para uma camada única de
+material sobre uma placa metálica; veja ``GraficoReflectionLoss._calcular_rl``
+para a equação e a convenção de sinais.
+"""
+
+import math
+from abc import ABC
 
 import numpy as np
+import numpy.typing as npt
+from matplotlib import colormaps
+from matplotlib.figure import Figure
 
-from src.interfaces.grafico import Grafico
+from src.models.grafico import (
+    ESPESSURA_LINHA,
+    TAMANHO_FIGURA,
+    ArquivoDownload,
+    Grafico,
+)
+from src.utils.unidades import fator_frequencia_hz
+
+C = 2.998e8  # [m/s] velocidade da luz no vácuo
+Z0 = 50  # [ohm] impedância de referência (cancela-se no cálculo da RL)
+MAXIMO_CURVAS_LEGENDA_INTERNA = 10
+
+Matriz = npt.NDArray[np.float64]
 
 
 class GraficoReflectionLoss(Grafico, ABC):
-    def __init__(
-        self,
-        nome_arquivo_csv: str,
-        caminho_arquivo_txt: str,
-        unidade_frequencia: str,
-        identificador_arquivo: str,
-    ):
-        """
-        Construtor da classe abstrata GraficoReflectionLoss.
-
-        Args:
-            nome_arquivo_csv (str): Nome do arquivo csv que foi enviado pelo usuário.
-            caminho_arquivo_txt (str): Caminho do arquivo txt que será lido.
-            unidade_frequencia (str): Unidade de medida da frequência.
-            identificador_arquivo (str): Identificador único dos arquivos .csv e .txt.
-        """
-        self._nome_arquivo_csv = nome_arquivo_csv
-        self._caminho_arquivo_txt = caminho_arquivo_txt
-        self._unidade_frequencia = unidade_frequencia
-        self._identificador_arquivo = identificador_arquivo
-
-    def _ler_dados_arquivo_txt(self) -> list[str]:
-        """
-        Extrai os dados do arquivo .txt gerado com base no arquivo .csv obtido com o Vector Network Analyzer (VNA).
-
-        O arquivo contém os dados da medição realizada, além da Permeabilidade Magnética e
-        Permissividade Elétrica por frequência, necessária para o cálculo da Perda por
-        Reflexão (Reflection Loss).
-
-        Returns:
-            list[str]: Lista em que cada elemento é uma linha do arquivo txt.
-        """
-        print(
-            "Lendo dados do arquivo txt para cálculo da Perda por Reflexão (RL)."
-        )
-        with open(self._caminho_arquivo_txt, "r") as arquivo_txt:
-            return arquivo_txt.readlines()
+    """Base dos gráficos de Perda por Reflexão (Reflection Loss)."""
 
     def _calcular_rl(
-        self, conteudo_arquivo_txt: list[str], espessura_amostra: float
-    ) -> tuple[list[float], list[float]]:
-        print("Iniciando cálculo da Perda por Reflexão (RL).")
-        # Ajuste da Referencia de L1 e L2
+        self, dados: Matriz, espessura_amostra: float
+    ) -> tuple[Matriz, Matriz]:
+        """
+        Calcula a Perda por Reflexão para uma espessura de amostra.
+
+        Args:
+            dados: Matriz lida por ``_ler_dados_arquivo_txt``.
+            espessura_amostra: Espessura da amostra em mm.
+
+        Returns:
+            Frequências (na unidade do VNA) e RL (dB) correspondentes.
+        """
+        frequencias = dados[:, 0]  # na unidade informada pelo VNA
+        frequencias_hz = frequencias * fator_frequencia_hz(
+            self._unidade_frequencia
+        )
+
         # [m] Espessura da amostra (Livro chama de L)
         d = espessura_amostra * 1e-3
 
-        # CONSTANTES
-        C = 2.998e8  # [m/s] #velocidade da Luz no vacuo
+        # Permissividade e permeabilidade relativas (NRW)
+        permissividade_eletrica = dados[:, 1] + 1j * dados[:, 2]
+        permeabilidade_magnetica = dados[:, 3] + 1j * dados[:, 4]
 
-        # Vetores - 1
-        frequencias_plotagem = []  # frequencias para plotar o gráfico [GHz]
+        # Modelo de camada única sobre placa metálica (curto-circuito):
+        #   Zin = Z0 * sqrt(mu/eps) * tanh(j * 2*pi*f*d/c * sqrt(mu*eps))
+        #   RL  = -20 * log10(|(Zin - Z0) / (Zin + Z0)|)
+        #
+        # Convenção de sinais (mantida intencionalmente): eps = e' + j*e''
+        # e mu = u' + j*u'', com e'' e u'' positivos como exportados pelo
+        # VNA. Com essa convenção, |(Zin - Z0)/(Zin + Z0)| é exatamente o
+        # inverso de |Gamma| calculado na convenção física
+        # eps = e' - j*e'' (que usa o complexo conjugado). Assim,
+        # -20*log10(...) = 20*log10(|Gamma|): a RL sai em dB negativos e
+        # o mínimo da curva indica a maior absorção.
+        z = (
+            Z0 * (permeabilidade_magnetica / permissividade_eletrica) ** 0.5
+        ) * np.tanh(
+            1j
+            * (2 * np.pi * d * frequencias_hz / C)
+            * ((permeabilidade_magnetica * permissividade_eletrica) ** 0.5)
+        )
+        rl = -20 * np.log10(np.abs((z - Z0) / (z + Z0)))  # [dB]
+        return frequencias, rl
 
-        # Vetores - 2
-        er_r = []  # permissividade elétrica real
-        er_i = []  # permissividade elétrica imaginaria
-        ur_r = []  # permeabilidade magnética real
-        ur_i = []  # permeabilidade magnética imaginaria
+    def _criar_figura_curvas(
+        self, dados: Matriz, espessuras: list[float]
+    ) -> Figure:
+        """Cria a figura com uma curva de RL por espessura."""
+        muitas_curvas = len(espessuras) > MAXIMO_CURVAS_LEGENDA_INTERNA
+        fig = Figure(
+            figsize=TAMANHO_FIGURA,
+            layout="constrained" if muitas_curvas else None,
+        )
+        ax = fig.subplots()
 
-        permissividade_eletrica = []
-        permeabilidade_magnetica = []
+        # Até 10 curvas, cores padrão do Matplotlib; acima disso as cores se
+        # repetiriam, então usa um degradê (da menor para a maior espessura)
+        cores = (
+            colormaps["viridis"](np.linspace(0, 0.95, len(espessuras)))
+            if muitas_curvas
+            else [None] * len(espessuras)
+        )
 
-        # Vetores - 3
-        s11_v = []  # [a.u]
-
-        for n, linha in enumerate(conteudo_arquivo_txt):
-            dados = linha.split("\t")
-            # frequencia
-            frequencia_ghz = float(dados[0])
-            frequencias_plotagem.append(frequencia_ghz)
-            frequencia_hz = frequencia_ghz * 1e9
-
-            # Permissividade NRW
-            ex = float(dados[1]) + 1j * float(dados[2])
-            er_r.append(ex.real)
-            er_i.append(ex.imag)
-            permissividade_eletrica.append(ex)
-
-            # Permeabilidade NRW
-            ux = float(dados[3]) + 1j * float(dados[4])
-            ur_r.append(ux.real)
-            ur_i.append(ux.imag)
-            permeabilidade_magnetica.append(ux)
-
-            # *********************Calculo da Refletividade (RL)***************
-            # Calcular impedância de entrada
-            z = (
-                50
-                * (permeabilidade_magnetica[n] / permissividade_eletrica[n])
-                ** (1.0 / 2.0)
-            ) * np.tanh(
-                1j
-                * (2 * np.pi * d * frequencia_hz / C)
-                * (
-                    (permeabilidade_magnetica[n] * permissividade_eletrica[n])
-                    ** (1.0 / 2.0)
-                )
+        for espessura, cor in zip(espessuras, cores, strict=True):
+            frequencias, rl = self._calcular_rl(dados, espessura)
+            ax.plot(
+                frequencias,
+                rl,
+                label=str(espessura),
+                color=cor,
+                linewidth=ESPESSURA_LINHA,
             )
-            db = -20 * np.log10(
-                abs((z - 50) / (z + 50))
-            )  # [dB] somente para voltagem
-            s11_v.append(round(db, 5))
 
-        print("Cálculo da Perda por Reflexão (RL) finalizado.")
-        return frequencias_plotagem, s11_v
+        if muitas_curvas:
+            # Legenda em colunas fora da área do gráfico, para não ser cortada
+            ax.legend(
+                title="Espessura (mm)",
+                loc="upper left",
+                bbox_to_anchor=(1.01, 1),
+                ncol=math.ceil(len(espessuras) / 17),
+                fontsize="small",
+            )
+        else:
+            ax.legend(title="Espessura (mm)")
+        ax.set_xlabel(self._rotulo_frequencia())
+        ax.set_ylabel("Perda por Reflexão (dB)")
+        ax.set_title(f"Arquivo: {self._nome_arquivo_csv}")
+        return fig
 
-    @abstractmethod
-    def plotar_grafico(self) -> dict[str, Any]:
-        """Método documentado na interface Grafico."""
+    def _texto_curva(self, frequencias: Matriz, rl: Matriz) -> str:
+        """Conteúdo do .txt de download com uma curva de RL."""
+        linhas = [f"Frequência({self._unidade_frequencia})\tRL(dB)"]
+        linhas += [
+            f"{frequencia:.6f}\t{valor_rl:.6f}"
+            for frequencia, valor_rl in zip(frequencias, rl, strict=True)
+        ]
+        return "\n".join(linhas)
 
-    @abstractmethod
-    def baixar_dados_grafico(self) -> str:
-        """Método documentado na interface Grafico."""
+    def _png_espessura_unica(
+        self, espessura_amostra: float, escala: float
+    ) -> bytes:
+        """PNG com a curva de RL de uma única espessura."""
+        fig = self._criar_figura_curvas(
+            self._ler_dados_arquivo_txt(), [espessura_amostra]
+        )
+        return self._figura_em_png(fig, escala)
+
+    def _download_espessura_unica(
+        self, espessura_amostra: float
+    ) -> ArquivoDownload:
+        """Arquivo .txt com a curva de RL de uma única espessura."""
+        frequencias, rl = self._calcular_rl(
+            self._ler_dados_arquivo_txt(), espessura_amostra
+        )
+        return ArquivoDownload(
+            conteudo=self._texto_curva(frequencias, rl).encode("utf-8"),
+            nome=f"{self._prefixo_download()}_rl_{espessura_amostra:g}mm.txt",
+        )

@@ -7,17 +7,20 @@
     <div class="instrucoes-home">
         <h2>Selecione o arquivo CSV da amostra analisada no VNA</h2>
         
-        <img src="{{ url_for('static', filename='images/simples.png') }}" alt="Descrição da Imagem"  width="640" height="360">
+        <img src="{{ url_for('static', filename='images/simples.png') }}" alt="Esquema da medição: a onda da porta 1 do VNA incide na amostra, posicionada no porta-amostra (offset) e apoiada na placa metálica" width="640" height="360">
 
         <form method='POST' enctype='multipart/form-data'>
             {{form.hidden_tag()}}
-            {{form.file()}}
+            {{form.file(accept=".csv")}}
             {{form.submit()}}
+            {% for erro in form.file.errors %}
+                <p class="mensagem-erro" role="alert">{{ erro }}</p>
+            {% endfor %}
         </form>
 
         <h4>
             Para baixar o arquivo de exemplo,
-            <a href="{{ url_for('baixar_arquivo_exemplo.baixar_arquivo_exemplo') }}" class="link-download">
+            <a href="{{ url_for('arquivo.baixar_arquivo_exemplo') }}" class="link-download">
                 clique aqui
             </a>
         </h4>

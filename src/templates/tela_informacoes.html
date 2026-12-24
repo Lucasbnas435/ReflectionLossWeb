@@ -4,7 +4,7 @@
 
 {% block content %}
     <div class="informacoes-container">
-        <h3><font color="#033c79">Passo 1:</font> Verifique se as informações da amostra condizem com sua análise:</h3>
+        <h3><span class="passo">Passo 1:</span> Verifique se as informações da amostra condizem com sua análise:</h3>
 
         <table class="tabela-centralizada">
             <tr>
@@ -27,7 +27,7 @@
             </tr>
             <tr>
                 <td>Espessura da amostra</td>
-                <td>{{ espessura_amostra }} mm</td>
+                <td>{{ espessura_amostra }} mm{% if not espessura_arquivo_valida %} <span class="mensagem-erro">(inválida)</span>{% endif %}</td>
             </tr>
             <tr>
                 <td>IFBW</td>
@@ -43,37 +43,51 @@
             </tr>
         </table>
 
-        <form action="/grafico/mu-epsilon" method="post">
-            <h3><font color="#033c79">Passo 2:</font> Plotar gráfico de &mu; (permeabilidade magnética relativa) e &epsilon; (permissividade elétrica relativa) em função da frequência</h3>
+        <form action="{{ url_for('graficos.plotar_mu_epsilon') }}" method="get">
+            <h3><span class="passo">Passo 2:</span> Plotar gráfico de &mu; (permeabilidade magnética relativa) e &epsilon; (permissividade elétrica relativa) em função da frequência</h3>
             <button type="submit">Clique aqui para gráfico de permeabilidade e permissividade</button>
         </form>
 
-        <form action="/grafico/rl-espessura-fixa" method="post">
-            <h3><font color="#033c79">Passo 3:</font> Plotar gráfico de Perda por Reflexão versus frequência com espessura fixa</h3>
-            <button type="submit">Clique aqui para gráfico R.L. espessura fixa</button>
+        <form action="{{ url_for('graficos.plotar_rl_espessura_fixa') }}" method="get">
+            <h3><span class="passo">Passo 3:</span> Plotar gráfico de Perda por Reflexão versus frequência com espessura fixa</h3>
+            {% if espessura_arquivo_valida %}
+                <button type="submit">Clique aqui para gráfico R.L. espessura fixa</button>
+            {% else %}
+                <p class="mensagem-erro">
+                    A espessura informada no arquivo ({{ espessura_amostra }} mm) está fora
+                    do intervalo aceito (maior que 0 e até {{ espessura_maxima }} mm).
+                    Use os passos 4 e 5 para simular outras espessuras.
+                </p>
+            {% endif %}
         </form>
 
-        <form action="/grafico/rl-espessura-variavel" method="post">
-            <h3><font color="#033c79">Passo 4:</font> Plotar gráfico de Perda por Reflexão versus frequência com espessura variável</h3>
+        <form action="{{ url_for('graficos.plotar_rl_espessura_variavel') }}" method="get">
+            <h3><span class="passo">Passo 4:</span> Plotar gráfico de Perda por Reflexão versus frequência com espessura variável</h3>
             <div class="input-grupo">
-            Espessura inicial em mm: <input type="number" name="inicio" step="0.001" required="true">
+                <label for="variavel-inicio">Espessura inicial (mm):</label>
+                <input type="number" id="variavel-inicio" name="inicio" step="0.001" min="0.001" max="{{ espessura_maxima }}" value="1" required>
             </div>
             <div class="input-grupo">
-                Espessura final em mm: <input type="number" name="fim" step="0.001" required="true">
+                <label for="variavel-fim">Espessura final (mm):</label>
+                <input type="number" id="variavel-fim" name="fim" step="0.001" min="0.001" max="{{ espessura_maxima }}" value="5" required>
             </div>
             <div class="input-grupo">
-                Variação em mm: <input type="number" name="passo" step="0.001" required="true">
+                <label for="variavel-passo">Variação (mm):</label>
+                <input type="number" id="variavel-passo" name="passo" step="0.001" min="0.001" max="{{ espessura_maxima }}" value="1" required>
             </div>
+            <p class="dica-campo">Até {{ maximo_curvas }} curvas; espessuras entre 0 e {{ espessura_maxima }} mm.</p>
             <button type="submit">Clique aqui para gráfico R.L. espessura variável</button>
         </form>
 
-        <form action="/grafico/rl-espessura-dinamica" method="post">
-            <h3><font color="#033c79">Passo 5:</font> Plotar gráfico de Perda por Reflexão dinâmico</h3>
+        <form action="{{ url_for('graficos.plotar_rl_espessura_dinamica') }}" method="get">
+            <h3><span class="passo">Passo 5:</span> Plotar gráfico de Perda por Reflexão dinâmico</h3>
             <div class="input-grupo">
-                Espessura mínima em mm: <input type="number" name="inicio_slider" step="0.001" required="true">
+                <label for="dinamica-inicio">Espessura mínima (mm):</label>
+                <input type="number" id="dinamica-inicio" name="inicio_slider" step="0.001" min="0.001" max="{{ espessura_maxima }}" value="1" required>
             </div>
             <div class="input-grupo">
-                Espessura máxima em mm: <input type="number" name="fim_slider" step="0.001" required="true">
+                <label for="dinamica-fim">Espessura máxima (mm):</label>
+                <input type="number" id="dinamica-fim" name="fim_slider" step="0.001" min="0.001" max="{{ espessura_maxima }}" value="5" required>
             </div>
             <button type="submit">Clique aqui para gráfico R.L. dinâmico</button>
         </form>

@@ -1,17 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Analisador de Amostras VNA{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link rel="icon" sizes="48x48" href="{{ url_for('paginas.favicon') }}">
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
     <header>
         <b>Analisador de Amostras VNA |</b>
-        <a href="/" class="btn-link">Home</a>
-        <a href="/enviar-arquivo" class="btn-link">1 camada</a>
+        <a href="{{ url_for('paginas.home') }}" class="btn-link">Home</a>
+        <a href="{{ url_for('arquivo.enviar_arquivo') }}" class="btn-link">1 camada</a>
+        <a href="{{ url_for('paginas.sobre') }}" class="btn-link">Sobre</a>
         <div class="images">
             <img src="{{ url_for('static', filename='images/logoINPE.png') }}" alt="Logotipo do INPE">
             <img src="{{ url_for('static', filename='images/logoFATEC.png') }}" alt="Logotipo da FATEC Taubate">
@@ -19,11 +21,16 @@
     </header>
 
     <main>
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <p class="mensagem-flash mensagem-{{ categoria }}">{{ mensagem }}</p>
+            {% endfor %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </main>
 
     <footer>
-        <p>Agradecimento: PIBIC/CNPq Processo Nº 101700/2024-5 - Instituto Nacional de Pesquisas Espaciais</p>
+        <p>Se este site foi útil para sua pesquisa, cite nosso trabalho usando o DOI: <a href="https://doi.org/10.21708/issn27635325.v7n1.a14204.2025" class="link-rodape">https://doi.org/10.21708/issn27635325.v7n1.a14204.2025</a></p>
         <p>Todos os direitos reservados &copy;</p>
     </footer>
 </body>

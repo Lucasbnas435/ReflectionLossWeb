@@ -1,6 +1,709 @@
-# Work in Progress
-# Desenvolvimento de Interface Gráfica para Simulação de Perda por Reflexão de Materiais Absorvedores de Radiação Eletromagnética na Banda X
-## Iniciação Científica - Instituto Nacional de Pesquisas Espaciais (INPE) 
-## Autor: Lucas Barbosa Nascimento
+# Graphical Interface for Simulating the Reflection Loss of Electromagnetic Radiation Absorbing Materials in the X-Band
 
-## Link para o projeto: https://lucasbnas435.pythonanywhere.com/ ##
+**English** | [Português](README.pt-BR.md)
+
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Flask](https://img.shields.io/badge/flask-3.1-lightgrey)
+![Tests](https://img.shields.io/badge/tests-pytest-green)
+
+A web application that turns the measurement file exported by a **Vector Network
+Analyzer (VNA)** into permittivity/permeability graphs and **Reflection Loss
+(RL)** simulations for radar absorbing materials (RAM), with downloadable data.
+
+- **Live application:** https://lucasbnas.pythonanywhere.com/
+- **DOI:** [10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025) – if this
+  application was useful for your research, please cite our work (see
+  [How to cite](#how-to-cite)).
+- **Funding:** PIBIC/CNPq, process nº 101700/2024-5.
+- **Author:** Lucas Barbosa Nascimento
+- **Advisor:** Profa. Dra. Divani Barbosa Gavinier (FATEC Taubaté)
+- **Co-advisor:** Prof. Dr. Maurício Ribeiro Baldan (INPE)
+- **Context:** Undergraduate research (Iniciação Científica, PIBIC/CNPq) at the
+  Instituto Nacional de Pesquisas Espaciais (INPE), also presented in December
+  2025 as the Graduation Thesis (Trabalho de Graduação) of the Systems Analysis
+  and Development technology degree at FATEC Taubaté, and published
+  as a peer-reviewed paper in the journal R4EM (UFERSA), 2025 –
+  [doi:10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025).
+  See [Documentation](#documentation).
+
+---
+
+## Table of contents
+
+1. [Overview](#overview)
+2. [Features](#features)
+3. [Scientific background](#scientific-background)
+4. [Input file format](#input-file-format)
+5. [Using the application](#using-the-application)
+6. [Trying it out with the example file](#trying-it-out-with-the-example-file)
+7. [Downloaded files](#downloaded-files)
+8. [Getting started](#getting-started)
+9. [Configuration](#configuration)
+10. [Deployment](#deployment)
+11. [Tests](#tests)
+12. [Project structure](#project-structure)
+13. [Architecture](#architecture)
+14. [Limitations](#limitations)
+15. [Documentation](#documentation)
+16. [Acknowledgments](#acknowledgments)
+17. [License](#license)
+
+---
+
+## Overview
+
+Radar absorbing materials are characterized in the laboratory by measuring
+their complex relative **permittivity** (ε = ε' , ε'') and **permeability**
+(μ = μ' , μ'') with a VNA, using the transmission/reflection method in a
+waveguide. From these properties, the **Reflection Loss** of a metal-backed
+layer of the material can be simulated for any thickness, which tells how much
+of the incident wave the material absorbs at each frequency.
+
+Doing this by hand (spreadsheets, scripts) is slow and error-prone. This
+application lets a researcher upload the `.csv` file produced by the VNA
+software and, in a few clicks:
+
+- check the measurement metadata;
+- visualize ε and μ versus frequency;
+- simulate RL for the measured thickness, for a range of thicknesses or for a
+  thickness chosen interactively;
+- download every plotted curve as a text file.
+
+## Features
+
+| Feature | Description |
+| --- | --- |
+| File upload | Accepts the VNA `.csv` file (up to 2 MB), validates its structure and shows a clear message when the file is not in the expected format. |
+| Sample information | Cutoff frequency, sample holder length (offset), distance to sample, sample thickness, IFBW, power and the detected frequency band (X, Ku, K or Ka). |
+| μ and ε graph | ε', ε'', μ' and μ'' versus frequency, side by side. |
+| RL – fixed thickness | RL curve for the thickness recorded in the VNA file. |
+| RL – variable thickness | One RL curve per thickness, from a start to an end thickness (both included) with a given step, highlighting the thickness with the lowest RL. |
+| RL – dynamic thickness | RL curve for a thickness selected with a slider within a chosen range; the graph is updated without reloading the page. |
+| Data download | `.txt` files (TAB-separated) for every graph; the variable-thickness graph is downloaded as a `.zip` with one file per thickness plus a combined file. |
+| Example file | A real VNA file can be downloaded from the upload page. |
+| About page | Presents the project, how RL is calculated, the academic context and the authors. |
+
+## Scientific background
+
+### Measurement
+
+The material properties are measured with a VNA connected to a rectangular
+waveguide (in the published work, a Keysight N5232A PNA-L with a WR-90
+waveguide, owned by the MAPA group – Materiais Avançados e Pesquisas
+Aeroespaciais – at INPE). The sample is placed in the sample holder (offset)
+and a metal plate behind it reflects the whole incident wave (TE10 mode). The
+VNA measures the scattering parameter S11 (reflected/incident
+wave ratio at port 1). From it, the VNA software computes the complex relative
+permittivity and permeability for each frequency. In the X-band (8.2 – 12.4
+GHz) with 1601 points, the resolution is 2.625 MHz between points.
+
+### Reflection Loss model
+
+Reflection Loss is based on transmission-line theory for a **single absorbing
+layer of thickness _d_ backed by a metal plate** (equations as published in
+the paper):
+
+```
+RL (dB) = 20 · log10 | (Z − Z0) / (Z + Z0) |                    (1)
+
+Z = Z0 · √(μr / εr) · tanh[ j · (2π f d / c) · √(μr · εr) ]     (2)
+
+μr = μr' − j μr''                                               (3)
+εr = εr' − j εr''                                               (4)
+```
+
+| Symbol | Meaning |
+| --- | --- |
+| `Z` | input impedance of the metal-backed layer |
+| `Z0` | characteristic impedance of the measurement cable, 50 Ω (VNA specification) |
+| `εr`, `μr` | complex relative permittivity and permeability measured by the VNA |
+| `f` | frequency of the incident wave (Hz), converted from the unit in the VNA file |
+| `d` | layer thickness (m), entered in mm |
+| `c` | speed of light in vacuum, 2.998 × 10⁸ m/s |
+
+How to read the results:
+
+- RL values are **negative** (in dB);
+- the **more negative** the RL, the **less** is reflected and the **more** the
+  material absorbs;
+- the minimum (valley) of a curve indicates the frequency of maximum
+  absorption. As a reference, RL = −10 dB means about 90% of the incident
+  power is absorbed, and RL = −20 dB about 99%.
+
+Because frequency and thickness appear multiplied inside the hyperbolic
+tangent, **changing the thickness shifts the absorption peak**: thicker layers
+move the valley to lower frequencies. This is why the application lets the
+researcher sweep thicknesses to find the optimal one before manufacturing
+samples (quarter-wave cancellation also occurs at odd multiples, n = 1, 3, 5,
+… of the optimal thickness).
+
+### Implementation note: sign convention
+
+The VNA exports ε'' and μ'' as positive numbers. The code
+(`src/models/grafico_reflection_loss.py`) builds `εr = ε' + jε''` and
+`μr = μ' + jμ''` and computes `RL = −20 · log10 |(Z − Z0)/(Z + Z0)|`. Using the
+complex conjugates of εr and μr turns `|(Z − Z0)/(Z + Z0)|` into exactly the
+inverse of the value obtained with equations (3) and (4), so the result is
+**identical** to equation (1). This equivalence is documented in the code and
+protected by a regression test.
+
+### Validation
+
+As described in the paper, the results of this tool were compared with the
+commercial 3D electromagnetic solver **FEKO (Altair)** for a carbonyl iron
+sample (70 wt% in a silicone matrix) on a metal plate, at 2.00 mm (measured
+thickness) and 2.77 mm (thickness optimized with the tool), showing excellent
+agreement. For that sample, the paper reports:
+
+- variable thickness (1 to 5 mm, step 0.5 mm): best curve at **3 mm**, with
+  minimum RL of about **−14 dB at 9.7 GHz**;
+- dynamic thickness (2.5 to 3.5 mm): minimum RL of **−15.4 dB at 9.57 GHz**
+  for **2.77 mm**.
+
+### Frequency bands
+
+The band shown on the information page is detected from the first and last
+measured frequencies (in GHz):
+
+| Band | Range |
+| --- | --- |
+| X | 8 – 12.4 GHz |
+| Ku | 12.4 – 18 GHz |
+| K | 18 – 26 GHz |
+| Ka | 26 – 40 GHz |
+
+Any other range is shown as "Não reconhecida" (not recognized).
+
+## Input file format
+
+The application reads the `.csv` file **exactly as exported by the VNA
+software** (Transmission Line and Free Space Method, Agilent/Keysight). The
+layout is fixed:
+
+- 15 header lines;
+- 1601 measurement points (lines 16 to 1616);
+- a final blank line;
+- 5 columns per point: `frequency, e', e'', u', u''`.
+
+Example (`src/static/files/exemplos/exemplo.csv`):
+
+```text
+Transmission Line And Free Space Method 15.1.16021801
+Agilent Technologies,N5230C,MY49000690,A.09.42.22
+
+Ch 1
+Ports:, 1 & 2
+Measurement Model:, Reflection/Transmission Mu and Epsilon
+Sample Holder Type:, Waveguide
+Cutoff Frequency:, 6.560010 GHz
+Sample Holder Length:, 9.700000 mm
+Distance to Sample:, 0.000000 mm
+Sample Thickness:, 2.300000 mm
+IFBW:, 300.000000 Hz
+Power:, 0.000000 dBm
+Date:,"Friday, January 01, 1988 03:02:12"
+frequency(GHz),e',e'',u',u''
+         8.2000,   3.8805,   0.1022,   1.0293,   0.0095
+         8.2026,   3.8779,   0.1004,   1.0388,   0.0136
+...
+```
+
+When a file does not follow this layout (wrong number of lines, different
+column header, unreadable header values, unsupported frequency unit or a data
+row without 5 numbers), the upload is rejected with a message that points to
+the problem (for example, "Linha 18 do arquivo não contém os 5 valores
+numéricos esperados.") and the file is discarded. Supported frequency units
+are Hz, kHz, MHz and GHz. Files with another extension or larger than 2 MB
+(a VNA file has about 80 KB) are also refused with a message.
+
+## Using the application
+
+1. **Home** – shows the expected file format and a link to start. The
+   **Sobre** (About) link in the header presents the project and its authors.
+2. **Upload** (`/enviar-arquivo`) – select the VNA `.csv` file and send it. An
+   example file can be downloaded on this page.
+3. **Information** (`/informacoes`) – check the sample metadata and choose a
+   graph:
+   - **Step 2 – μ and ε:** permittivity and permeability versus frequency.
+   - **Step 3 – RL, fixed thickness:** uses the thickness from the file. If
+     that thickness is out of range (0 or above 100 mm), the page says so and
+     suggests steps 4 and 5 instead.
+   - **Step 4 – RL, variable thickness:** enter the start thickness, end
+     thickness and step (mm). Curves are plotted from start to end, both
+     included; if the end is not a multiple of the step, it is added as the
+     last curve (e.g. 1 to 2.5 mm with step 1 → 1.0, 2.0 and 2.5 mm). The page
+     shows the thickness whose curve reaches the lowest RL.
+   - **Step 5 – RL, dynamic:** enter a minimum and maximum thickness, then move
+     the slider (0.001 mm resolution). When the slider is released, only the
+     graph image is updated, without reloading the page; the minimum and
+     maximum can also be changed on the same page. The page address keeps the
+     chosen thickness, so it can be reloaded or shared.
+4. On any graph page, **"Baixar dados do gráfico"** downloads the plotted data.
+
+Input rules (invalid values return to the information page with a message):
+
+- thicknesses must be greater than 0 and at most 100 mm;
+- the start/minimum thickness must be smaller than the end/maximum thickness;
+- the step must be greater than 0;
+- the variable-thickness graph is limited to 50 curves;
+- decimal commas are accepted (`1,5` = `1.5`).
+
+The data of each upload is kept for 24 hours by default. After that, the user
+is asked to upload the file again.
+
+## Trying it out with the example file
+
+A real VNA measurement file is included so that anyone can try the application
+without having their own measurement:
+
+- **On the website:** on the upload page, use the "clique aqui" link, or
+  download it directly from
+  https://lucasbnas.pythonanywhere.com/arquivo/baixar-arquivo-exemplo.
+- **In the repository:**
+  [`src/static/files/exemplos/exemplo.csv`](src/static/files/exemplos/exemplo.csv)
+  (the same file is used by the automated tests).
+
+It was exported by an Agilent N5230C VNA with the *Transmission Line and Free
+Space Method* software (waveguide, Reflection/Transmission Mu and Epsilon
+model), covering the X-band from 8.2 to 12.4 GHz with 1601 points, for a
+2.3 mm sample.
+
+Upload it and compare with the expected results:
+
+| Step | Input | Expected result |
+| --- | --- | --- |
+| Information | – | Cutoff frequency 6.56001 GHz, sample holder length 9.7 mm, distance to sample 0.0 mm, thickness 2.3 mm, IFBW 300.0 Hz, power 0.0 dBm, band "Banda X" |
+| μ and ε | – | ε' around 3.9 and ε'' around 0.1; μ' around 1.0 and μ'' close to 0 |
+| RL – fixed thickness | 2.3 mm (from the file) | Minimum RL of about −0.79 dB at 10.83 GHz |
+| RL – variable thickness | 1 to 5 mm, step 1 mm (suggested values) | 5 curves; lowest RL with **4 mm** (about −1.75 dB at 10.83 GHz) |
+| RL – dynamic thickness | minimum 1 mm, maximum 5 mm | The valley deepens up to about 3.5 mm and becomes shallower after that |
+
+This sample has low losses (small ε'' and μ''), so its RL stays above −2 dB
+in this thickness range: it is useful to check that the tool works, but it is
+not an example of a good absorber. For a high-performance material, see the
+carbonyl iron case study in the paper, which reaches about −15 dB (see
+[Validation](#validation)).
+
+## Downloaded files
+
+All files are UTF-8 text with TAB-separated columns.
+
+Downloaded files are named after the uploaded file (for example, `amostra.csv`
+→ `amostra_rl_2.3mm.txt`).
+
+**μ and ε** – `<file>_mu_epsilon.txt` (values exactly as measured by the VNA):
+
+```text
+F(GHz)	e'	e''	mu'	mu''
+8.2000	3.8805	0.1022	1.0293	0.0095
+8.2026	3.8779	0.1004	1.0388	0.0136
+```
+
+**RL, fixed or dynamic thickness** – `<file>_rl_<thickness>mm.txt`:
+
+```text
+Frequência(GHz)	RL(dB)
+8.200000	-0.138910
+8.202600	-0.175641
+```
+
+**RL, variable thickness** – `<file>_rl_<start>-<end>mm.zip` containing one `mm_<thickness>mm.txt`
+file per thickness (same format as above) and `todos.txt` with all curves:
+
+```text
+Freq(GHz)	1.0mm	2.0mm	3.0mm
+8.200000	-0.033141	-0.101860	-0.283081
+8.202600	-0.046006	-0.131774	-0.340373
+```
+
+## Getting started
+
+### Prerequisites
+
+- Python 3.10 or newer (tested with Python 3.13)
+- pip
+
+### Installation
+
+```bash
+git clone https://github.com/Lucasbnas435/ReflectionLossWeb.git
+cd ReflectionLossWeb
+python -m venv venv
+```
+
+Activate the virtual environment:
+
+```bash
+# Windows (PowerShell)
+venv\Scripts\Activate.ps1
+# Linux / macOS
+source venv/bin/activate
+```
+
+Install the dependencies and create the configuration file:
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env      # Windows: copy .env.example .env
+```
+
+Edit `.env` and set `SECRET_KEY` to a long random value, for example the output
+of `python -c "import secrets; print(secrets.token_hex(32))"`.
+
+### Running
+
+```bash
+flask --app src.app run
+```
+
+Open http://127.0.0.1:5000. For auto-reload and the debugger during
+development:
+
+```bash
+flask --app src.app run --debug
+```
+
+Run the commands from the repository root, since the code imports the `src`
+package.
+
+### Running with Docker
+
+The repository includes a `Dockerfile` and a `docker-compose.yml`, so the
+application can run without installing Python. Requires
+[Docker](https://docs.docker.com/get-docker/) with Docker Compose.
+
+```bash
+git clone https://github.com/Lucasbnas435/ReflectionLossWeb.git
+cd ReflectionLossWeb
+cp .env.example .env      # Windows: copy .env.example .env
+# edit .env and set SECRET_KEY
+docker compose up -d --build
+```
+
+Open http://127.0.0.1:8000. Useful commands:
+
+```bash
+docker compose logs -f      # follow the logs
+docker compose down         # stop and remove the container
+PORT=8080 docker compose up -d   # publish on another host port
+```
+
+Without Compose:
+
+```bash
+docker build -t reflection-loss-web .
+docker run -d -p 8000:8000 -e SECRET_KEY=<your-key> reflection-loss-web
+```
+
+About the image:
+
+- based on `python:3.13-slim`, served by **Gunicorn** (2 workers × 4 threads
+  by default, started with `--preload` so every worker shares the same
+  configuration);
+- runs as a non-root user, with write access only to the data folder
+  (`instance/dados`);
+- has a health check on `/`;
+- Compose refuses to start without `SECRET_KEY`;
+- the data of each upload lives inside the container and is removed after 24
+  hours, so no volume is needed.
+
+## Configuration
+
+Settings are read from environment variables or from a `.env` file in the
+repository root.
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `SECRET_KEY` | Yes, in production | random temporary key | Signs the session cookie. Without it a temporary key is generated and sessions are lost whenever the server restarts. |
+| `PASTA_DADOS` | No | `instance/dados` | Folder for the uploaded data (outside `static/`, so it is not reachable by URL). Relative paths are resolved from the repository root. |
+| `IDADE_MAXIMA_ARQUIVOS_HORAS` | No | `24` | Hours after which the uploaded data is deleted. |
+| `SESSION_COOKIE_SECURE` | No | off | Set to `1` in production with HTTPS so the session cookie is only sent over HTTPS. |
+| `STATIC_FOLDER_PATH` | No | `src/static` | Alternative static folder (CSS, JavaScript, images and the example file). Relative paths are resolved from `src/`. |
+| `LOG_LEVEL` | No | `INFO` | Logging level (`DEBUG`, `INFO`, `WARNING`, …). |
+| `FLASK_DEBUG` | No | off | Set to `1` to enable debug mode when running `python -m src.app` (with `flask run`, use `--debug`). |
+| `PORT` | No | `8000` | Docker only: port published by Compose on the host (inside the container, Gunicorn port). |
+| `GUNICORN_WORKERS` | No | `2` | Docker only: number of Gunicorn worker processes. |
+| `GUNICORN_THREADS` | No | `4` | Docker only: threads per Gunicorn worker. |
+
+The dependency versions are pinned in `requirements.txt`, and
+`requirements-dev.txt` adds the test, lint and type-checking tools (pytest,
+Ruff and mypy).
+
+## Deployment
+
+The application runs on any WSGI server. On **PythonAnywhere**:
+
+1. Clone the repository (`git clone https://github.com/Lucasbnas435/ReflectionLossWeb.git`) and create a virtualenv with
+   `requirements.txt`.
+2. In the *Web* tab, set the source code directory to the repository root and
+   the virtualenv path.
+3. In the WSGI configuration file, add the repository root to `sys.path` and
+   expose the application:
+
+   ```python
+   import sys
+   sys.path.insert(0, "/home/<user>/ReflectionLossWeb")
+
+   from src.app import app as application
+   ```
+
+4. Create the `.env` file in the repository root with at least `SECRET_KEY`
+   and, since PythonAnywhere serves the site over HTTPS,
+   `SESSION_COOKIE_SECURE=1`. The data folder (`instance/dados`) is created
+   automatically.
+5. Optionally map the URL `/static/` to `<repository>/src/static` in the
+   *Static files* section, so that static files are served directly.
+
+PythonAnywhere does not run containers, so the deployment above stays the
+recommended one there. On hosts that run containers (a VPS, a lab server,
+Render, Fly.io, Railway, …), use the Docker image described in
+[Running with Docker](#running-with-docker). On other Linux servers without
+Docker, run `pip install gunicorn` and `gunicorn "src.app:app" --preload`.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The suite (pytest, configured in `pytest.ini`) runs in temporary folders and
+covers:
+
+- **Models:** VNA file parsing and validation, txt generation, every graph
+  class, RL calculation and frequency-unit conversion.
+- **RL regression:** RL values and minima for the example file at 1.0, 2.3
+  and 4.0 mm, which must not change with refactorings
+  (`tests/models/test_regressao_rl.py`).
+- **Routes:** upload (valid, invalid, CSRF), redirects without an uploaded
+  file or after the data expired, every graph and download, zip contents,
+  input validation and HTTP errors.
+- **Services and utilities:** old-file cleanup, input validation, thickness
+  sequence and path resolution.
+- **Security:** upload size limit, security headers and session cookie.
+
+**Browser tests (optional).** `tests/e2e` uses Playwright to upload the example
+file, move the slider (checking that the page is not reloaded) and check that
+every graph page loads and fits the screen at 1366×768 and 390×844. They are
+skipped by default:
+
+```bash
+pip install playwright
+playwright install chromium
+pytest -m e2e      # E2E_CANAL_NAVEGADOR=msedge uses an installed Edge
+```
+
+**Lint, formatting and type checking** use [Ruff](https://docs.astral.sh/ruff/)
+and [mypy](https://mypy.readthedocs.io/) in strict mode, both configured in
+`pyproject.toml`:
+
+```bash
+ruff check src tests
+ruff format src tests
+mypy
+```
+
+**Continuous integration.** `.github/workflows/ci.yml` runs Ruff, mypy and pytest on
+Python 3.10 and 3.13, the browser tests, and builds and starts the Docker image
+on every push to `main` and every pull request.
+
+## Project structure
+
+```text
+ReflectionLossWeb/
+├── docs/                         # thesis, presentation and paper (PDF)
+├── src/
+│   ├── app.py                    # create_app() and the WSGI "app" instance
+│   ├── exceptions.py             # ArquivoVnaInvalidoError, ParametroInvalidoError
+│   ├── controllers/
+│   │   ├── paginas.py            # /, /sobre and /informacoes
+│   │   ├── arquivo.py            # upload and example-file download
+│   │   ├── graficos.py           # all graph and data-download routes
+│   │   ├── sessao.py             # session access and "file required" guard
+│   │   └── erros.py              # error handlers
+│   ├── forms/upload_file_form.py # Flask-WTF upload form
+│   ├── models/
+│   │   ├── dados_vna.py          # reads and validates the VNA file
+│   │   ├── grafico.py            # Grafico base class (PNG and downloads in memory)
+│   │   ├── grafico_mu_epsilon.py
+│   │   ├── grafico_reflection_loss.py   # RL calculation and shared plotting
+│   │   ├── grafico_espessura_fixa.py
+│   │   ├── grafico_espessura_variavel.py
+│   │   └── grafico_espessura_dinamica.py
+│   ├── services/
+│   │   ├── zip_service.py        # builds the variable-thickness zip in memory
+│   │   └── limpeza_service.py    # deletes old uploaded data
+│   ├── utils/
+│   │   ├── caminhos.py           # single source of file paths
+│   │   ├── espessuras.py         # thickness sequence (end included)
+│   │   ├── validacao.py          # user input validation
+│   │   ├── unidades.py           # frequency unit factors
+│   │   └── gerar_identificador.py
+│   ├── templates/                # Jinja2 pages (graph pages extend base_grafico.html)
+│   └── static/                   # public files only
+│       ├── css/, images/         # styles, logos and favicon
+│       ├── js/grafico_dinamico.js   # updates the dynamic graph without reloading
+│       └── files/exemplos/       # example VNA file
+├── instance/dados/               # uploaded data (created at runtime, not versioned)
+├── tests/                        # pytest suite (models, controllers, services, utils, e2e)
+├── .github/workflows/ci.yml      # continuous integration
+├── .dockerignore
+├── .env.example
+├── Dockerfile                    # production image (Gunicorn)
+├── docker-compose.yml
+├── pyproject.toml                # Ruff and mypy configuration
+├── pytest.ini
+├── requirements.txt
+└── requirements-dev.txt
+```
+
+## Architecture
+
+### Request flow
+
+```text
+upload (.csv) ──► DadosVna: validate + read header + write .txt (5 columns)
+                     │
+                     ▼
+            session: file id + metadata
+                     │
+     ┌───────────────┼──────────────────┬────────────────────┐
+     ▼               ▼                  ▼                    ▼
+GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
+                  Fixa               Variavel            Dinamica
+     │               │                  │                    │
+     └──── PNG images and .txt / .zip downloads generated in memory
+```
+
+### Routes
+
+| Method | URL | Description |
+| --- | --- | --- |
+| GET | `/` | Home page |
+| GET, POST | `/enviar-arquivo` | Upload form |
+| GET | `/arquivo/baixar-arquivo-exemplo` | Example VNA file |
+| GET | `/favicon.ico` | Site icon |
+| GET | `/sobre` | About the project and its authors |
+| GET | `/informacoes` | Sample information and graph options |
+| GET | `/grafico/mu-epsilon` | μ and ε graph |
+| GET | `/grafico/mu-epsilon/imagem` | μ and ε graph image (PNG) |
+| GET | `/grafico/mu-epsilon/baixar-dados` | μ and ε data |
+| GET | `/grafico/rl-espessura-fixa` | RL, fixed thickness |
+| GET | `/grafico/rl-espessura-fixa/imagem` | Graph image (PNG), fixed thickness |
+| GET | `/grafico/rl-espessura-fixa/baixar-dados` | RL data, fixed thickness |
+| GET | `/grafico/rl-espessura-variavel?inicio=&fim=&passo=` | RL, variable thickness |
+| GET | `/grafico/rl-espessura-variavel/imagem?inicio=&fim=&passo=` | Graph image (PNG), variable thickness |
+| GET | `/grafico/rl-espessura-variavel/baixar-dados?inicio=&fim=&passo=` | Zip with the curves |
+| GET | `/grafico/rl-espessura-dinamica?inicio_slider=&fim_slider=&espessura_amostra=` | RL, dynamic thickness |
+| GET | `/grafico/rl-espessura-dinamica/imagem?inicio_slider=&fim_slider=&espessura_amostra=` | Graph image (PNG), also used to update the graph without reloading |
+| GET | `/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=` | RL data, dynamic thickness |
+
+### Evolution since the thesis
+
+The component diagram in the thesis (Figure 6) shows the original structure,
+with one controller per route. The code has since been refactored, keeping the
+same MVC layers and URLs:
+
+| In the thesis | Now |
+| --- | --- |
+| 12 controllers (`home`, `informacoes`, `enviar_arquivo`, `baixar_arquivo_exemplo`, `plotar_*`, `baixar_*`) | 3 blueprints: `paginas`, `arquivo` and `graficos`, plus `sessao` and `erros` |
+| Models `dados_vna`, `grafico_*`, `grafico_reflection_loss` | Same models, with a shared base class and vectorized RL calculation |
+| Views `base`, `home`, `tela_*`, `grafico_*` | Same templates |
+| Graphs returned to the page (sequence diagram) | Graphs generated in memory and served by an image route for each graph |
+
+### Design notes
+
+- **Application factory:** `create_app()` configures logging, the secret key,
+  CSRF protection (Flask-WTF), the folders and the blueprints; `src.app:app`
+  is the instance used by the WSGI server.
+- **VNA file:** `DadosVna.processar()` reads the CSV once, validates its fixed
+  layout, writes the data `.txt` and returns the measurement metadata as a
+  typed `MetadadosVna` dataclass (the band is computed from it).
+- **Models:** `Grafico` (`src/models/grafico.py`) provides the constructor and
+  the txt reader (NumPy). Graph-specific parameters are passed to the
+  constructor, so every graph exposes `gerar_png()` and `gerar_download()`
+  with the same signature. `GraficoReflectionLoss` holds the vectorized RL
+  calculation and the shared plotting/export code.
+- **Plotting:** Matplotlib's object-oriented `Figure` API (no `pyplot`), which
+  is thread-safe and does not leak figures. Images and downloads are generated
+  in memory; images are served with `Cache-Control: no-store`, since the same
+  URL shows a different graph for each uploaded file. Every image route
+  accepts `?escala=1` or `1.5`, and the pages list both versions in `srcset`,
+  so high-density screens (e.g. Windows at 150%) get a sharp 1500×750 image
+  while regular screens keep the 1000×500 version; the browser requests only
+  one of them. A 2x version was left out because it nearly doubles the
+  rendering time on the server. Curves are drawn with thin
+  lines (1 pt), since each one has 1601 noisy measured points.
+- **Pages:** the four graph pages extend `base_grafico.html`: graph and
+  controls panel side by side on wide screens, panel fixed at the bottom on
+  narrow screens.
+- **Dynamic graph:** `src/static/js/grafico_dinamico.js` requests only the new
+  PNG from `/grafico/rl-espessura-dinamica/imagem` (rendered in memory, not
+  saved to disk) and swaps the image, updating the download link and the page
+  address. Without JavaScript, the form still works by reloading the page.
+- **Session:** a signed cookie stores only the file identifier and the
+  metadata shown on the information page; file paths are derived from the
+  identifier, and graph parameters travel in the query string.
+- **Errors:** invalid VNA files render an explanatory error page (HTTP 400);
+  invalid parameters redirect to the information page with a message; HTTP
+  errors keep their status code (404, 405…); unexpected errors are logged with
+  their traceback.
+- **Storage:** only the data `.txt` of each upload is kept on disk, in
+  `instance/dados` (outside `static/`), named after a UUID; the uploaded CSV
+  is deleted right after conversion, and the data is deleted after
+  `IDADE_MAXIMA_ARQUIVOS_HORAS` (checked on each upload).
+- **Security:** CSRF protection, 2 MB upload limit, session cookie with
+  `HttpOnly`, `SameSite=Lax` and optional `Secure`, and a same-origin
+  Content-Security-Policy plus `X-Content-Type-Options`, `X-Frame-Options` and
+  `Referrer-Policy` headers.
+
+## Limitations
+
+- Only the file layout exported by the VNA software is supported (1601 points,
+  fixed header); edited or differently formatted files are rejected.
+- The RL model covers a **single layer** on a metal plate; multilayer
+  absorbers are not simulated.
+- Uploaded data is temporary (24 hours by default) and is not tied to user
+  accounts.
+- The interface is in Portuguese.
+
+## Documentation
+
+The `docs/` folder contains the academic documents that describe the project
+in detail (in Portuguese):
+
+- [**Graduation thesis (TG)**](docs/TG%20Lucas%20Nascimento.pdf) – *Desenvolvimento
+  de Interface Gráfica para Simulação de Perda por Reflexão de Materiais
+  Absorvedores de Radiação Eletromagnética*, FATEC Taubaté, Systems Analysis
+  and Development, December 9, 2025 (33 pages). Covers the motivation, the VNA
+  measurement, the RL equations, the MVC architecture, the requirements, UML
+  diagrams (use case, sequence and components) and every screen of the
+  application.
+- [**TG presentation**](docs/Apresentacao%20TG2%20-%20Lucas%20Nascimento.pdf) –
+  slides of the thesis defense (43 slides).
+- [**Scientific paper**](docs/Artigo%20UFERSA.pdf) – published in R4EM
+  (UFERSA), 2025 (12 pages). Describes the tool, a carbonyl iron case study and
+  the validation against FEKO.
+
+### How to cite
+
+> Gavinier, D. B.; Nascimento, L. B.; Alves, G. R. L.; Lopes, B. H. K.;
+> Matsushima, J. T.; Baldan, M. R. Interface gráfica para simulação da perda
+> por reflexão de materiais absorvedores de radiação eletromagnética.
+> *R4EM – Revista Eletrônica de Engenharia Elétrica e Engenharia Mecânica*
+> (UFERSA), v. 7, n. 1, p. 25–36, 2025.
+> DOI: [10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025)
+
+## Acknowledgments
+
+- **PIBIC/CNPq**, process nº 101700/2024-5, at the **Instituto Nacional de
+  Pesquisas Espaciais (INPE)**.
+- **FATEC Taubaté / Centro Paula Souza**, where this work was the Graduation
+  Thesis.
+- **Altair**, for the use of FEKO® in the validation of the results.
+- The co-authors of the paper listed in [How to cite](#how-to-cite).
+
+## License
+
+No open-source license has been chosen yet; all rights reserved by the author.
+Contact the author before reusing this code.

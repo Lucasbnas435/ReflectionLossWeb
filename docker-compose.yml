@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    image: reflection-loss-web
+    container_name: reflection-loss-web
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      # Lida do arquivo .env (na raiz do repositório) ou do ambiente
+      SECRET_KEY: ${SECRET_KEY:?Defina SECRET_KEY no arquivo .env}
+      IDADE_MAXIMA_ARQUIVOS_HORAS: ${IDADE_MAXIMA_ARQUIVOS_HORAS:-24}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # 1 quando o site estiver atrás de HTTPS
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-0}
+    restart: unless-stopped

@@ -1,0 +1,28 @@
+[tool.ruff]
+line-length = 79
+target-version = "py310"
+
+[tool.ruff.lint]
+# pycodestyle, Pyflakes, isort, pyupgrade, flake8-bugbear e flake8-simplify
+select = ["E", "W", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "tests"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src"]
+strict = true
+
+# Bibliotecas sem anotações de tipo publicadas
+[[tool.mypy.overrides]]
+module = ["flask_wtf", "flask_wtf.*", "wtforms", "wtforms.*"]
+ignore_missing_imports = true
+
+# O formulário herda de FlaskForm, que não tem tipos
+[[tool.mypy.overrides]]
+module = ["src.forms.*"]
+disallow_subclassing_any = false

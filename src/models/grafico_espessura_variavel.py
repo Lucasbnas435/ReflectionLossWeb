@@ -1,121 +1,98 @@
-import os
-from datetime import datetime
-
-import matplotlib.pyplot as plt
-import numpy as np
-
+from src.models.grafico import ArquivoDownload
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
+from src.services.zip_service import criar_zip
+from src.utils.espessuras import gerar_espessuras
 
 
 class GraficoEspessuraVariavel(GraficoReflectionLoss):
-    def plotar_grafico(
-        self, inicio: float = 1.0, fim: float = 10.0, passo: float = 1.0
-    ):
-        conteudo_arquivo_txt = self._ler_dados_arquivo_txt()
+    """RL para várias espessuras, de ``inicio`` a ``fim`` (inclusive)."""
 
-        print("Gerando gráfico de perda por reflexão com espessura variável.")
-        fig = plt.figure(figsize=(10, 5))
-
-        menor_rl_global = float("inf")
-        espessura_menor_rl = float("inf")
-
-        for espessura in np.arange(inicio, fim, passo):
-            espessura = round(espessura, 3)
-
-            frequencias_plotagem, s11_v = self._calcular_rl(
-                conteudo_arquivo_txt=conteudo_arquivo_txt,
-                espessura_amostra=espessura,
-            )
-
-            menor_rl_da_curva = min(s11_v)
-            if menor_rl_da_curva < menor_rl_global:
-                menor_rl_global = menor_rl_da_curva
-                espessura_menor_rl = espessura
-
-            # Dados para serem plotados em uma linha individual
-            plt.plot(frequencias_plotagem, s11_v, label=str(espessura))
-
-        # Plotando grafico final com todas as linhas
-        plt.legend(title="Espessura (mm)")
-        plt.xlabel(f"Frequência ({self._unidade_frequencia})")
-        plt.ylabel("Perda por Reflexão (dB)")
-        plt.title(f"Arquivo: {self._nome_arquivo_csv}")
-
-        nome_arquivo_imagem = (
-            f"rl_epessura_variavel_{self._identificador_arquivo}.png"
-        )
-        caminho_imagem = f"{os.getenv("STATIC_FOLDER_PATH")}/images/graficos_gerados/{nome_arquivo_imagem}"
-        fig.savefig(caminho_imagem)
-        print("Gráfico de espessura variável gerado com sucesso.")
-
-        dados_plotagem = {
-            "espessura_menor_rl": espessura_menor_rl,
-            "caminho_imagem": caminho_imagem,
-            "nome_arquivo_imagem": nome_arquivo_imagem,
-            "timestamp": datetime.now().timestamp(),  # usado para cache busting
-        }
-        return dados_plotagem
-
-    def baixar_dados_grafico(
+    def __init__(
         self,
+        nome_arquivo_csv: str,
+        caminho_arquivo_txt: str,
+        unidade_frequencia: str,
+        identificador_arquivo: str,
         inicio: float = 1.0,
         fim: float = 10.0,
         passo: float = 1.0,
     ):
-        print(
-            "Gerando arquivo com dados do gráfico de espessura variável para download."
+        """
+        Args:
+            nome_arquivo_csv: Nome do arquivo csv enviado pelo usuário.
+            caminho_arquivo_txt: Caminho do arquivo txt que será lido.
+            unidade_frequencia: Unidade de medida da frequência.
+            identificador_arquivo: Identificador único do envio.
+            inicio: Espessura inicial, em mm.
+            fim: Espessura final (incluída), em mm.
+            passo: Variação entre as espessuras, em mm.
+        """
+        super().__init__(
+            nome_arquivo_csv=nome_arquivo_csv,
+            caminho_arquivo_txt=caminho_arquivo_txt,
+            unidade_frequencia=unidade_frequencia,
+            identificador_arquivo=identificador_arquivo,
         )
-        pasta_arquivos_saida = f"{os.getenv("STATIC_FOLDER_PATH")}/files/saidas/saidas_{self._identificador_arquivo}"
-        os.makedirs(pasta_arquivos_saida, exist_ok=True)
+        self._inicio = inicio
+        self._fim = fim
+        self._passo = passo
 
-        frequencias_agrupamento = (
-            list()
-        )  # armazena as frequencias (valores x) do gráfico para gerar arquivo único
-        s11_v_agrupadas = []  # armazena todos os valores de RL do gráfico
+    def _espessuras(self) -> list[float]:
+        """Espessuras plotadas (ver ``gerar_espessuras``)."""
+        return gerar_espessuras(self._inicio, self._fim, self._passo)
 
-        for espessura in np.arange(inicio, fim, passo):
-            espessura = round(espessura, 3)
-            # Criando arquivo individual para cada espessura
-            with open(
-                f"{pasta_arquivos_saida}/mm_{espessura}mm.txt",
-                "w",
-                encoding="utf-8",
-            ) as arquivo_grafico_individual:
-                # Cabeçalho do arquivo enviado para download
-                arquivo_grafico_individual.write(
-                    f"Frequência({self._unidade_frequencia}) RL(dB)"
-                )
-
-                frequencias_plotagem, s11_v = self._calcular_rl(
-                    conteudo_arquivo_txt=self._ler_dados_arquivo_txt(),
-                    espessura_amostra=espessura,
-                )
-
-                # Salva dados para arquivo com todas as espessuras
-                frequencias_agrupamento = frequencias_plotagem
-                s11_v_agrupadas.append(s11_v)
-
-                # Grava dados no arquivo individual
-                for frequencia, rl in zip(frequencias_plotagem, s11_v):
-                    arquivo_grafico_individual.write(
-                        f"\n{frequencia:.6f}\t{rl:.2f}"
-                    )
-
-        dados_grafico_agrupado = [frequencias_agrupamento] + s11_v_agrupadas
-
-        # Criando arquivo único com todas as espessuras
-        with open(
-            f"{pasta_arquivos_saida}/todos.txt",
-            "w",
-            encoding="utf-8",
-        ) as arquivo_grafico_agrupado:
-            for linha in zip(*dados_grafico_agrupado):
-                valores = (float(valor) for valor in linha)
-                arquivo_grafico_agrupado.write(
-                    "  ".join(f"{v:.6f}" for v in valores) + "\n"
-                )
-
-        print(
-            "Arquivo com dados do gráfico de espessura variável gerado com sucesso."
+    def espessura_menor_rl(self) -> float:
+        """Espessura cuja curva atinge o menor valor de RL na faixa."""
+        dados = self._ler_dados_arquivo_txt()
+        return min(
+            self._espessuras(),
+            key=lambda espessura: self._calcular_rl(dados, espessura)[1].min(),
         )
-        return pasta_arquivos_saida
+
+    def gerar_png(self, escala: float = 1.0) -> bytes:
+        fig = self._criar_figura_curvas(
+            self._ler_dados_arquivo_txt(), self._espessuras()
+        )
+        return self._figura_em_png(fig, escala)
+
+    def gerar_download(self) -> ArquivoDownload:
+        """
+        ZIP com um .txt por espessura e o ``todos.txt``, que reúne todas as
+        curvas em colunas.
+        """
+        dados = self._ler_dados_arquivo_txt()
+        frequencias = dados[:, 0]
+        espessuras = self._espessuras()
+        arquivos = {}
+        curvas_rl = []
+
+        for espessura in espessuras:
+            frequencias, rl = self._calcular_rl(dados, espessura)
+            curvas_rl.append(rl)
+            arquivos[f"mm_{espessura}mm.txt"] = self._texto_curva(
+                frequencias, rl
+            )
+
+        cabecalho = f"Freq({self._unidade_frequencia})" + "".join(
+            f"\t{espessura}mm" for espessura in espessuras
+        )
+        linhas = [cabecalho]
+        linhas += [
+            "\t".join(f"{valor:.6f}" for valor in linha)
+            for linha in zip(frequencias, *curvas_rl, strict=True)
+        ]
+        arquivos["todos.txt"] = "\n".join(linhas) + "\n"
+
+        return ArquivoDownload(
+            conteudo=criar_zip(
+                {
+                    nome: texto.encode("utf-8")
+                    for nome, texto in arquivos.items()
+                }
+            ),
+            nome=(
+                f"{self._prefixo_download()}_rl_"
+                f"{self._inicio:g}-{self._fim:g}mm.zip"
+            ),
+            mimetype="application/zip",
+        )

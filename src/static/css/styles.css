@@ -5,14 +5,27 @@ body{
     margin: 0;
     display: flex;
     flex-direction: column;
+    /* Tipografia única do site (as equações da página Sobre usam serifa) */
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Botões e campos herdam a fonte da página */
+button,
+input {
+    font-family: inherit;
 }
 
 header {
     background-color: #033c79;
-    padding: 20px;
+    /* Flex com quebra de linha: os logotipos nunca cobrem o título ou os links */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 0;
+    padding: 6px 15px;
+    min-height: 71px;
     text-align: left;
     color: #fff;
-    font-family: 'Times New Roman', Times, serif;
     font-size: 27px;
 }
 
@@ -39,11 +52,9 @@ main {
 }
 
 .images {
-    position: absolute;
-    display: inline-block;
-    gap: 15px; /* Espaçamento entre as imagens */
-    top: 6px;
-    right: 15px;
+    display: flex;
+    gap: 7px; /* Espaçamento entre as imagens */
+    margin-left: auto;
 }
 
 .images img {
@@ -52,7 +63,6 @@ main {
 }
 
 .custom_button {
-    font-family: Arial, sans-serif;
     font-size: 18px;
     color: white;
     background-color: #007bff;
@@ -62,7 +72,20 @@ main {
     cursor: pointer;
 }
 
-.custom_button:hover {
+.custom_a.botao {
+    display: inline-block;
+    background-color: #033c79;
+    color: white;
+    text-decoration: none;
+    padding: 10px 20px;
+    margin: 5px;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: background 0.3s ease;
+}
+
+button:hover,
+a.botao:hover {
     background-color: #0056b3;
 }
 
@@ -73,7 +96,6 @@ main {
 }
 
 .link-home {
-    font-family: "Helvetica", Arial, sans-serif;
     font-size: 18px;
     text-decoration: none; /* Remove o sublinhado do link */
     color: white;
@@ -100,6 +122,20 @@ main {
     padding: 20px;
 }
 
+/* Imagens ilustrativas nunca ultrapassam a largura da tela */
+.instrucoes-home img {
+    max-width: 100%;
+    height: auto;
+}
+
+@media (max-width: 960px) {
+    .apresentacao-ferramenta,
+    .instrucoes-home {
+        width: auto;
+        padding: 15px;
+    }
+}
+
 footer{
     background-color: #033c79;
     color: white;
@@ -124,47 +160,21 @@ button {
     transition: background 0.3s ease;
 }
 
-button:hover {
-    background-color: #0056b3;
-}
-
-.grafico-container {
-    text-align: center;
-    margin-top: 20px;
-}
-
-.grafico-container img {
-    max-width: 90%;
-    height: auto;
+a.botao {
     display: inline-block;
+    background-color: #033c79;
+    color: white;
+    text-decoration: none;
+    padding: 10px 20px;
+    margin: 5px;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: background 0.3s ease;
 }
 
-.controles-grafico {
-    text-align: center;
-    margin-top: 20px;
-}
-
-.controles-grafico form {
-    display: block;       /* cada form ocupa uma linha */
-    margin: 15px auto;    /* centraliza e dá espaçamento */
-    text-align: center;
-    max-width: 400px;
-}
-
-/* Cada campo do formulário ganha espaçamento vertical */
-.controles-grafico .campo-input {
-    margin-bottom: 12px;
-}
-
-.slider-container {
-    display: flex;          /* coloca slider e texto lado a lado */
-    align-items: center;    /* alinha verticalmente no centro */
-    gap: 10px;              /* espaço entre slider e texto */
-    justify-content: center; /* mantém tudo centralizado */
-}
-
-.slider-text {
-    white-space: nowrap; /* evita quebrar o texto */
+button:hover,
+a.botao:hover {
+    background-color: #0056b3;
 }
 
 .informacoes-container {
@@ -194,6 +204,27 @@ button:hover {
     margin-bottom: 10px; /* Espaçamento entre inputs */
 }
 
+.input-grupo label {
+    display: inline-block;
+    min-width: 190px;
+}
+
+.dica-campo {
+    margin: 0 0 10px 0;
+    font-size: 0.9rem;
+    color: rgb(90, 90, 90);
+}
+
+@media (max-width: 960px) {
+    .tabela-centralizada {
+        width: 100%;
+    }
+
+    .informacoes-container {
+        padding: 0 15px;
+    }
+}
+
 .link-download {
     color: #033c79;
     text-decoration: none; /* remove sublinhado */
@@ -202,4 +233,236 @@ button:hover {
 
 .link-download:hover {
     text-decoration: underline; /* adiciona sublinhado ao passar o mouse */
+}
+
+
+.mensagem-erro {
+    color: #b00020;
+    font-weight: bold;
+}
+
+.mensagem-flash {
+    max-width: 700px;
+    margin: 15px auto;
+    padding: 10px 15px;
+    border-radius: 6px;
+    text-align: center;
+    background-color: #e7f0fa;
+    color: #033c79;
+}
+
+.mensagem-flash.mensagem-erro {
+    background-color: #fdecee;
+    color: #b00020;
+}
+
+.passo {
+    color: #033c79;
+}
+
+.link-rodape {
+    color: #fff;
+    /* A URL do DOI é longa: permite quebrar linha em telas estreitas */
+    overflow-wrap: anywhere;
+}
+
+/* Página "Sobre" */
+.sobre {
+    max-width: 900px;
+    margin: 20px auto 40px auto;
+    padding: 0 20px;
+    line-height: 1.6;
+    color: rgb(54, 50, 50);
+}
+
+.sobre h1 {
+    color: #033c79;
+    text-align: center;
+    margin-bottom: 5px;
+}
+
+.sobre-subtitulo {
+    text-align: center;
+    font-style: italic;
+    margin-top: 0;
+}
+
+.sobre h2 {
+    color: #033c79;
+    border-bottom: 2px solid #033c79;
+    padding-bottom: 4px;
+    margin-top: 30px;
+}
+
+.sobre-equacoes {
+    background-color: #e7f0fa;
+    border-radius: 6px;
+    padding: 10px 20px;
+    text-align: center;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1.1rem;
+}
+
+.autores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.autor {
+    flex: 1 1 250px;
+    border: 1px solid #033c79;
+    border-radius: 6px;
+    padding: 5px 15px;
+}
+
+.autor h3 {
+    margin-bottom: 0;
+    color: #033c79;
+}
+
+.autor-papel {
+    margin-top: 0;
+    font-weight: bold;
+}
+
+.sobre-acoes {
+    text-align: center;
+    margin-top: 30px;
+}
+
+/* Imagem esmaecida enquanto a nova é gerada (gráfico dinâmico) */
+#imagem-grafico {
+    transition: opacity 0.2s ease;
+}
+
+#imagem-grafico.carregando {
+    opacity: 0.5;
+}
+
+.texto-centralizado {
+    text-align: center;
+}
+
+/* Páginas de gráfico: gráfico e painel de controles visíveis sem rolagem */
+.pagina-grafico {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 10px 20px 20px 20px;
+}
+
+.area-grafico {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+}
+
+.area-grafico img {
+    max-width: 100%;
+    /* Altura limitada à janela, descontando cabeçalho e botão de voltar */
+    max-height: calc(100vh - 170px);
+    width: auto;
+    height: auto;
+}
+
+.painel-controles {
+    flex: 0 0 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #033c79;
+    border-radius: 6px;
+    background-color: #fff;
+    position: sticky;
+    top: 10px;
+}
+
+.painel-titulo {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #033c79;
+    text-align: center;
+}
+
+.painel-titulo {
+    margin: 0;
+}
+
+.painel-texto {
+    margin: 0;
+    font-size: 0.95rem;
+    color: rgb(54, 50, 50);
+}
+
+.painel-controles input[type="range"] {
+    width: 100%;
+    margin: 0;
+}
+
+.painel-faixa {
+    display: flex;
+    gap: 10px;
+}
+
+.painel-faixa label {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9rem;
+    gap: 4px;
+}
+
+.painel-faixa input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.painel-controles .botao,
+.painel-controles button {
+    margin: 0;
+    text-align: center;
+}
+
+/* Telas estreitas: gráfico em cima e controles fixos na parte de baixo */
+@media (max-width: 899px) {
+    .pagina-grafico {
+        display: block;
+        padding: 10px 10px 0 10px;
+    }
+
+    .area-grafico img {
+        /* Desconta cabeçalho, botão de voltar e o painel fixo embaixo */
+        max-height: max(180px, calc(100vh - 330px));
+    }
+
+    .painel-controles {
+        position: sticky;
+        top: auto;
+        bottom: 0;
+        margin-top: 10px;
+        padding: 10px 15px;
+        gap: 8px;
+        border-radius: 6px 6px 0 0;
+        box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
+    }
+}
+
+/* Cabeçalho compacto em telas estreitas */
+@media (max-width: 960px) {
+    header {
+        font-size: 20px;
+        min-height: 0;
+    }
+
+    .btn-link {
+        font-size: 16px;
+        padding: 6px 10px;
+        margin-right: 0;
+    }
+
+    .images img {
+        height: 45px;
+    }
 }

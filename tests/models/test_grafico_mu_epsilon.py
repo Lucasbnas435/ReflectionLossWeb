@@ -1,22 +1,6 @@
-import os
-import tempfile
-from unittest.mock import patch
-
 import pytest
 
 from src.models.grafico_mu_epsilon import GraficoMuEpsilon
-
-
-@pytest.fixture(autouse=True)
-def setup_env(monkeypatch):
-    """Configura variáveis de ambiente e diretórios temporários."""
-    base_path = tempfile.mkdtemp(prefix="static_test_")
-    os.makedirs(
-        os.path.join(base_path, "images", "graficos_gerados"), exist_ok=True
-    )
-    os.makedirs(os.path.join(base_path, "files", "saidas"), exist_ok=True)
-    monkeypatch.setenv("STATIC_FOLDER_PATH", base_path)
-    return base_path
 
 
 @pytest.fixture
@@ -40,38 +24,32 @@ def test_ler_dados_arquivo_txt(sample_txt):
         unidade_frequencia="GHz",
         identificador_arquivo="123",
     )
-    freq, eps, eps_p, mu, mu_p = grafico._ler_dados_arquivo_txt()
-    assert len(freq) == 3
-    assert eps[0] == 2.1
-    assert mu_p[-1] == 0.4
+    dados = grafico._ler_dados_arquivo_txt()
+    assert dados.shape == (3, 5)
+    assert dados[0, 1] == 2.1  # e'
+    assert dados[-1, 4] == 0.4  # u''
 
 
-@patch("matplotlib.pyplot.figure")
-@patch("matplotlib.pyplot.plot")
-def test_plotar_grafico(mock_plot, mock_fig, sample_txt, setup_env):
-    """Testa a geração e salvamento do gráfico."""
+def test_gerar_png(sample_txt):
+    """Testa a geração do gráfico em memória."""
     grafico = GraficoMuEpsilon(
         nome_arquivo_csv="teste.csv",
         caminho_arquivo_txt=sample_txt,
         unidade_frequencia="GHz",
         identificador_arquivo="abc123",
     )
-    result = grafico.plotar_grafico()
-    assert "nome_arquivo_imagem" in result
-    assert result["nome_arquivo_imagem"].endswith(".png")
-    assert os.path.exists(setup_env)
+    assert grafico.gerar_png().startswith(b"\x89PNG")
 
 
-def test_baixar_dados_grafico(sample_txt, setup_env):
+def test_gerar_download(sample_txt):
     grafico = GraficoMuEpsilon(
         nome_arquivo_csv="teste.csv",
         caminho_arquivo_txt=sample_txt,
         unidade_frequencia="GHz",
         identificador_arquivo="xyz789",
     )
-    path_saida = grafico.baixar_dados_grafico()
-    assert os.path.exists(path_saida)
-    with open(path_saida, "r", encoding="utf-8") as f:
-        conteudo = f.read()
-    assert "F(GHz)" in conteudo
-    assert "mu''" in conteudo
+    arquivo = grafico.gerar_download()
+    assert arquivo.nome == "teste_mu_epsilon.txt"
+    conteudo = arquivo.conteudo.decode("utf-8")
+    assert conteudo.splitlines()[0] == "F(GHz)\te'\te''\tmu'\tmu''"
+    assert conteudo.splitlines()[1] == "8.0\t2.1\t0.3\t1.2\t0.2"

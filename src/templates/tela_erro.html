@@ -1,15 +1,23 @@
 {% extends "base.html" %}
 
-{% block title %}Home - Analisador de Amostras VNA{% endblock %}
+{% block title %}Erro - Analisador de Amostras VNA{% endblock %}
 
 {% block content %}
     <div class="apresentacao-ferramenta">
         <h1>Analisador de Amostras VNA</h1>
-        <h2>Ocorreu um erro ao processar seu arquivo</h2>
-        <h2>Por favor, verifique se ele está na formatação correta:</h2>
-        <h3><b>1. </b>Formato .csv</h3>
-        <h3><b>2. </b>Deve possuir 1616 linhas (incluso cabeçalho)</h3>
-        <h3><b>3. </b>Cabeçalho como apresentado no exemplo abaixo</h3>
-        <img src="{{ url_for('static', filename='images/inicial.png') }}" alt="Imagem de exemplo">
+        <h2>{{ titulo or "Ocorreu um erro ao processar seu arquivo" }}</h2>
+        {% if detalhe %}<p class="mensagem-erro">{{ detalhe }}</p>{% endif %}
+
+        {% if mostrar_instrucoes %}
+            <h2>Por favor, verifique se ele está na formatação correta:</h2>
+            <h3><b>1. </b>Formato .csv</h3>
+            <h3><b>2. </b>Deve possuir 1616 linhas (incluso cabeçalho)</h3>
+            <h3><b>3. </b>Cabeçalho como apresentado no exemplo abaixo</h3>
+            <img src="{{ url_for('static', filename='images/inicial.png') }}" alt="Imagem de exemplo do cabeçalho do arquivo CSV">
+        {% endif %}
+
+        <p>
+            <a href="{{ url_for('paginas.home') }}" class="link-home">Voltar ao início</a>
+        </p>
     </div>
 {% endblock %}
