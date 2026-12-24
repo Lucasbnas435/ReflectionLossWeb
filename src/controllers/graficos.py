@@ -7,6 +7,8 @@ gravado em disco.
 """
 
 import io
+from collections.abc import Mapping
+from typing import Any, TypedDict
 
 from flask import (
     Blueprint,
@@ -16,6 +18,7 @@ from flask import (
     send_file,
     url_for,
 )
+from flask.typing import ResponseReturnValue
 
 from src.controllers.sessao import (
     argumentos_grafico,
@@ -40,8 +43,16 @@ from src.utils.validacao import (
 graficos_bp = Blueprint("graficos", __name__, url_prefix="/grafico")
 
 
+class FaixaVariavel(TypedDict):
+    """Parâmetros do gráfico de espessura variável, em mm."""
+
+    inicio: float
+    fim: float
+    passo: float
+
+
 @graficos_bp.before_request
-def exigir_arquivo_enviado():
+def exigir_arquivo_enviado() -> ResponseReturnValue | None:
     """Todas as rotas de gráfico dependem de um arquivo já enviado."""
     if not arquivo_enviado_disponivel():
         return redirecionar_para_envio()
@@ -49,6 +60,7 @@ def exigir_arquivo_enviado():
 
 
 def _resposta_png(grafico: Grafico) -> Response:
+    """Resposta com o PNG do gráfico, sem cache."""
     resposta = Response(grafico.gerar_png(), mimetype="image/png")
     # A mesma URL mostra gráficos diferentes conforme o arquivo da sessão
     resposta.headers["Cache-Control"] = "no-store"
@@ -56,6 +68,7 @@ def _resposta_png(grafico: Grafico) -> Response:
 
 
 def _resposta_download(arquivo: ArquivoDownload) -> Response:
+    """Resposta que faz o navegador baixar o arquivo gerado em memória."""
     return send_file(
         io.BytesIO(arquivo.conteudo),
         mimetype=arquivo.mimetype,
@@ -73,11 +86,13 @@ def _erro_imagem(erro: ParametroInvalidoError) -> Response:
 
 
 def _grafico_mu_epsilon() -> GraficoMuEpsilon:
+    """Gráfico de mu e epsilon do arquivo da sessão."""
     return GraficoMuEpsilon(**argumentos_grafico())
 
 
 @graficos_bp.route("/mu-epsilon")
-def plotar_mu_epsilon():
+def plotar_mu_epsilon() -> ResponseReturnValue:
+    """Página do gráfico de mu e epsilon."""
     return render_template(
         "grafico_mu_epsilon.html",
         url_imagem=url_for("graficos.imagem_mu_epsilon"),
@@ -85,12 +100,14 @@ def plotar_mu_epsilon():
 
 
 @graficos_bp.route("/mu-epsilon/imagem")
-def imagem_mu_epsilon():
+def imagem_mu_epsilon() -> ResponseReturnValue:
+    """PNG do gráfico de mu e epsilon."""
     return _resposta_png(_grafico_mu_epsilon())
 
 
 @graficos_bp.route("/mu-epsilon/baixar-dados")
-def baixar_mu_epsilon():
+def baixar_mu_epsilon() -> ResponseReturnValue:
+    """Download dos valores de mu e epsilon medidos pelo VNA."""
     return _resposta_download(_grafico_mu_epsilon().gerar_download())
 
 
@@ -107,7 +124,8 @@ def _grafico_espessura_fixa() -> GraficoEspessuraFixa:
 
 
 @graficos_bp.route("/rl-espessura-fixa")
-def plotar_rl_espessura_fixa():
+def plotar_rl_espessura_fixa() -> ResponseReturnValue:
+    """Página do gráfico de RL com a espessura informada no arquivo."""
     _grafico_espessura_fixa()  # valida a espessura antes de montar a página
     return render_template(
         "grafico_espessura_fixa.html",
@@ -117,7 +135,8 @@ def plotar_rl_espessura_fixa():
 
 
 @graficos_bp.route("/rl-espessura-fixa/imagem")
-def imagem_rl_espessura_fixa():
+def imagem_rl_espessura_fixa() -> ResponseReturnValue:
+    """PNG do gráfico de RL com espessura fixa."""
     try:
         grafico = _grafico_espessura_fixa()
     except ParametroInvalidoError as erro:
@@ -126,14 +145,16 @@ def imagem_rl_espessura_fixa():
 
 
 @graficos_bp.route("/rl-espessura-fixa/baixar-dados")
-def baixar_rl_espessura_fixa():
+def baixar_rl_espessura_fixa() -> ResponseReturnValue:
+    """Download da curva de RL com espessura fixa."""
     return _resposta_download(_grafico_espessura_fixa().gerar_download())
 
 
 # --- Perda por reflexão com espessura variável ------------------------------
 
 
-def _ler_faixa_variavel(origem) -> dict[str, float]:
+def _ler_faixa_variavel(origem: Mapping[str, Any]) -> FaixaVariavel:
+    """Lê e valida a espessura inicial, a final e a variação."""
     inicio = ler_numero(origem, "inicio", "Espessura inicial")
     fim = ler_numero(origem, "fim", "Espessura final")
     passo = ler_numero(origem, "passo", "Variação")
@@ -141,24 +162,32 @@ def _ler_faixa_variavel(origem) -> dict[str, float]:
     return {"inicio": inicio, "fim": fim, "passo": passo}
 
 
-def _grafico_espessura_variavel(faixa: dict) -> GraficoEspessuraVariavel:
+def _grafico_espessura_variavel(
+    faixa: FaixaVariavel,
+) -> GraficoEspessuraVariavel:
+    """Gráfico de espessura variável do arquivo da sessão."""
     return GraficoEspessuraVariavel(**argumentos_grafico(), **faixa)
 
 
 @graficos_bp.route("/rl-espessura-variavel")
-def plotar_rl_espessura_variavel():
+def plotar_rl_espessura_variavel() -> ResponseReturnValue:
+    """Página do gráfico de RL para uma faixa de espessuras."""
     faixa = _ler_faixa_variavel(request.args)
     grafico = _grafico_espessura_variavel(faixa)
+    parametros: dict[str, Any] = dict(faixa)
     return render_template(
         "grafico_espessura_variavel.html",
-        url_imagem=url_for("graficos.imagem_rl_espessura_variavel", **faixa),
+        url_imagem=url_for(
+            "graficos.imagem_rl_espessura_variavel", **parametros
+        ),
         espessura_menor_rl=grafico.espessura_menor_rl(),
-        **faixa,
+        **parametros,
     )
 
 
 @graficos_bp.route("/rl-espessura-variavel/imagem")
-def imagem_rl_espessura_variavel():
+def imagem_rl_espessura_variavel() -> ResponseReturnValue:
+    """PNG do gráfico de RL para uma faixa de espessuras."""
     try:
         faixa = _ler_faixa_variavel(request.args)
     except ParametroInvalidoError as erro:
@@ -167,7 +196,8 @@ def imagem_rl_espessura_variavel():
 
 
 @graficos_bp.route("/rl-espessura-variavel/baixar-dados")
-def baixar_rl_espessura_variavel():
+def baixar_rl_espessura_variavel() -> ResponseReturnValue:
+    """Download do zip com as curvas de RL da faixa de espessuras."""
     faixa = _ler_faixa_variavel(request.args)
     return _resposta_download(
         _grafico_espessura_variavel(faixa).gerar_download()
@@ -177,7 +207,9 @@ def baixar_rl_espessura_variavel():
 # --- Perda por reflexão com espessura dinâmica (slider) ---------------------
 
 
-def _grafico_espessura_dinamica(origem) -> GraficoEspessuraDinamica:
+def _grafico_espessura_dinamica(
+    origem: Mapping[str, Any],
+) -> GraficoEspessuraDinamica:
     """Lê e valida a faixa do slider e a espessura escolhida."""
     inicio_slider = ler_numero(origem, "inicio_slider", "Espessura mínima")
     fim_slider = ler_numero(origem, "fim_slider", "Espessura máxima")
@@ -198,8 +230,11 @@ def _grafico_espessura_dinamica(origem) -> GraficoEspessuraDinamica:
 
 
 @graficos_bp.route("/rl-espessura-dinamica")
-def plotar_rl_espessura_dinamica():
-    parametros = _grafico_espessura_dinamica(request.args).parametros_slider()
+def plotar_rl_espessura_dinamica() -> ResponseReturnValue:
+    """Página do gráfico de RL com a espessura escolhida em um slider."""
+    parametros: dict[str, Any] = dict(
+        _grafico_espessura_dinamica(request.args).parametros_slider()
+    )
     return render_template(
         "grafico_espessura_dinamica.html",
         url_imagem=url_for(
@@ -211,10 +246,10 @@ def plotar_rl_espessura_dinamica():
 
 
 @graficos_bp.route("/rl-espessura-dinamica/imagem")
-def imagem_rl_espessura_dinamica():
+def imagem_rl_espessura_dinamica() -> ResponseReturnValue:
     """
-    Também é chamada pelo JavaScript da página quando o slider é movido, para
-    trocar a imagem sem recarregar.
+    PNG do gráfico dinâmico. Também é chamada pelo JavaScript da página
+    quando o slider é movido, para trocar a imagem sem recarregar.
     """
     try:
         grafico = _grafico_espessura_dinamica(request.args)
@@ -224,7 +259,8 @@ def imagem_rl_espessura_dinamica():
 
 
 @graficos_bp.route("/rl-espessura-dinamica/baixar-dados")
-def baixar_rl_espessura_dinamica():
+def baixar_rl_espessura_dinamica() -> ResponseReturnValue:
+    """Download da curva de RL para a espessura escolhida no slider."""
     espessura_amostra = ler_numero(
         request.args, "espessura_amostra", "Espessura"
     )

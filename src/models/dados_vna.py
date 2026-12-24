@@ -111,6 +111,7 @@ class DadosVna:
         return metadados
 
     def _ler_linhas(self) -> list[str]:
+        """Linhas do CSV, validando a quantidade e o cabeçalho de colunas."""
         try:
             with open(self.caminho_arquivo_csv, encoding="utf-8") as arquivo:
                 linhas = arquivo.readlines()
@@ -177,6 +178,7 @@ class DadosVna:
         return linhas_dados
 
     def _gravar_txt(self, linhas_dados: list[list[str]]) -> None:
+        """Grava um ponto medido por linha, colunas separadas por TAB."""
         with open(self.caminho_arquivo_txt, "w", encoding="utf-8") as arquivo:
             for colunas in linhas_dados:
                 arquivo.write("\t".join(colunas).strip() + "\n")

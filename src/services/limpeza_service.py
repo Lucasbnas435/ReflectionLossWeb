@@ -14,6 +14,7 @@ IDADE_MAXIMA_PADRAO_HORAS = 24.0
 
 
 def _idade_maxima_segundos() -> float:
+    """Idade máxima configurada (IDADE_MAXIMA_ARQUIVOS_HORAS), em segundos."""
     try:
         horas = float(
             os.getenv("IDADE_MAXIMA_ARQUIVOS_HORAS", IDADE_MAXIMA_PADRAO_HORAS)

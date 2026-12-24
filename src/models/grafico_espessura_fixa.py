@@ -13,6 +13,14 @@ class GraficoEspessuraFixa(GraficoReflectionLoss):
         identificador_arquivo: str,
         espessura_amostra: float,
     ):
+        """
+        Args:
+            nome_arquivo_csv: Nome do arquivo csv enviado pelo usuário.
+            caminho_arquivo_txt: Caminho do arquivo txt que será lido.
+            unidade_frequencia: Unidade de medida da frequência.
+            identificador_arquivo: Identificador único do envio.
+            espessura_amostra: Espessura da amostra em mm.
+        """
         super().__init__(
             nome_arquivo_csv=nome_arquivo_csv,
             caminho_arquivo_txt=caminho_arquivo_txt,

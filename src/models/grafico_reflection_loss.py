@@ -1,7 +1,16 @@
+"""
+Cálculo da Perda por Reflexão (RL) e código comum aos gráficos de RL.
+
+A RL segue o modelo de linha de transmissão para uma camada única de
+material sobre uma placa metálica; veja ``GraficoReflectionLoss._calcular_rl``
+para a equação e a convenção de sinais.
+"""
+
 import math
 from abc import ABC
 
 import numpy as np
+import numpy.typing as npt
 from matplotlib import colormaps
 from matplotlib.figure import Figure
 
@@ -12,23 +21,24 @@ C = 2.998e8  # [m/s] velocidade da luz no vácuo
 Z0 = 50  # [ohm] impedância de referência (cancela-se no cálculo da RL)
 MAXIMO_CURVAS_LEGENDA_INTERNA = 10
 
+Matriz = npt.NDArray[np.float64]
+
 
 class GraficoReflectionLoss(Grafico, ABC):
     """Base dos gráficos de Perda por Reflexão (Reflection Loss)."""
 
     def _calcular_rl(
-        self, dados: np.ndarray, espessura_amostra: float
-    ) -> tuple[np.ndarray, np.ndarray]:
+        self, dados: Matriz, espessura_amostra: float
+    ) -> tuple[Matriz, Matriz]:
         """
         Calcula a Perda por Reflexão para uma espessura de amostra.
 
         Args:
-            dados (np.ndarray): Matriz lida por ``_ler_dados_arquivo_txt``.
-            espessura_amostra (float): Espessura da amostra em mm.
+            dados: Matriz lida por ``_ler_dados_arquivo_txt``.
+            espessura_amostra: Espessura da amostra em mm.
 
         Returns:
-            tuple[np.ndarray, np.ndarray]: Frequências (na unidade do VNA) e
-                RL (dB) correspondentes.
+            Frequências (na unidade do VNA) e RL (dB) correspondentes.
         """
         frequencias = dados[:, 0]  # na unidade informada pelo VNA
         frequencias_hz = frequencias * fator_frequencia_hz(
@@ -64,7 +74,7 @@ class GraficoReflectionLoss(Grafico, ABC):
         return frequencias, rl
 
     def _criar_figura_curvas(
-        self, dados: np.ndarray, espessuras: list[float]
+        self, dados: Matriz, espessuras: list[float]
     ) -> Figure:
         """Cria a figura com uma curva de RL por espessura."""
         muitas_curvas = len(espessuras) > MAXIMO_CURVAS_LEGENDA_INTERNA
@@ -102,7 +112,7 @@ class GraficoReflectionLoss(Grafico, ABC):
         ax.set_title(f"Arquivo: {self._nome_arquivo_csv}")
         return fig
 
-    def _texto_curva(self, frequencias: np.ndarray, rl: np.ndarray) -> str:
+    def _texto_curva(self, frequencias: Matriz, rl: Matriz) -> str:
         """Conteúdo do .txt de download com uma curva de RL."""
         linhas = [f"Frequência({self._unidade_frequencia})\tRL(dB)"]
         linhas += [

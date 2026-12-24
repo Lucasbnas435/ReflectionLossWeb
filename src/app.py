@@ -1,9 +1,18 @@
+"""
+Criação e configuração da aplicação Flask.
+
+``create_app`` monta a aplicação (configuração, CSRF, pastas, rotas,
+tratadores de erro e cabeçalhos de segurança). ``app`` é a instância usada
+pelo servidor WSGI (PythonAnywhere, Gunicorn).
+"""
+
 import logging
 import os
 import secrets
+from typing import Any
 
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask, Response
 from flask_wtf.csrf import CSRFProtect
 
 from src.controllers import register_controllers
@@ -30,11 +39,17 @@ CABECALHOS_SEGURANCA = {
 
 
 def _variavel_booleana(nome: str) -> bool:
+    """Lê uma variável de ambiente como verdadeiro/falso ("1", "true"...)."""
     return os.getenv(nome, "").strip().lower() in ("1", "true", "sim", "yes")
 
 
-def create_app(config: dict | None = None) -> Flask:
-    """Cria e configura a aplicação Flask."""
+def create_app(config: dict[str, Any] | None = None) -> Flask:
+    """
+    Cria e configura a aplicação Flask.
+
+    Args:
+        config: Configurações que sobrescrevem as padrões (usado nos testes).
+    """
     load_dotenv()
     logging.basicConfig(
         level=os.getenv("LOG_LEVEL", "INFO"),
@@ -70,7 +85,8 @@ def create_app(config: dict | None = None) -> Flask:
     registrar_tratadores_erro(app)
 
     @app.after_request
-    def adicionar_cabecalhos_seguranca(resposta):
+    def adicionar_cabecalhos_seguranca(resposta: Response) -> Response:
+        """Acrescenta os cabeçalhos de segurança a todas as respostas."""
         for nome, valor in CABECALHOS_SEGURANCA.items():
             resposta.headers.setdefault(nome, valor)
         return resposta

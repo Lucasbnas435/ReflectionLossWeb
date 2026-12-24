@@ -1,6 +1,12 @@
+"""
+Tratamento de erros: arquivo do VNA inválido, parâmetros inválidos,
+formulário expirado (CSRF), erros HTTP e erros inesperados.
+"""
+
 import logging
 
 from flask import Flask, flash, redirect, render_template, url_for
+from flask.typing import ResponseReturnValue
 from flask_wtf.csrf import CSRFError
 from werkzeug.exceptions import HTTPException
 
@@ -16,8 +22,11 @@ TITULOS_ERRO_HTTP = {
 
 
 def registrar_tratadores_erro(app: Flask) -> None:
+    """Registra na aplicação os tratadores de erro do site."""
+
     @app.errorhandler(ArquivoVnaInvalidoError)
-    def arquivo_invalido(erro):
+    def arquivo_invalido(erro: ArquivoVnaInvalidoError) -> ResponseReturnValue:
+        """Página de erro com o problema encontrado no arquivo (HTTP 400)."""
         logger.warning("Arquivo enviado inválido: %s", erro)
         return (
             render_template(
@@ -27,13 +36,17 @@ def registrar_tratadores_erro(app: Flask) -> None:
         )
 
     @app.errorhandler(ParametroInvalidoError)
-    def parametro_invalido(erro):
+    def parametro_invalido(
+        erro: ParametroInvalidoError,
+    ) -> ResponseReturnValue:
+        """Volta para a tela de informações com a mensagem do erro."""
         logger.info("Parâmetro inválido: %s", erro)
         flash(str(erro), "erro")
         return redirect(url_for("paginas.informacoes"))
 
     @app.errorhandler(CSRFError)
-    def formulario_expirado(erro):
+    def formulario_expirado(erro: CSRFError) -> ResponseReturnValue:
+        """Token CSRF ausente ou expirado: pede para enviar de novo."""
         logger.info("Falha na verificação CSRF: %s", erro.description)
         flash(
             "O formulário expirou. Selecione o arquivo e envie novamente.",
@@ -42,11 +55,13 @@ def registrar_tratadores_erro(app: Flask) -> None:
         return redirect(url_for("arquivo.enviar_arquivo"))
 
     @app.errorhandler(HTTPException)
-    def erro_http(erro: HTTPException):
-        logger.info("Erro HTTP %s em requisição: %s", erro.code, erro)
-        titulo = TITULOS_ERRO_HTTP.get(erro.code, erro.name)
+    def erro_http(erro: HTTPException) -> ResponseReturnValue:
+        """Página de erro mantendo o código HTTP (404, 405, 413...)."""
+        codigo = erro.code or 500
+        logger.info("Erro HTTP %s em requisição: %s", codigo, erro)
+        titulo = TITULOS_ERRO_HTTP.get(codigo, erro.name)
         detalhe = None
-        if erro.code == 413:
+        if codigo == 413:
             limite_mb = app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024)
             detalhe = (
                 f"O limite é de {limite_mb} MB; um arquivo do VNA costuma ter "
@@ -54,11 +69,12 @@ def registrar_tratadores_erro(app: Flask) -> None:
             )
         return (
             render_template("tela_erro.html", titulo=titulo, detalhe=detalhe),
-            erro.code,
+            codigo,
         )
 
     @app.errorhandler(Exception)
-    def erro_inesperado(erro):
+    def erro_inesperado(erro: Exception) -> ResponseReturnValue:
+        """Registra o erro com traceback e mostra uma página genérica (500)."""
         logger.exception("Erro inesperado: %s", erro)
         return (
             render_template(

@@ -23,10 +23,14 @@ PASTA_DADOS_PADRAO = PASTA_PROJETO / "instance" / "dados"
 
 
 def _caminho_da_variavel(variavel: str, padrao: Path, base: Path) -> Path:
-    caminho = os.getenv(variavel)
-    if not caminho:
+    """
+    Caminho definido na variável de ambiente ``variavel`` (relativo a
+    ``base``, se não for absoluto) ou ``padrao``, se ela não estiver definida.
+    """
+    valor = os.getenv(variavel)
+    if not valor:
         return padrao
-    caminho = Path(caminho)
+    caminho = Path(valor)
     return caminho if caminho.is_absolute() else base / caminho
 
 
@@ -54,6 +58,7 @@ def garantir_pastas() -> None:
 
 
 def caminho_arquivo_exemplo() -> Path:
+    """Arquivo real do VNA oferecido para download na página de envio."""
     return pasta_static() / "files" / "exemplos" / "exemplo.csv"
 
 

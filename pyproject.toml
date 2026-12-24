@@ -11,3 +11,18 @@ known-first-party = ["src", "tests"]
 
 [tool.ruff.format]
 quote-style = "double"
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src"]
+strict = true
+
+# Bibliotecas sem anotações de tipo publicadas
+[[tool.mypy.overrides]]
+module = ["flask_wtf", "flask_wtf.*", "wtforms", "wtforms.*"]
+ignore_missing_imports = true
+
+# O formulário herda de FlaskForm, que não tem tipos
+[[tool.mypy.overrides]]
+module = ["src.forms.*"]
+disallow_subclassing_any = false

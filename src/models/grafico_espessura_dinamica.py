@@ -18,6 +18,16 @@ class GraficoEspessuraDinamica(GraficoReflectionLoss):
         inicio_slider: float = 1.0,
         fim_slider: float = 10.0,
     ):
+        """
+        Args:
+            nome_arquivo_csv: Nome do arquivo csv enviado pelo usuário.
+            caminho_arquivo_txt: Caminho do arquivo txt que será lido.
+            unidade_frequencia: Unidade de medida da frequência.
+            identificador_arquivo: Identificador único do envio.
+            espessura_amostra: Espessura escolhida no slider, em mm.
+            inicio_slider: Espessura mínima do slider, em mm.
+            fim_slider: Espessura máxima do slider, em mm.
+        """
         super().__init__(
             nome_arquivo_csv=nome_arquivo_csv,
             caminho_arquivo_txt=caminho_arquivo_txt,

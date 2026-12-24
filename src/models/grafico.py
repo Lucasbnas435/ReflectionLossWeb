@@ -1,3 +1,10 @@
+"""
+Classe base dos gráficos gerados a partir do arquivo de dados do VNA.
+
+Cada gráfico gera, em memória, a imagem PNG (``gerar_png``) e o arquivo com
+os dados para download (``gerar_download``).
+"""
+
 import io
 import logging
 from abc import ABC, abstractmethod
@@ -5,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+import numpy.typing as npt
 from matplotlib.figure import Figure
 from werkzeug.utils import secure_filename
 
@@ -42,17 +50,17 @@ class Grafico(ABC):
     ):
         """
         Args:
-            nome_arquivo_csv (str): Nome do arquivo csv enviado pelo usuário.
-            caminho_arquivo_txt (str): Caminho do arquivo txt que será lido.
-            unidade_frequencia (str): Unidade de medida da frequência.
-            identificador_arquivo (str): Identificador único do envio.
+            nome_arquivo_csv: Nome do arquivo csv enviado pelo usuário.
+            caminho_arquivo_txt: Caminho do arquivo txt que será lido.
+            unidade_frequencia: Unidade de medida da frequência.
+            identificador_arquivo: Identificador único do envio.
         """
         self._nome_arquivo_csv = nome_arquivo_csv
         self._caminho_arquivo_txt = caminho_arquivo_txt
         self._unidade_frequencia = unidade_frequencia
         self._identificador_arquivo = identificador_arquivo
 
-    def _ler_dados_arquivo_txt(self) -> np.ndarray:
+    def _ler_dados_arquivo_txt(self) -> npt.NDArray[np.float64]:
         """
         Extrai os dados do arquivo .txt gerado com base no arquivo .csv obtido
         com o Vector Network Analyzer (VNA).
@@ -75,6 +83,7 @@ class Grafico(ABC):
         return secure_filename(nome) or "amostra"
 
     def _rotulo_frequencia(self) -> str:
+        """Rótulo do eixo x, com a unidade de frequência do arquivo."""
         return f"Frequência ({self._unidade_frequencia})"
 
     @staticmethod

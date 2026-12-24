@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   testes:
-    name: Lint e testes (Python ${{ matrix.python-version }})
+    name: Lint, tipos e testes (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -29,6 +29,8 @@ jobs:
         run: |
           ruff check src tests
           ruff format --check src tests
+      - name: Verificação de tipos (mypy)
+        run: mypy
       - name: Testes
         run: pytest
 

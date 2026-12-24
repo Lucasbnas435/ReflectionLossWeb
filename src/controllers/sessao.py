@@ -5,14 +5,30 @@ A sessão guarda apenas o identificador do arquivo enviado e os metadados
 exibidos na tela de informações; os caminhos são derivados do identificador.
 """
 
+from collections.abc import Callable
 from functools import wraps
+from typing import Any, ParamSpec, TypedDict
 
 from flask import flash, redirect, session, url_for
+from flask.typing import ResponseReturnValue
+from werkzeug.wrappers import Response
 
 from src.models.dados_vna import MetadadosVna
 from src.utils.caminhos import caminho_txt_gerado
 
 CHAVE_IDENTIFICADOR = "identificador_arquivo"
+
+P = ParamSpec("P")
+
+
+class ArgumentosGrafico(TypedDict):
+    """Argumentos comuns aos construtores das classes de gráfico."""
+
+    nome_arquivo_csv: str
+    caminho_arquivo_txt: str
+    unidade_frequencia: str
+    identificador_arquivo: str
+
 
 # Metadados lidos do arquivo do VNA (atributos de MetadadosVna com o mesmo
 # nome), exibidos na tela de informações
@@ -39,7 +55,7 @@ def salvar_arquivo_na_sessao(
         session[campo] = getattr(metadados, campo)
 
 
-def informacoes_arquivo() -> dict:
+def informacoes_arquivo() -> dict[str, Any]:
     """Nome e metadados do arquivo enviado, para a tela de informações."""
     return {
         campo: session.get(campo, "")
@@ -48,7 +64,8 @@ def informacoes_arquivo() -> dict:
 
 
 def identificador_arquivo() -> str:
-    return session.get(CHAVE_IDENTIFICADOR, "")
+    """Identificador do arquivo enviado nesta sessão ("" se não houver)."""
+    return str(session.get(CHAVE_IDENTIFICADOR, ""))
 
 
 def espessura_amostra_csv() -> float:
@@ -56,13 +73,13 @@ def espessura_amostra_csv() -> float:
     return float(session.get("espessura_amostra", 1.0))
 
 
-def argumentos_grafico() -> dict:
+def argumentos_grafico() -> ArgumentosGrafico:
     """Argumentos comuns para construir qualquer gráfico do arquivo enviado."""
     identificador = identificador_arquivo()
     return {
-        "nome_arquivo_csv": session.get("nome_arquivo_csv", ""),
+        "nome_arquivo_csv": str(session.get("nome_arquivo_csv", "")),
         "caminho_arquivo_txt": str(caminho_txt_gerado(identificador)),
-        "unidade_frequencia": session.get("unidade_frequencia", ""),
+        "unidade_frequencia": str(session.get("unidade_frequencia", "")),
         "identificador_arquivo": identificador,
     }
 
@@ -73,7 +90,8 @@ def arquivo_enviado_disponivel() -> bool:
     return bool(identificador) and caminho_txt_gerado(identificador).exists()
 
 
-def redirecionar_para_envio():
+def redirecionar_para_envio() -> Response:
+    """Volta para a página de envio, explicando por que o arquivo falta."""
     if identificador_arquivo():
         flash(
             "Os dados do arquivo enviado expiraram. "
@@ -85,11 +103,15 @@ def redirecionar_para_envio():
     return redirect(url_for("arquivo.enviar_arquivo"))
 
 
-def requer_arquivo_enviado(view):
+def requer_arquivo_enviado(
+    view: Callable[P, ResponseReturnValue],
+) -> Callable[P, ResponseReturnValue]:
     """Redireciona para o envio de arquivo quando não há arquivo na sessão."""
 
     @wraps(view)
-    def view_protegida(*args, **kwargs):
+    def view_protegida(
+        *args: P.args, **kwargs: P.kwargs
+    ) -> ResponseReturnValue:
         if not arquivo_enviado_disponivel():
             return redirecionar_para_envio()
         return view(*args, **kwargs)

@@ -17,6 +17,16 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
         fim: float = 10.0,
         passo: float = 1.0,
     ):
+        """
+        Args:
+            nome_arquivo_csv: Nome do arquivo csv enviado pelo usuário.
+            caminho_arquivo_txt: Caminho do arquivo txt que será lido.
+            unidade_frequencia: Unidade de medida da frequência.
+            identificador_arquivo: Identificador único do envio.
+            inicio: Espessura inicial, em mm.
+            fim: Espessura final (incluída), em mm.
+            passo: Variação entre as espessuras, em mm.
+        """
         super().__init__(
             nome_arquivo_csv=nome_arquivo_csv,
             caminho_arquivo_txt=caminho_arquivo_txt,
@@ -28,6 +38,7 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
         self._passo = passo
 
     def _espessuras(self) -> list[float]:
+        """Espessuras plotadas (ver ``gerar_espessuras``)."""
         return gerar_espessuras(self._inicio, self._fim, self._passo)
 
     def espessura_menor_rl(self) -> float:
