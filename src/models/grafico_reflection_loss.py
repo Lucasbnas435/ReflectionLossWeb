@@ -14,7 +14,12 @@ import numpy.typing as npt
 from matplotlib import colormaps
 from matplotlib.figure import Figure
 
-from src.models.grafico import TAMANHO_FIGURA, ArquivoDownload, Grafico
+from src.models.grafico import (
+    ESPESSURA_LINHA,
+    TAMANHO_FIGURA,
+    ArquivoDownload,
+    Grafico,
+)
 from src.utils.unidades import fator_frequencia_hz
 
 C = 2.998e8  # [m/s] velocidade da luz no vácuo
@@ -94,7 +99,13 @@ class GraficoReflectionLoss(Grafico, ABC):
 
         for espessura, cor in zip(espessuras, cores, strict=True):
             frequencias, rl = self._calcular_rl(dados, espessura)
-            ax.plot(frequencias, rl, label=str(espessura), color=cor)
+            ax.plot(
+                frequencias,
+                rl,
+                label=str(espessura),
+                color=cor,
+                linewidth=ESPESSURA_LINHA,
+            )
 
         if muitas_curvas:
             # Legenda em colunas fora da área do gráfico, para não ser cortada
@@ -121,12 +132,14 @@ class GraficoReflectionLoss(Grafico, ABC):
         ]
         return "\n".join(linhas)
 
-    def _png_espessura_unica(self, espessura_amostra: float) -> bytes:
+    def _png_espessura_unica(
+        self, espessura_amostra: float, escala: float
+    ) -> bytes:
         """PNG com a curva de RL de uma única espessura."""
         fig = self._criar_figura_curvas(
             self._ler_dados_arquivo_txt(), [espessura_amostra]
         )
-        return self._figura_em_png(fig)
+        return self._figura_em_png(fig, escala)
 
     def _download_espessura_unica(
         self, espessura_amostra: float

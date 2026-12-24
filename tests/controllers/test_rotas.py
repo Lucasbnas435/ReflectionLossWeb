@@ -419,3 +419,36 @@ def test_grafico_fixo_recusa_espessura_invalida(client_com_espessura_zero):
         "/grafico/rl-espessura-fixa/baixar-dados"
     )
     assert download.status_code == 302
+
+
+# --- Resolução das imagens (telas de alta densidade) ------------------------
+
+
+@pytest.mark.parametrize(
+    "escala, tamanho",
+    [
+        ("1", (1000, 500)),
+        ("1.5", (1500, 750)),
+        ("2", (2000, 1000)),
+        ("3", (1000, 500)),  # escala não oferecida volta para 1x
+        ("abc", (1000, 500)),
+    ],
+)
+def test_imagem_na_escala_pedida(client_com_arquivo, escala, tamanho):
+    from PIL import Image
+
+    resposta = client_com_arquivo.get(
+        f"/grafico/rl-espessura-fixa/imagem?escala={escala}"
+    )
+    assert resposta.status_code == 200
+    assert Image.open(io.BytesIO(resposta.data)).size == tamanho
+
+
+def test_paginas_oferecem_srcset(client_com_arquivo):
+    html = client_com_arquivo.get(
+        "/grafico/rl-espessura-variavel?inicio=1&fim=3&passo=1"
+    ).get_data(as_text=True)
+    srcset = re.search(r'srcset="([^"]+)"', html).group(1)
+    assert srcset.count("escala=") == 3
+    assert srcset.endswith(" 2x")
+    assert "inicio=1.0" in srcset

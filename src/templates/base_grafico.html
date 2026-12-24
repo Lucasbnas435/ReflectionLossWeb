@@ -10,7 +10,7 @@
 
     <div class="pagina-grafico">
         <div id="grafico" class="area-grafico">
-            <img id="imagem-grafico" src="{{ url_imagem }}" alt="{% block alt_imagem %}Gráfico gerado{% endblock %}">
+            <img id="imagem-grafico" src="{{ url_imagem }}" srcset="{{ srcset_imagem }}" alt="{% block alt_imagem %}Gráfico gerado{% endblock %}">
             <p id="mensagem-grafico" class="mensagem-erro texto-centralizado" role="alert" hidden></p>
         </div>
 

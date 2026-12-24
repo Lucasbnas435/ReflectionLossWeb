@@ -16,6 +16,8 @@
 
     // Mesmo limite validado pelo servidor (vem do template)
     const ESPESSURA_MAXIMA_MM = Number(formulario.dataset.espessuraMaxima);
+    // Resoluções oferecidas ao navegador conforme a densidade da tela
+    const ESCALAS_IMAGEM = formulario.dataset.escalasImagem.split(",");
 
     const slider = formulario.elements["espessura_amostra"];
     const campoMinimo = formulario.elements["inicio_slider"];
@@ -58,7 +60,11 @@
         imagem.classList.add("carregando");
         // Se o slider mudar de novo antes do fim, o navegador descarta a
         // requisição anterior e mostra apenas a imagem mais recente
-        imagem.src = formulario.dataset.urlImagem + "?" + parametros;
+        const urlImagem = formulario.dataset.urlImagem + "?" + parametros;
+        imagem.srcset = ESCALAS_IMAGEM.map(function (escala) {
+            return urlImagem + "&escala=" + escala + " " + escala + "x";
+        }).join(", ");
+        imagem.src = urlImagem;
         linkDownload.href =
             formulario.dataset.urlDownload +
             "?" +

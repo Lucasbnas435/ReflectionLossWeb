@@ -1,6 +1,11 @@
 from matplotlib.figure import Figure
 
-from src.models.grafico import TAMANHO_FIGURA, ArquivoDownload, Grafico
+from src.models.grafico import (
+    ESPESSURA_LINHA,
+    TAMANHO_FIGURA,
+    ArquivoDownload,
+    Grafico,
+)
 
 
 class GraficoMuEpsilon(Grafico):
@@ -9,7 +14,7 @@ class GraficoMuEpsilon(Grafico):
     relativas em função da frequência.
     """
 
-    def gerar_png(self) -> bytes:
+    def gerar_png(self, escala: float = 1.0) -> bytes:
         dados = self._ler_dados_arquivo_txt()
         frequencia = dados[:, 0]
 
@@ -22,8 +27,13 @@ class GraficoMuEpsilon(Grafico):
             subgraficos, start=1
         ):
             ax = fig.add_subplot(1, 2, posicao)
-            ax.plot(frequencia, dados[:, coluna], label=f"{simbolo}'")
-            ax.plot(frequencia, dados[:, coluna + 1], label=f"{simbolo}''")
+            for deslocamento, sufixo in ((0, "'"), (1, "''")):
+                ax.plot(
+                    frequencia,
+                    dados[:, coluna + deslocamento],
+                    label=f"{simbolo}{sufixo}",
+                    linewidth=ESPESSURA_LINHA,
+                )
             ax.set_xlabel(self._rotulo_frequencia())
             ax.set_ylabel(rotulo_y)
             ax.set_title(
@@ -33,7 +43,7 @@ class GraficoMuEpsilon(Grafico):
             ax.legend()
             ax.grid(True)
 
-        return self._figura_em_png(fig)
+        return self._figura_em_png(fig, escala)
 
     def gerar_download(self) -> ArquivoDownload:
         with open(

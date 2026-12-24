@@ -18,7 +18,12 @@ from werkzeug.utils import secure_filename
 
 logger = logging.getLogger(__name__)
 
-TAMANHO_FIGURA = (10, 5)
+TAMANHO_FIGURA = (10, 5)  # polegadas; a 100 dpi, 1000 x 500 pixels
+DPI_BASE = 100
+# Escalas da imagem para telas de alta densidade (ex.: Windows em 150%)
+ESCALAS_IMAGEM = (1.0, 1.5, 2.0)
+# Linha fina: os dados medidos têm ruído e 1601 pontos por curva
+ESPESSURA_LINHA = 1.0
 
 
 @dataclass(frozen=True)
@@ -87,16 +92,23 @@ class Grafico(ABC):
         return f"Frequência ({self._unidade_frequencia})"
 
     @staticmethod
-    def _figura_em_png(fig: Figure) -> bytes:
-        """Renderiza a figura como PNG em memória, sem gravar arquivo."""
+    def _figura_em_png(fig: Figure, escala: float = 1.0) -> bytes:
+        """
+        Renderiza a figura como PNG em memória, sem gravar arquivo, com
+        ``escala`` vezes a resolução base (1000 x 500 pixels).
+        """
         buffer = io.BytesIO()
-        fig.savefig(buffer, format="png")
+        fig.savefig(buffer, format="png", dpi=DPI_BASE * escala)
         return buffer.getvalue()
 
     @abstractmethod
-    def gerar_png(self) -> bytes:
+    def gerar_png(self, escala: float = 1.0) -> bytes:
         """
         Gera a imagem PNG do gráfico referente à amostra analisada.
+
+        Args:
+            escala: Multiplicador da resolução (1.5 ou 2 para telas de alta
+                densidade), um dos valores de ``ESCALAS_IMAGEM``.
 
         Returns:
             bytes: Conteúdo do PNG, gerado em memória.

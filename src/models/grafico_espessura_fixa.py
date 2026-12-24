@@ -29,8 +29,8 @@ class GraficoEspessuraFixa(GraficoReflectionLoss):
         )
         self._espessura_amostra = espessura_amostra
 
-    def gerar_png(self) -> bytes:
-        return self._png_espessura_unica(self._espessura_amostra)
+    def gerar_png(self, escala: float = 1.0) -> bytes:
+        return self._png_espessura_unica(self._espessura_amostra, escala)
 
     def gerar_download(self) -> ArquivoDownload:
         return self._download_espessura_unica(self._espessura_amostra)

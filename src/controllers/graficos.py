@@ -27,7 +27,7 @@ from src.controllers.sessao import (
     redirecionar_para_envio,
 )
 from src.exceptions import ParametroInvalidoError
-from src.models.grafico import ArquivoDownload, Grafico
+from src.models.grafico import ESCALAS_IMAGEM, ArquivoDownload, Grafico
 from src.models.grafico_espessura_dinamica import GraficoEspessuraDinamica
 from src.models.grafico_espessura_fixa import GraficoEspessuraFixa
 from src.models.grafico_espessura_variavel import GraficoEspessuraVariavel
@@ -59,9 +59,36 @@ def exigir_arquivo_enviado() -> ResponseReturnValue | None:
     return None
 
 
+def _ler_escala(origem: Mapping[str, Any]) -> float:
+    """Escala pedida em ``?escala=``; valores desconhecidos viram 1."""
+    try:
+        escala = float(origem.get("escala", 1))
+    except (TypeError, ValueError):
+        return 1.0
+    return escala if escala in ESCALAS_IMAGEM else 1.0
+
+
+def _urls_imagem(endpoint: str, **parametros: Any) -> dict[str, str]:
+    """
+    URL da imagem e o ``srcset`` com as versões 1x, 1.5x e 2x, para o
+    navegador escolher a resolução adequada à densidade da tela.
+    """
+    srcset = ", ".join(
+        f"{url_for(endpoint, **parametros, escala=f'{escala:g}')} {escala:g}x"
+        for escala in ESCALAS_IMAGEM
+    )
+    return {
+        "url_imagem": url_for(endpoint, **parametros),
+        "srcset_imagem": srcset,
+        "escalas_imagem": ",".join(f"{escala:g}" for escala in ESCALAS_IMAGEM),
+    }
+
+
 def _resposta_png(grafico: Grafico) -> Response:
-    """Resposta com o PNG do gráfico, sem cache."""
-    resposta = Response(grafico.gerar_png(), mimetype="image/png")
+    """Resposta com o PNG do gráfico na escala pedida, sem cache."""
+    resposta = Response(
+        grafico.gerar_png(_ler_escala(request.args)), mimetype="image/png"
+    )
     # A mesma URL mostra gráficos diferentes conforme o arquivo da sessão
     resposta.headers["Cache-Control"] = "no-store"
     return resposta
@@ -95,7 +122,7 @@ def plotar_mu_epsilon() -> ResponseReturnValue:
     """Página do gráfico de mu e epsilon."""
     return render_template(
         "grafico_mu_epsilon.html",
-        url_imagem=url_for("graficos.imagem_mu_epsilon"),
+        **_urls_imagem("graficos.imagem_mu_epsilon"),
     )
 
 
@@ -129,7 +156,7 @@ def plotar_rl_espessura_fixa() -> ResponseReturnValue:
     _grafico_espessura_fixa()  # valida a espessura antes de montar a página
     return render_template(
         "grafico_espessura_fixa.html",
-        url_imagem=url_for("graficos.imagem_rl_espessura_fixa"),
+        **_urls_imagem("graficos.imagem_rl_espessura_fixa"),
         espessura_amostra=espessura_amostra_csv(),
     )
 
@@ -177,9 +204,7 @@ def plotar_rl_espessura_variavel() -> ResponseReturnValue:
     parametros: dict[str, Any] = dict(faixa)
     return render_template(
         "grafico_espessura_variavel.html",
-        url_imagem=url_for(
-            "graficos.imagem_rl_espessura_variavel", **parametros
-        ),
+        **_urls_imagem("graficos.imagem_rl_espessura_variavel", **parametros),
         espessura_menor_rl=grafico.espessura_menor_rl(),
         **parametros,
     )
@@ -237,9 +262,7 @@ def plotar_rl_espessura_dinamica() -> ResponseReturnValue:
     )
     return render_template(
         "grafico_espessura_dinamica.html",
-        url_imagem=url_for(
-            "graficos.imagem_rl_espessura_dinamica", **parametros
-        ),
+        **_urls_imagem("graficos.imagem_rl_espessura_dinamica", **parametros),
         espessura_maxima=f"{ESPESSURA_MAXIMA_MM:g}",
         **parametros,
     )

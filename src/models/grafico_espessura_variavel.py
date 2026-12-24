@@ -49,11 +49,11 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
             key=lambda espessura: self._calcular_rl(dados, espessura)[1].min(),
         )
 
-    def gerar_png(self) -> bytes:
+    def gerar_png(self, escala: float = 1.0) -> bytes:
         fig = self._criar_figura_curvas(
             self._ler_dados_arquivo_txt(), self._espessuras()
         )
-        return self._figura_em_png(fig)
+        return self._figura_em_png(fig, escala)
 
     def gerar_download(self) -> ArquivoDownload:
         """

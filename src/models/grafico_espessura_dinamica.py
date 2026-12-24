@@ -46,8 +46,8 @@ class GraficoEspessuraDinamica(GraficoReflectionLoss):
             "fim_slider": self._fim_slider,
         }
 
-    def gerar_png(self) -> bytes:
-        return self._png_espessura_unica(self._espessura_amostra)
+    def gerar_png(self, escala: float = 1.0) -> bytes:
+        return self._png_espessura_unica(self._espessura_amostra, escala)
 
     def gerar_download(self) -> ArquivoDownload:
         return self._download_espessura_unica(self._espessura_amostra)
