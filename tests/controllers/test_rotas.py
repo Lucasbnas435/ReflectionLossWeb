@@ -341,3 +341,24 @@ def test_pagina_dinamica_carrega_script_e_urls(client_com_arquivo):
     assert "js/grafico_dinamico.js" in html
     assert 'data-url-imagem="/grafico/rl-espessura-dinamica/imagem"' in html
     assert 'onchange="this.form.submit()"' not in html
+
+
+# --- Segurança --------------------------------------------------------------
+
+
+def test_cabecalhos_de_seguranca(client):
+    resposta = client.get("/")
+    assert resposta.headers["X-Content-Type-Options"] == "nosniff"
+    assert resposta.headers["X-Frame-Options"] == "DENY"
+    assert "default-src 'self'" in resposta.headers["Content-Security-Policy"]
+    assert "Referrer-Policy" in resposta.headers
+
+
+def test_cookie_de_sessao(client_com_arquivo, app):
+    assert app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
+    assert app.config["SESSION_COOKIE_HTTPONLY"] is True
+
+
+def test_cookie_seguro_configuravel(monkeypatch, pasta_static):
+    monkeypatch.setenv("SESSION_COOKIE_SECURE", "1")
+    assert create_app({"SECRET_KEY": "x"}).config["SESSION_COOKIE_SECURE"]

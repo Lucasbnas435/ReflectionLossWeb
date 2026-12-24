@@ -17,6 +17,21 @@ csrf = CSRFProtect()
 # Um arquivo do VNA tem cerca de 80 KB; o limite evita uploads abusivos
 TAMANHO_MAXIMO_UPLOAD_MB = 2
 
+# O site não usa scripts, estilos ou recursos de outros domínios
+CABECALHOS_SEGURANCA = {
+    "Content-Security-Policy": (
+        "default-src 'self'; img-src 'self' data:; object-src 'none'; "
+        "base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+}
+
+
+def _variavel_booleana(nome: str) -> bool:
+    return os.getenv(nome, "").strip().lower() in ("1", "true", "sim", "yes")
+
 
 def create_app(config: dict | None = None) -> Flask:
     """Cria e configura a aplicação Flask."""
@@ -39,6 +54,12 @@ def create_app(config: dict | None = None) -> Flask:
         secret_key = secrets.token_hex(32)
     app.config["SECRET_KEY"] = secret_key
     app.config["MAX_CONTENT_LENGTH"] = TAMANHO_MAXIMO_UPLOAD_MB * 1024 * 1024
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    # Em produção com HTTPS, defina SESSION_COOKIE_SECURE=1
+    app.config["SESSION_COOKIE_SECURE"] = _variavel_booleana(
+        "SESSION_COOKIE_SECURE"
+    )
 
     if config:
         app.config.update(config)
@@ -47,6 +68,13 @@ def create_app(config: dict | None = None) -> Flask:
     garantir_pastas()
     register_controllers(app)
     registrar_tratadores_erro(app)
+
+    @app.after_request
+    def adicionar_cabecalhos_seguranca(resposta):
+        for nome, valor in CABECALHOS_SEGURANCA.items():
+            resposta.headers.setdefault(nome, valor)
+        return resposta
+
     return app
 
 
