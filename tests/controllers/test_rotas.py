@@ -17,6 +17,15 @@ def test_arquivos_estaticos_sao_servidos_em_static(client, pasta_static):
     assert client.get("/static/css/styles.css").status_code == 200
 
 
+def test_favicon(client, pasta_static):
+    (pasta_static / "images").mkdir(exist_ok=True)
+    (pasta_static / "images" / "favicon.ico").write_bytes(b"\x00\x00\x01\x00")
+    resposta = client.get("/favicon.ico")
+    assert resposta.status_code == 200
+    assert resposta.mimetype == "image/vnd.microsoft.icon"
+    assert 'rel="icon"' in client.get("/").get_data(as_text=True)
+
+
 def test_home(client):
     resposta = client.get("/")
     assert resposta.status_code == 200
