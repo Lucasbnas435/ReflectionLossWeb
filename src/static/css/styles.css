@@ -9,7 +9,13 @@ body{
 
 header {
     background-color: #033c79;
-    padding: 20px;
+    /* Flex com quebra de linha: os logotipos nunca cobrem o título ou os links */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 0;
+    padding: 6px 15px;
+    min-height: 71px;
     text-align: left;
     color: #fff;
     font-family: 'Times New Roman', Times, serif;
@@ -39,11 +45,9 @@ main {
 }
 
 .images {
-    position: absolute;
-    display: inline-block;
-    gap: 15px; /* Espaçamento entre as imagens */
-    top: 6px;
-    right: 15px;
+    display: flex;
+    gap: 7px; /* Espaçamento entre as imagens */
+    margin-left: auto;
 }
 
 .images img {
@@ -336,4 +340,118 @@ a.botao:hover {
 
 .texto-centralizado {
     text-align: center;
+}
+
+/* Página do gráfico dinâmico: gráfico e controles visíveis sem rolagem */
+.pagina-dinamica {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 10px 20px 20px 20px;
+}
+
+.grafico-dinamico {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+}
+
+.grafico-dinamico img {
+    max-width: 100%;
+    /* Altura limitada à janela, descontando cabeçalho e botão de voltar */
+    max-height: calc(100vh - 170px);
+    width: auto;
+    height: auto;
+}
+
+.painel-controles {
+    flex: 0 0 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #033c79;
+    border-radius: 6px;
+    background-color: #fff;
+    font-family: "Helvetica", Arial, sans-serif;
+    position: sticky;
+    top: 10px;
+}
+
+.painel-espessura {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #033c79;
+    text-align: center;
+}
+
+.painel-controles input[type="range"] {
+    width: 100%;
+    margin: 0;
+}
+
+.painel-faixa {
+    display: flex;
+    gap: 10px;
+}
+
+.painel-faixa label {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9rem;
+    gap: 4px;
+}
+
+.painel-faixa input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.painel-controles .botao,
+.painel-controles button {
+    margin: 0;
+    text-align: center;
+}
+
+/* Telas estreitas: gráfico em cima e controles fixos na parte de baixo */
+@media (max-width: 899px) {
+    .pagina-dinamica {
+        display: block;
+        padding: 10px 10px 0 10px;
+    }
+
+    .grafico-dinamico img {
+        /* Desconta cabeçalho, botão de voltar e o painel fixo embaixo */
+        max-height: max(180px, calc(100vh - 330px));
+    }
+
+    .painel-controles {
+        position: sticky;
+        top: auto;
+        bottom: 0;
+        margin-top: 10px;
+        padding: 10px 15px;
+        gap: 8px;
+        border-radius: 6px 6px 0 0;
+        box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
+    }
+}
+
+/* Cabeçalho compacto em telas estreitas */
+@media (max-width: 960px) {
+    header {
+        font-size: 20px;
+        min-height: 0;
+    }
+
+    .btn-link {
+        font-size: 16px;
+        padding: 6px 10px;
+        margin-right: 0;
+    }
+
+    .images img {
+        height: 45px;
+    }
 }
