@@ -1,5 +1,4 @@
-from typing import Any
-
+from src.interfaces.grafico import ArquivoDownload
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
 
 
@@ -22,10 +21,8 @@ class GraficoEspessuraFixa(GraficoReflectionLoss):
         )
         self._espessura_amostra = espessura_amostra
 
-    def plotar_grafico(self) -> dict[str, Any]:
-        return self._plotar_espessura_unica(
-            self._espessura_amostra, "rl_espessura_fixa"
-        )
+    def gerar_png(self) -> bytes:
+        return self._png_espessura_unica(self._espessura_amostra)
 
-    def baixar_dados_grafico(self) -> str:
-        return self._baixar_espessura_unica(self._espessura_amostra)
+    def gerar_download(self) -> ArquivoDownload:
+        return self._download_espessura_unica(self._espessura_amostra)

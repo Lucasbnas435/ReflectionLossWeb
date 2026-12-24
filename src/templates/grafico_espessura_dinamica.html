@@ -9,7 +9,7 @@
        estreitas, os controles ficam fixos na parte de baixo da tela. #}
     <div class="pagina-dinamica">
         <div id="grafico" class="grafico-dinamico">
-            <img id="imagem-grafico" src="{{ url_for('static', filename='images/graficos_gerados/' + nome_arquivo_imagem, t=timestamp) }}" alt="Gráfico de Perda por Reflexão para a espessura escolhida">
+            <img id="imagem-grafico" src="{{ url_imagem }}" alt="Gráfico de Perda por Reflexão para a espessura escolhida">
             <p id="mensagem-grafico" class="mensagem-erro texto-centralizado" role="alert" hidden></p>
         </div>
 

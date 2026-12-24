@@ -5,7 +5,7 @@
 {% block content %}
     <a href="{{ url_for('paginas.informacoes') }}" class="botao">Retornar ao menu</a>
     <div class="grafico-container">
-        <img src="{{ url_for('static', filename='images/graficos_gerados/' + nome_arquivo_imagem, t=timestamp) }}" alt="Gráfico gerado">
+        <img src="{{ url_imagem }}" alt="Gráfico gerado">
     </div>
 
     <div class="controles-grafico">

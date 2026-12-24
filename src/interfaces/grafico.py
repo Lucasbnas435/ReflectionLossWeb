@@ -1,17 +1,23 @@
 import io
 import logging
 from abc import ABC, abstractmethod
-from datetime import datetime
-from typing import Any
+from dataclasses import dataclass
 
 import numpy as np
 from matplotlib.figure import Figure
 
-from src.utils.caminhos import pasta_graficos_gerados
-
 logger = logging.getLogger(__name__)
 
 TAMANHO_FIGURA = (10, 5)
+
+
+@dataclass(frozen=True)
+class ArquivoDownload:
+    """Arquivo gerado em memória para ser enviado ao usuário."""
+
+    conteudo: bytes
+    nome: str
+    mimetype: str = "text/plain"
 
 
 class Grafico(ABC):
@@ -20,8 +26,9 @@ class Grafico(ABC):
     dados extraídos do arquivo .txt gerado com base no .csv do VNA.
 
     Os parâmetros específicos de cada gráfico são recebidos no construtor, de
-    modo que ``plotar_grafico`` e ``baixar_dados_grafico`` têm a mesma
-    assinatura em todas as subclasses.
+    modo que ``gerar_png`` e ``gerar_download`` têm a mesma assinatura em
+    todas as subclasses. Nada é gravado em disco: imagens e downloads são
+    gerados em memória.
     """
 
     def __init__(
@@ -58,21 +65,6 @@ class Grafico(ABC):
     def _rotulo_frequencia(self) -> str:
         return f"Frequência ({self._unidade_frequencia})"
 
-    def _salvar_figura(self, fig: Figure, prefixo: str) -> dict[str, Any]:
-        """
-        Salva a figura em ``images/graficos_gerados`` e retorna os dados
-        necessários para exibi-la no template.
-        """
-        nome_arquivo_imagem = f"{prefixo}_{self._identificador_arquivo}.png"
-        caminho_imagem = str(pasta_graficos_gerados() / nome_arquivo_imagem)
-        fig.savefig(caminho_imagem)
-        logger.info("Gráfico salvo em %s.", caminho_imagem)
-        return {
-            "caminho_imagem": caminho_imagem,
-            "nome_arquivo_imagem": nome_arquivo_imagem,
-            "timestamp": datetime.now().timestamp(),  # usado para cache busting
-        }
-
     @staticmethod
     def _figura_em_png(fig: Figure) -> bytes:
         """Renderiza a figura como PNG em memória, sem gravar arquivo."""
@@ -81,20 +73,19 @@ class Grafico(ABC):
         return buffer.getvalue()
 
     @abstractmethod
-    def plotar_grafico(self) -> dict[str, Any]:
+    def gerar_png(self) -> bytes:
         """
-        Plota o gráfico referente à amostra analisada pelo usuário e obtém os
-        dados necessários para renderizá-lo.
+        Gera a imagem PNG do gráfico referente à amostra analisada.
 
         Returns:
-            dict[str, Any]: Dados necessários para renderizar o gráfico.
+            bytes: Conteúdo do PNG, gerado em memória.
         """
 
     @abstractmethod
-    def baixar_dados_grafico(self) -> str:
+    def gerar_download(self) -> ArquivoDownload:
         """
-        Gera o(s) arquivo(s) para download com os dados apresentados no gráfico.
+        Gera o arquivo para download com os dados apresentados no gráfico.
 
         Returns:
-            str: Caminho do arquivo (ou pasta) gerado.
+            ArquivoDownload: Conteúdo, nome e tipo do arquivo, em memória.
         """

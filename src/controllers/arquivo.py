@@ -3,7 +3,6 @@ import logging
 from flask import Blueprint, redirect, render_template, send_file, url_for
 
 from src.controllers.sessao import salvar_arquivo_na_sessao
-from src.exceptions import ArquivoVnaInvalidoError
 from src.forms.upload_file_form import UploadFileForm
 from src.models.dados_vna import DadosVna
 from src.services.limpeza_service import limpar_arquivos_antigos
@@ -34,9 +33,9 @@ def enviar_arquivo():
         try:
             dados_vna.ler_csv()
             dados_vna.gerar_arquivo_txt()
-        except ArquivoVnaInvalidoError:
+        finally:
+            # Depois da conversão (ou de um erro) o CSV não é mais necessário
             caminho_csv_enviado(identificador_arquivo).unlink(missing_ok=True)
-            raise
 
         salvar_arquivo_na_sessao(arquivo.filename, dados_vna)
         return redirect(url_for("paginas.informacoes"))

@@ -1,12 +1,7 @@
-import logging
-import shutil
-from typing import Any
-
+from src.interfaces.grafico import ArquivoDownload
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
-from src.utils.caminhos import pasta_saidas
+from src.services.zip_service import criar_zip
 from src.utils.espessuras import gerar_espessuras
-
-logger = logging.getLogger(__name__)
 
 
 class GraficoEspessuraVariavel(GraficoReflectionLoss):
@@ -35,51 +30,52 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
     def _espessuras(self) -> list[float]:
         return gerar_espessuras(self._inicio, self._fim, self._passo)
 
-    def plotar_grafico(self) -> dict[str, Any]:
-        dados_plotagem, espessura_menor_rl = self._plotar_curvas(
-            self._ler_dados_arquivo_txt(),
+    def espessura_menor_rl(self) -> float:
+        """Espessura cuja curva atinge o menor valor de RL na faixa."""
+        dados = self._ler_dados_arquivo_txt()
+        return min(
             self._espessuras(),
-            "rl_espessura_variavel",
+            key=lambda espessura: self._calcular_rl(dados, espessura)[1].min(),
         )
-        dados_plotagem["espessura_menor_rl"] = espessura_menor_rl
-        return dados_plotagem
 
-    def baixar_dados_grafico(self) -> str:
-        # Pasta exclusiva desta exportação, recriada a cada download, para que o
-        # ZIP contenha apenas as espessuras da faixa solicitada
-        pasta_arquivos_saida = (
-            pasta_saidas(self._identificador_arquivo) / "espessura_variavel"
+    def gerar_png(self) -> bytes:
+        fig, _ = self._criar_figura_curvas(
+            self._ler_dados_arquivo_txt(), self._espessuras()
         )
-        shutil.rmtree(pasta_arquivos_saida, ignore_errors=True)
-        pasta_arquivos_saida.mkdir(parents=True)
+        return self._figura_em_png(fig)
 
+    def gerar_download(self) -> ArquivoDownload:
+        """
+        ZIP com um .txt por espessura e o ``todos.txt``, que reúne todas as
+        curvas em colunas.
+        """
         dados = self._ler_dados_arquivo_txt()
         frequencias = dados[:, 0]
         espessuras = self._espessuras()
+        arquivos = {}
         curvas_rl = []
 
         for espessura in espessuras:
             frequencias, rl = self._calcular_rl(dados, espessura)
             curvas_rl.append(rl)
-            # Arquivo individual para cada espessura
-            self._gravar_curva(
-                str(pasta_arquivos_saida / f"mm_{espessura}mm.txt"),
-                frequencias,
-                rl,
+            arquivos[f"mm_{espessura}mm.txt"] = self._texto_curva(
+                frequencias, rl
             )
 
-        # Arquivo único com todas as espessuras
         cabecalho = f"Freq({self._unidade_frequencia})" + "".join(
             f"\t{espessura}mm" for espessura in espessuras
         )
-        with open(
-            pasta_arquivos_saida / "todos.txt", "w", encoding="utf-8"
-        ) as arquivo_grafico_agrupado:
-            arquivo_grafico_agrupado.write(cabecalho + "\n")
-            for linha in zip(frequencias, *curvas_rl):
-                arquivo_grafico_agrupado.write(
-                    "\t".join(f"{valor:.6f}" for valor in linha) + "\n"
-                )
+        linhas = [cabecalho]
+        linhas += [
+            "\t".join(f"{valor:.6f}" for valor in linha)
+            for linha in zip(frequencias, *curvas_rl)
+        ]
+        arquivos["todos.txt"] = "\n".join(linhas) + "\n"
 
-        logger.info("Arquivos de espessura variável gerados.")
-        return str(pasta_arquivos_saida)
+        return ArquivoDownload(
+            conteudo=criar_zip(
+                {nome: texto.encode("utf-8") for nome, texto in arquivos.items()}
+            ),
+            nome=f"{self._identificador_arquivo}.zip",
+            mimetype="application/zip",
+        )

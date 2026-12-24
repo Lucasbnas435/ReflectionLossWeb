@@ -1,12 +1,6 @@
-import logging
-from typing import Any
-
 from matplotlib.figure import Figure
 
-from src.interfaces.grafico import TAMANHO_FIGURA, Grafico
-from src.utils.caminhos import pasta_saidas
-
-logger = logging.getLogger(__name__)
+from src.interfaces.grafico import TAMANHO_FIGURA, ArquivoDownload, Grafico
 
 
 class GraficoMuEpsilon(Grafico):
@@ -15,7 +9,7 @@ class GraficoMuEpsilon(Grafico):
     relativas em função da frequência.
     """
 
-    def plotar_grafico(self) -> dict[str, Any]:
+    def gerar_png(self) -> bytes:
         dados = self._ler_dados_arquivo_txt()
         frequencia = dados[:, 0]
 
@@ -39,14 +33,9 @@ class GraficoMuEpsilon(Grafico):
             ax.legend()
             ax.grid(True)
 
-        return self._salvar_figura(fig, "mu_epsilon")
+        return self._figura_em_png(fig)
 
-    def baixar_dados_grafico(self) -> str:
-        caminho_arquivo = str(
-            pasta_saidas(self._identificador_arquivo)
-            / f"mu_epsilon_{self._identificador_arquivo}.txt"
-        )
-
+    def gerar_download(self) -> ArquivoDownload:
         with open(
             self._caminho_arquivo_txt, "r", encoding="utf-8"
         ) as arquivo_txt_original:
@@ -57,14 +46,9 @@ class GraficoMuEpsilon(Grafico):
                 if linha.strip()
             ]
 
-        with open(
-            caminho_arquivo, "w", encoding="utf-8"
-        ) as arquivo_dados_grafico:
-            # Cabeçalho do arquivo enviado para download
-            arquivo_dados_grafico.write(
-                f"F({self._unidade_frequencia})\te'\te''\tmu'\tmu''\n"
-            )
-            arquivo_dados_grafico.writelines(linhas)
-
-        logger.info("Arquivo de dados gerado em %s.", caminho_arquivo)
-        return caminho_arquivo
+        # Cabeçalho do arquivo enviado para download
+        cabecalho = f"F({self._unidade_frequencia})\te'\te''\tmu'\tmu''\n"
+        return ArquivoDownload(
+            conteudo=(cabecalho + "".join(linhas)).encode("utf-8"),
+            nome=f"mu_epsilon_{self._identificador_arquivo}.txt",
+        )

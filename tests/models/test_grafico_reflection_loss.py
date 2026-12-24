@@ -11,11 +11,11 @@ SAMPLE_FILE = os.path.join(FIXTURE_DIR, "files", "txt_gerado", "mm_dummy.txt")
 
 # Subclasse concreta temporária para testes
 class GraficoReflectionLossTeste(GraficoReflectionLoss):
-    def plotar_grafico(self):
-        return {"dummy": True}
+    def gerar_png(self):
+        return b""
 
-    def baixar_dados_grafico(self):
-        return "dummy.txt"
+    def gerar_download(self):
+        return None
 
 
 @pytest.fixture

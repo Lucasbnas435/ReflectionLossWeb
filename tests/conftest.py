@@ -19,8 +19,9 @@ def conteudo_csv_exemplo() -> bytes:
 
 @pytest.fixture
 def pasta_static(monkeypatch, tmp_path):
-    """Pasta static temporária, para não gravar arquivos em src/static."""
+    """Pastas static e de dados temporárias, para não gravar no projeto."""
     monkeypatch.setenv("STATIC_FOLDER_PATH", str(tmp_path))
+    monkeypatch.setenv("PASTA_DADOS", str(tmp_path / "dados"))
     (tmp_path / "files" / "exemplos").mkdir(parents=True)
     shutil.copy(FIXTURE_CSV, tmp_path / "files" / "exemplos" / "exemplo.csv")
     return tmp_path

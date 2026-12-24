@@ -1,5 +1,4 @@
-from typing import Any
-
+from src.interfaces.grafico import ArquivoDownload
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
 
 
@@ -29,28 +28,16 @@ class GraficoEspessuraDinamica(GraficoReflectionLoss):
         self._inicio_slider = inicio_slider
         self._fim_slider = fim_slider
 
-    def plotar_grafico(self) -> dict[str, Any]:
-        dados_plotagem = self._plotar_espessura_unica(
-            self._espessura_amostra, "rl_espessura_dinamica"
-        )
-        dados_plotagem.update(
-            {
-                "espessura_amostra": self._espessura_amostra,
-                "inicio_slider": self._inicio_slider,
-                "fim_slider": self._fim_slider,
-            }
-        )
-        return dados_plotagem
+    def parametros_slider(self) -> dict[str, float]:
+        """Espessura escolhida e faixa do slider, para montar a página."""
+        return {
+            "espessura_amostra": self._espessura_amostra,
+            "inicio_slider": self._inicio_slider,
+            "fim_slider": self._fim_slider,
+        }
 
     def gerar_png(self) -> bytes:
-        """
-        Gera apenas a imagem PNG do gráfico, em memória. Usado para atualizar
-        o gráfico quando o slider é movido, sem recarregar a página.
-        """
-        fig, _ = self._criar_figura_curvas(
-            self._ler_dados_arquivo_txt(), [self._espessura_amostra]
-        )
-        return self._figura_em_png(fig)
+        return self._png_espessura_unica(self._espessura_amostra)
 
-    def baixar_dados_grafico(self) -> str:
-        return self._baixar_espessura_unica(self._espessura_amostra)
+    def gerar_download(self) -> ArquivoDownload:
+        return self._download_espessura_unica(self._espessura_amostra)

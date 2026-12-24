@@ -1,19 +1,8 @@
-import os
-
 import pytest
 
 from src.models.grafico_espessura_dinamica import GraficoEspessuraDinamica
 from src.models.grafico_espessura_fixa import GraficoEspessuraFixa
 from src.models.grafico_espessura_variavel import GraficoEspessuraVariavel
-
-
-@pytest.fixture(autouse=True)
-def setup_env(monkeypatch, tmp_path):
-    base_path = tmp_path / "static_test"
-    (base_path / "images" / "graficos_gerados").mkdir(parents=True)
-    (base_path / "files" / "saidas").mkdir(parents=True)
-    monkeypatch.setenv("STATIC_FOLDER_PATH", str(base_path))
-    return str(base_path)
 
 
 # Simula conteúdo de um arquivo .txt real (mockado)
@@ -44,14 +33,8 @@ def sample_txt(tmp_path):
 class TestSubclassesGraficoReflectionLoss:
     """Testes para as subclasses de GraficoReflectionLoss."""
 
-    def test_plotar_grafico(
-        self,
-        GraficoClass,
-        extra_args,
-        sample_txt,
-        setup_env,
-    ):
-        """Testa geração do gráfico (plotar_grafico)."""
+    def test_gerar_png(self, GraficoClass, extra_args, sample_txt):
+        """Testa a geração do gráfico em memória."""
         grafico = GraficoClass(
             nome_arquivo_csv="teste.csv",
             caminho_arquivo_txt=sample_txt,
@@ -59,15 +42,9 @@ class TestSubclassesGraficoReflectionLoss:
             identificador_arquivo="abc123",
             **extra_args,
         )
+        assert grafico.gerar_png().startswith(b"\x89PNG")
 
-        result = grafico.plotar_grafico()
-        assert result["caminho_imagem"].endswith(".png")
-        assert os.path.exists(result["caminho_imagem"])
-        assert "timestamp" in result
-
-    def test_baixar_dados_grafico(
-        self, GraficoClass, extra_args, sample_txt, setup_env
-    ):
+    def test_gerar_download(self, GraficoClass, extra_args, sample_txt):
         grafico = GraficoClass(
             nome_arquivo_csv="teste.csv",
             caminho_arquivo_txt=sample_txt,
@@ -75,8 +52,9 @@ class TestSubclassesGraficoReflectionLoss:
             identificador_arquivo="xyz789",
             **extra_args,
         )
-        path_saida = grafico.baixar_dados_grafico()
-        assert os.path.exists(path_saida)
+        arquivo = grafico.gerar_download()
+        assert arquivo.conteudo
+        assert arquivo.nome
 
 
 def _figura_variavel(sample_txt, inicio, fim, passo):

@@ -16,9 +16,5 @@ pytest.ini
 requirements-dev.txt
 *.md
 
-# Arquivos gerados em tempo de execução
-src/static/files/csv_enviado/*
-src/static/files/txt_gerado/*
-src/static/files/saidas/*
-src/static/files/zip_gerado/*
-src/static/images/graficos_gerados/*
+# Arquivos enviados pelos usuários em execuções locais
+instance/

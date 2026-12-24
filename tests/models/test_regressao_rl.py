@@ -36,10 +36,8 @@ MINIMOS_REFERENCIA = {
 
 @pytest.fixture
 def caminho_txt(monkeypatch, tmp_path):
-    monkeypatch.setenv("STATIC_FOLDER_PATH", str(tmp_path))
-    (tmp_path / "files" / "csv_enviado").mkdir(parents=True)
-    (tmp_path / "files" / "txt_gerado").mkdir(parents=True)
-    shutil.copy(FIXTURE_CSV, tmp_path / "files" / "csv_enviado" / "ref.csv")
+    monkeypatch.setenv("PASTA_DADOS", str(tmp_path))
+    shutil.copy(FIXTURE_CSV, tmp_path / "ref.csv")
 
     dados_vna = DadosVna(identificador_arquivo="ref")
     dados_vna.ler_csv()

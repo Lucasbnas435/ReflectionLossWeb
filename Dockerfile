@@ -21,12 +21,10 @@ RUN pip install -r requirements.txt gunicorn==23.0.0
 
 COPY src ./src
 
-# Usuário sem privilégios, dono apenas das pastas em que a aplicação grava
+# Usuário sem privilégios, dono apenas da pasta de dados enviados
 RUN useradd --create-home --uid 1000 appuser \
-    && mkdir -p src/static/files/csv_enviado src/static/files/txt_gerado \
-       src/static/files/saidas src/static/files/zip_gerado \
-       src/static/images/graficos_gerados \
-    && chown -R appuser:appuser src/static/files src/static/images/graficos_gerados
+    && mkdir -p instance/dados \
+    && chown -R appuser:appuser instance
 USER appuser
 
 EXPOSE 8000

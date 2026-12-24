@@ -87,7 +87,7 @@ def test_envio_invalido_mostra_erro(client, pasta_static, conteudo, mensagem):
     assert resposta.status_code == 400
     assert mensagem in resposta.get_data(as_text=True)
     # O arquivo inválido não fica salvo
-    assert not any((pasta_static / "files" / "csv_enviado").iterdir())
+    assert not any((pasta_static / "dados").iterdir())
 
 
 @pytest.mark.parametrize(
@@ -148,7 +148,7 @@ def test_sem_arquivo_redireciona_para_envio(client, url):
 
 
 def test_arquivo_expirado_redireciona_para_envio(client_com_arquivo, pasta_static):
-    for txt in (pasta_static / "files" / "txt_gerado").iterdir():
+    for txt in (pasta_static / "dados").glob("*.txt"):
         txt.unlink()
     resposta = client_com_arquivo.get("/informacoes", follow_redirects=True)
     assert "expiraram" in resposta.get_data(as_text=True)
@@ -170,7 +170,7 @@ def test_graficos_sao_gerados(client_com_arquivo, url):
     resposta = client_com_arquivo.get(url)
     assert resposta.status_code == 200
     imagem = re.search(
-        r'src="(/static/images/graficos_gerados/[^"]+)"',
+        r'src="(/grafico/[a-z-]+/imagem[^"]*)"',
         resposta.get_data(as_text=True),
     ).group(1)
     resposta_imagem = client_com_arquivo.get(imagem.replace("&amp;", "&"))
@@ -287,14 +287,27 @@ def test_imagem_dinamica_muda_com_a_espessura(client_com_arquivo):
     assert imagem_1 != imagem_2
 
 
-def test_imagem_dinamica_nao_grava_arquivo(client_com_arquivo, pasta_static):
-    client_com_arquivo.get(
+def test_graficos_e_downloads_nao_gravam_arquivos(
+    client_com_arquivo, pasta_static
+):
+    for url in (
+        "/grafico/mu-epsilon/imagem",
+        "/grafico/mu-epsilon/baixar-dados",
+        "/grafico/rl-espessura-fixa/imagem",
+        "/grafico/rl-espessura-fixa/baixar-dados",
+        "/grafico/rl-espessura-variavel/imagem?inicio=1&fim=3&passo=1",
+        "/grafico/rl-espessura-variavel/baixar-dados?inicio=1&fim=3&passo=1",
         "/grafico/rl-espessura-dinamica/imagem"
-        "?inicio_slider=1&fim_slider=4&espessura_amostra=2"
-    )
-    assert not any(
-        (pasta_static / "images" / "graficos_gerados").glob("*dinamica*")
-    )
+        "?inicio_slider=1&fim_slider=4&espessura_amostra=2",
+        "/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=2",
+    ):
+        assert client_com_arquivo.get(url).status_code == 200, url
+    # Só o arquivo de dados do envio fica em disco (o CSV é apagado)
+    arquivos = list((pasta_static / "dados").iterdir())
+    assert len(arquivos) == 1
+    assert arquivos[0].suffix == ".txt"
+    assert not (pasta_static / "images").exists()
+    assert not (pasta_static / "files" / "saidas").exists()
 
 
 @pytest.mark.parametrize(

@@ -1,4 +1,4 @@
-"""Remoção periódica dos arquivos gerados pelos usuários."""
+"""Remoção periódica dos arquivos enviados pelos usuários."""
 
 import logging
 import os
@@ -6,7 +6,7 @@ import shutil
 import time
 from pathlib import Path
 
-from src.utils.caminhos import SUBPASTAS_GERADAS, pasta_static
+from src.utils.caminhos import pasta_dados
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +34,8 @@ def _ultima_modificacao(caminho: Path) -> float:
 
 def limpar_arquivos_antigos(idade_maxima_segundos: float | None = None) -> int:
     """
-    Remove arquivos e pastas gerados há mais tempo que a idade máxima
+    Remove da pasta de dados os arquivos e pastas modificados há mais tempo
+    que a idade máxima
     (variável IDADE_MAXIMA_ARQUIVOS_HORAS, padrão 24 h). Retorna quantos
     itens foram removidos.
     """
@@ -43,23 +44,22 @@ def limpar_arquivos_antigos(idade_maxima_segundos: float | None = None) -> int:
     limite = time.time() - idade_maxima_segundos
     removidos = 0
 
-    for subpasta in SUBPASTAS_GERADAS:
-        pasta = pasta_static() / subpasta
-        if not pasta.is_dir():
+    pasta = pasta_dados()
+    if not pasta.is_dir():
+        return 0
+    for item in pasta.iterdir():
+        if item.name == ".gitkeep":
             continue
-        for item in pasta.iterdir():
-            if item.name == ".gitkeep":
+        try:
+            if _ultima_modificacao(item) >= limite:
                 continue
-            try:
-                if _ultima_modificacao(item) >= limite:
-                    continue
-                if item.is_dir():
-                    shutil.rmtree(item)
-                else:
-                    item.unlink()
-                removidos += 1
-            except OSError as erro:
-                logger.warning("Não foi possível remover %s: %s", item, erro)
+            if item.is_dir():
+                shutil.rmtree(item)
+            else:
+                item.unlink()
+            removidos += 1
+        except OSError as erro:
+            logger.warning("Não foi possível remover %s: %s", item, erro)
 
     if removidos:
         logger.info("Limpeza removeu %d arquivo(s)/pasta(s) antigos.", removidos)

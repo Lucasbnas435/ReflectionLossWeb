@@ -1,14 +1,12 @@
 import logging
 import math
 from abc import ABC
-from typing import Any
 
 import numpy as np
 from matplotlib import colormaps
 from matplotlib.figure import Figure
 
-from src.interfaces.grafico import TAMANHO_FIGURA, Grafico
-from src.utils.caminhos import pasta_saidas
+from src.interfaces.grafico import TAMANHO_FIGURA, ArquivoDownload, Grafico
 from src.utils.unidades import fator_frequencia_hz
 
 logger = logging.getLogger(__name__)
@@ -118,50 +116,30 @@ class GraficoReflectionLoss(Grafico, ABC):
         ax.set_title(f"Arquivo: {self._nome_arquivo_csv}")
         return fig, espessura_menor_rl
 
-    def _plotar_curvas(
-        self, dados: np.ndarray, espessuras: list[float], prefixo: str
-    ) -> tuple[dict[str, Any], float]:
-        """
-        Plota uma curva de RL por espessura no mesmo gráfico e salva a imagem.
+    def _texto_curva(self, frequencias: np.ndarray, rl: np.ndarray) -> str:
+        """Conteúdo do .txt de download com uma curva de RL."""
+        linhas = [f"Frequência({self._unidade_frequencia})\tRL(dB)"]
+        linhas += [
+            f"{frequencia:.6f}\t{valor_rl:.6f}"
+            for frequencia, valor_rl in zip(frequencias, rl)
+        ]
+        return "\n".join(linhas)
 
-        Returns:
-            tuple[dict[str, Any], float]: Dados da imagem salva e a espessura
-                cuja curva atinge a menor RL.
-        """
-        fig, espessura_menor_rl = self._criar_figura_curvas(dados, espessuras)
-        return self._salvar_figura(fig, prefixo), espessura_menor_rl
-
-    def _gravar_curva(
-        self,
-        caminho_arquivo: str,
-        frequencias: np.ndarray,
-        rl: np.ndarray,
-    ) -> None:
-        """Grava os dados de uma curva de RL em um arquivo .txt."""
-        with open(caminho_arquivo, "w", encoding="utf-8") as arquivo:
-            # Cabeçalho do arquivo enviado para download
-            arquivo.write(f"Frequência({self._unidade_frequencia})\tRL(dB)")
-            for frequencia, valor_rl in zip(frequencias, rl):
-                arquivo.write(f"\n{frequencia:.6f}\t{valor_rl:.6f}")
-
-    def _plotar_espessura_unica(
-        self, espessura_amostra: float, prefixo: str
-    ) -> dict[str, Any]:
-        """Plota a curva de RL de uma única espessura."""
-        dados_imagem, _ = self._plotar_curvas(
-            self._ler_dados_arquivo_txt(), [espessura_amostra], prefixo
+    def _png_espessura_unica(self, espessura_amostra: float) -> bytes:
+        """PNG com a curva de RL de uma única espessura."""
+        fig, _ = self._criar_figura_curvas(
+            self._ler_dados_arquivo_txt(), [espessura_amostra]
         )
-        return dados_imagem
+        return self._figura_em_png(fig)
 
-    def _baixar_espessura_unica(self, espessura_amostra: float) -> str:
-        """Gera o .txt com a curva de RL de uma única espessura."""
-        caminho_arquivo = str(
-            pasta_saidas(self._identificador_arquivo)
-            / f"mm_{round(espessura_amostra, 2)}mm.txt"
-        )
+    def _download_espessura_unica(
+        self, espessura_amostra: float
+    ) -> ArquivoDownload:
+        """Arquivo .txt com a curva de RL de uma única espessura."""
         frequencias, rl = self._calcular_rl(
             self._ler_dados_arquivo_txt(), espessura_amostra
         )
-        self._gravar_curva(caminho_arquivo, frequencias, rl)
-        logger.info("Arquivo de dados gerado em %s.", caminho_arquivo)
-        return caminho_arquivo
+        return ArquivoDownload(
+            conteudo=self._texto_curva(frequencias, rl).encode("utf-8"),
+            nome=f"{espessura_amostra}_mm.txt",
+        )
