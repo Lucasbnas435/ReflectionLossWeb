@@ -9,13 +9,13 @@ from functools import wraps
 
 from flask import flash, redirect, session, url_for
 
-from src.models.dados_vna import DadosVna
+from src.models.dados_vna import MetadadosVna
 from src.utils.caminhos import caminho_txt_gerado
 
 CHAVE_IDENTIFICADOR = "identificador_arquivo"
 
-# Metadados lidos do cabeçalho do arquivo do VNA (atributos de DadosVna com
-# o mesmo nome), exibidos na tela de informações
+# Metadados lidos do arquivo do VNA (atributos de MetadadosVna com o mesmo
+# nome), exibidos na tela de informações
 CAMPOS_METADADOS = (
     "frequencia_corte",
     "unidade_frequencia",
@@ -28,12 +28,15 @@ CAMPOS_METADADOS = (
 )
 
 
-def salvar_arquivo_na_sessao(nome_arquivo_csv: str, dados_vna: DadosVna):
+def salvar_arquivo_na_sessao(
+    nome_arquivo_csv: str, identificador_arquivo: str, metadados: MetadadosVna
+) -> None:
+    """Substitui a sessão pelos dados do arquivo recém-enviado."""
     session.clear()
-    session[CHAVE_IDENTIFICADOR] = dados_vna.identificador_arquivo
+    session[CHAVE_IDENTIFICADOR] = identificador_arquivo
     session["nome_arquivo_csv"] = nome_arquivo_csv
     for campo in CAMPOS_METADADOS:
-        session[campo] = getattr(dados_vna, campo)
+        session[campo] = getattr(metadados, campo)
 
 
 def informacoes_arquivo() -> dict:

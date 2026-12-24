@@ -44,8 +44,7 @@ def caminho_txt(monkeypatch, tmp_path):
     shutil.copy(FIXTURE_CSV, tmp_path / "ref.csv")
 
     dados_vna = DadosVna(identificador_arquivo="ref")
-    dados_vna.ler_csv()
-    dados_vna.gerar_arquivo_txt()
+    dados_vna.processar()
     return dados_vna.caminho_arquivo_txt
 
 

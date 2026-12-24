@@ -29,15 +29,15 @@ def enviar_arquivo():
         )
         arquivo.save(caminho_csv_enviado(identificador_arquivo))
 
-        dados_vna = DadosVna(identificador_arquivo=identificador_arquivo)
         try:
-            dados_vna.ler_csv()
-            dados_vna.gerar_arquivo_txt()
+            metadados = DadosVna(identificador_arquivo).processar()
         finally:
             # Depois da conversão (ou de um erro) o CSV não é mais necessário
             caminho_csv_enviado(identificador_arquivo).unlink(missing_ok=True)
 
-        salvar_arquivo_na_sessao(arquivo.filename, dados_vna)
+        salvar_arquivo_na_sessao(
+            arquivo.filename, identificador_arquivo, metadados
+        )
         return redirect(url_for("paginas.informacoes"))
     return render_template("tela_envio_de_arquivo.html", form=form)
 
