@@ -429,8 +429,7 @@ def test_grafico_fixo_recusa_espessura_invalida(client_com_espessura_zero):
     [
         ("1", (1000, 500)),
         ("1.5", (1500, 750)),
-        ("2", (2000, 1000)),
-        ("3", (1000, 500)),  # escala não oferecida volta para 1x
+        ("2", (1000, 500)),  # escala não oferecida volta para 1x
         ("abc", (1000, 500)),
     ],
 )
@@ -449,6 +448,6 @@ def test_paginas_oferecem_srcset(client_com_arquivo):
         "/grafico/rl-espessura-variavel?inicio=1&fim=3&passo=1"
     ).get_data(as_text=True)
     srcset = re.search(r'srcset="([^"]+)"', html).group(1)
-    assert srcset.count("escala=") == 3
-    assert srcset.endswith(" 2x")
+    assert srcset.count("escala=") == 2
+    assert srcset.endswith(" 1.5x")
     assert "inicio=1.0" in srcset

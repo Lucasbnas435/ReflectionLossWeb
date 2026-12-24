@@ -638,10 +638,11 @@ camadas MVC e as mesmas URLs:
   `pyplot`), segura com várias threads e sem vazamento de figuras. Imagens e
   downloads são gerados em memória; as imagens são servidas com
   `Cache-Control: no-store`, já que a mesma URL mostra um gráfico diferente
-  para cada arquivo enviado. Toda rota de imagem aceita `?escala=1`, `1.5` ou
-  `2`, e as páginas listam as três versões no `srcset`: telas de alta
-  densidade (ex.: Windows em 150%) recebem uma imagem nítida, e telas comuns
-  continuam com a versão de 1000×500. As curvas usam linhas finas (1 pt), já
+  para cada arquivo enviado. Toda rota de imagem aceita `?escala=1` ou `1.5`,
+  e as páginas listam as duas versões no `srcset`: telas de alta densidade
+  (ex.: Windows em 150%) recebem uma imagem nítida de 1500×750, e telas comuns
+  continuam com a de 1000×500; o navegador pede só uma delas. A versão 2x
+  ficou de fora porque quase dobra o tempo de geração no servidor. As curvas usam linhas finas (1 pt), já
   que cada uma tem 1601 pontos medidos com ruído.
 - **Páginas:** as quatro páginas de gráfico estendem `base_grafico.html`:
   gráfico e painel de controles lado a lado em telas largas, painel fixo

@@ -70,7 +70,7 @@ def _ler_escala(origem: Mapping[str, Any]) -> float:
 
 def _urls_imagem(endpoint: str, **parametros: Any) -> dict[str, str]:
     """
-    URL da imagem e o ``srcset`` com as versões 1x, 1.5x e 2x, para o
+    URL da imagem e o ``srcset`` com as versões 1x e 1.5x, para o
     navegador escolher a resolução adequada à densidade da tela.
     """
     srcset = ", ".join(

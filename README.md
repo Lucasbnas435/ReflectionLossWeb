@@ -628,9 +628,11 @@ same MVC layers and URLs:
   is thread-safe and does not leak figures. Images and downloads are generated
   in memory; images are served with `Cache-Control: no-store`, since the same
   URL shows a different graph for each uploaded file. Every image route
-  accepts `?escala=1`, `1.5` or `2`, and the pages list the three versions in
-  `srcset`, so high-density screens (e.g. Windows at 150%) get a sharp image
-  while regular screens keep the 1000×500 version. Curves are drawn with thin
+  accepts `?escala=1` or `1.5`, and the pages list both versions in `srcset`,
+  so high-density screens (e.g. Windows at 150%) get a sharp 1500×750 image
+  while regular screens keep the 1000×500 version; the browser requests only
+  one of them. A 2x version was left out because it nearly doubles the
+  rendering time on the server. Curves are drawn with thin
   lines (1 pt), since each one has 1601 noisy measured points.
 - **Pages:** the four graph pages extend `base_grafico.html`: graph and
   controls panel side by side on wide screens, panel fixed at the bottom on

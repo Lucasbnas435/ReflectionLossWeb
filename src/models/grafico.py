@@ -20,8 +20,9 @@ logger = logging.getLogger(__name__)
 
 TAMANHO_FIGURA = (10, 5)  # polegadas; a 100 dpi, 1000 x 500 pixels
 DPI_BASE = 100
-# Escalas da imagem para telas de alta densidade (ex.: Windows em 150%)
-ESCALAS_IMAGEM = (1.0, 1.5, 2.0)
+# Escalas da imagem para telas de alta densidade (ex.: Windows em 150%).
+# Limitada a 1,5x: uma versão 2x quase dobraria o tempo de geração no servidor
+ESCALAS_IMAGEM = (1.0, 1.5)
 # Linha fina: os dados medidos têm ruído e 1601 pontos por curva
 ESPESSURA_LINHA = 1.0
 
@@ -107,7 +108,7 @@ class Grafico(ABC):
         Gera a imagem PNG do gráfico referente à amostra analisada.
 
         Args:
-            escala: Multiplicador da resolução (1.5 ou 2 para telas de alta
+            escala: Multiplicador da resolução (1.5 para telas de alta
                 densidade), um dos valores de ``ESCALAS_IMAGEM``.
 
         Returns:
