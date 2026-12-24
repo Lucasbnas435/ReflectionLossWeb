@@ -17,20 +17,13 @@ import threading
 import pytest
 from werkzeug.serving import make_server
 
+from tests.conftest import CSV_EXEMPLO
+
 sync_api = pytest.importorskip("playwright.sync_api")
 
 pytestmark = pytest.mark.e2e
 
 URL_DINAMICA = "/grafico/rl-espessura-dinamica?inicio_slider=1&fim_slider=5"
-
-CSV_EXEMPLO = os.path.join(
-    os.path.dirname(__file__),
-    "..",
-    "fixtures",
-    "files",
-    "csv_enviado",
-    "exemplo.csv",
-)
 
 
 @pytest.fixture(scope="module")

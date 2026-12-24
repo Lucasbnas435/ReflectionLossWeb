@@ -6,22 +6,13 @@ Os valores de referência foram obtidos com a versão do cálculo validada no
 projeto de iniciação científica e não devem mudar com refatorações.
 """
 
-import os
 import shutil
 
 import pytest
 
 from src.models.dados_vna import DadosVna
 from src.models.grafico_espessura_fixa import GraficoEspessuraFixa
-
-FIXTURE_CSV = os.path.join(
-    os.path.dirname(__file__),
-    "..",
-    "fixtures",
-    "files",
-    "csv_enviado",
-    "exemplo.csv",
-)
+from tests.conftest import CSV_EXEMPLO
 
 # espessura (mm) -> {frequência (GHz): RL (dB)}
 VALORES_REFERENCIA = {
@@ -41,7 +32,7 @@ MINIMOS_REFERENCIA = {
 @pytest.fixture
 def caminho_txt(monkeypatch, tmp_path):
     monkeypatch.setenv("PASTA_DADOS", str(tmp_path))
-    shutil.copy(FIXTURE_CSV, tmp_path / "ref.csv")
+    shutil.copy(CSV_EXEMPLO, tmp_path / "ref.csv")
 
     dados_vna = DadosVna(identificador_arquivo="ref")
     dados_vna.processar()

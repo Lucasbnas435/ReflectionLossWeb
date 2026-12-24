@@ -1,12 +1,7 @@
-import os
-
 import numpy as np
 import pytest
 
 from src.models.grafico_reflection_loss import GraficoReflectionLoss
-
-FIXTURE_DIR = os.path.join(os.path.dirname(__file__), "..", "fixtures")
-SAMPLE_FILE = os.path.join(FIXTURE_DIR, "files", "txt_gerado", "mm_dummy.txt")
 
 
 # Subclasse concreta temporária para testes
@@ -19,13 +14,11 @@ class GraficoReflectionLossTeste(GraficoReflectionLoss):
 
 
 @pytest.fixture
-def grafico():
-    """
-    Fixture para criar um objeto GraficoReflectionLoss com arquivo de teste.
-    """
+def grafico(txt_exemplo):
+    """GraficoReflectionLoss lendo os dados do arquivo de exemplo."""
     return GraficoReflectionLossTeste(
-        nome_arquivo_csv="dummy.csv",
-        caminho_arquivo_txt=SAMPLE_FILE,
+        nome_arquivo_csv="exemplo.csv",
+        caminho_arquivo_txt=txt_exemplo,
         unidade_frequencia="GHz",
         identificador_arquivo="teste123",
     )

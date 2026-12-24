@@ -1,23 +1,19 @@
 import io
-import os
 import shutil
 
 import pytest
 
 from src.app import create_app
+from src.models.dados_vna import DadosVna
+from src.utils.caminhos import PASTA_STATIC_PADRAO
 
-FIXTURE_CSV = os.path.join(
-    os.path.dirname(__file__),
-    "fixtures",
-    "files",
-    "csv_enviado",
-    "exemplo.csv",
-)
+# Arquivo real do VNA distribuído com o site (também usado pelos testes)
+CSV_EXEMPLO = str(PASTA_STATIC_PADRAO / "files" / "exemplos" / "exemplo.csv")
 
 
 @pytest.fixture
 def conteudo_csv_exemplo() -> bytes:
-    with open(FIXTURE_CSV, "rb") as arquivo:
+    with open(CSV_EXEMPLO, "rb") as arquivo:
         return arquivo.read()
 
 
@@ -27,7 +23,7 @@ def pasta_static(monkeypatch, tmp_path):
     monkeypatch.setenv("STATIC_FOLDER_PATH", str(tmp_path))
     monkeypatch.setenv("PASTA_DADOS", str(tmp_path / "dados"))
     (tmp_path / "files" / "exemplos").mkdir(parents=True)
-    shutil.copy(FIXTURE_CSV, tmp_path / "files" / "exemplos" / "exemplo.csv")
+    shutil.copy(CSV_EXEMPLO, tmp_path / "files" / "exemplos" / "exemplo.csv")
     return tmp_path
 
 
@@ -56,3 +52,13 @@ def client_com_arquivo(client, conteudo_csv_exemplo):
     resposta = enviar_csv(client, conteudo_csv_exemplo)
     assert resposta.status_code == 302
     return client
+
+
+@pytest.fixture
+def txt_exemplo(monkeypatch, tmp_path) -> str:
+    """Arquivo .txt de dados gerado a partir do CSV de exemplo."""
+    monkeypatch.setenv("PASTA_DADOS", str(tmp_path))
+    shutil.copy(CSV_EXEMPLO, tmp_path / "exemplo.csv")
+    dados_vna = DadosVna("exemplo")
+    dados_vna.processar()
+    return dados_vna.caminho_arquivo_txt

@@ -5,17 +5,14 @@ import pytest
 
 from src.exceptions import ArquivoVnaInvalidoError
 from src.models.dados_vna import DadosVna, MetadadosVna
-
-# Caminho para a pasta de fixtures
-FIXTURE_DIR = os.path.join(os.path.dirname(__file__), "..", "fixtures")
-SAMPLE_CSV = os.path.join(FIXTURE_DIR, "files", "csv_enviado", "exemplo.csv")
+from tests.conftest import CSV_EXEMPLO
 
 
 @pytest.fixture
 def dados_vna(monkeypatch, tmp_path):
     """DadosVna com uma cópia do CSV de exemplo numa pasta temporária."""
     monkeypatch.setenv("PASTA_DADOS", str(tmp_path))
-    shutil.copy(SAMPLE_CSV, tmp_path / "exemplo.csv")
+    shutil.copy(CSV_EXEMPLO, tmp_path / "exemplo.csv")
     return DadosVna(identificador_arquivo="exemplo")
 
 
@@ -89,7 +86,7 @@ def dados_vna_com_conteudo(monkeypatch, tmp_path):
 
 
 def _conteudo_exemplo() -> bytes:
-    with open(SAMPLE_CSV, "rb") as f:
+    with open(CSV_EXEMPLO, "rb") as f:
         return f.read()
 
 
