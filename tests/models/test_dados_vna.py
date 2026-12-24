@@ -118,3 +118,24 @@ def test_gerar_txt_com_linha_invalida(dados_vna_com_conteudo):
     dados_vna = dados_vna_com_conteudo(conteudo)
     with pytest.raises(ArquivoVnaInvalidoError, match="Linha 18"):
         dados_vna.gerar_arquivo_txt()
+
+
+def _converter_para_mhz(conteudo: bytes) -> bytes:
+    """Mesmo arquivo do VNA, com o corte e as frequências em MHz."""
+    linhas = conteudo.decode("utf-8").split("\r\n")
+    linhas[7] = linhas[7].replace("6.560010 GHz", "6560.010 MHz")
+    for indice in range(15, len(linhas)):
+        if linhas[indice].strip():
+            colunas = linhas[indice].split(",")
+            colunas[0] = f"{float(colunas[0]) * 1000:15.4f}"
+            linhas[indice] = ",".join(colunas)
+    return "\r\n".join(linhas).encode("utf-8")
+
+
+def test_banda_detectada_com_frequencias_em_mhz(dados_vna_com_conteudo):
+    dados_vna = dados_vna_com_conteudo(
+        _converter_para_mhz(_conteudo_exemplo())
+    )
+    dados_vna.ler_csv()
+    assert dados_vna.unidade_frequencia == "MHz"
+    assert dados_vna.nome_banda == "Banda X"

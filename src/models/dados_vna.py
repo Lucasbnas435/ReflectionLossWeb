@@ -142,14 +142,18 @@ class DadosVna:
                 f"{self.__unidade_frequencia!r}."
             )
 
+        # Os limites das bandas estão em GHz; converte da unidade do arquivo
+        fator_ghz = FATORES_FREQUENCIA_HZ[self.__unidade_frequencia] / 1e9
+        inicial_ghz = self.__frequencia_inicial * fator_ghz
+        final_ghz = self.__frequencia_final * fator_ghz
         self.__nome_banda = "Não reconhecida"
-        if self.__frequencia_inicial >= 8 and self.__frequencia_final <= 12.4:
+        if inicial_ghz >= 8 and final_ghz <= 12.4:
             self.__nome_banda = "Banda X"
-        if self.__frequencia_inicial >= 12.4 and self.__frequencia_final <= 18:
+        if inicial_ghz >= 12.4 and final_ghz <= 18:
             self.__nome_banda = "Banda Ku"
-        if self.__frequencia_inicial >= 18 and self.__frequencia_final <= 26:
+        if inicial_ghz >= 18 and final_ghz <= 26:
             self.__nome_banda = "Banda K"
-        if self.__frequencia_inicial >= 26 and self.__frequencia_final <= 40:
+        if inicial_ghz >= 26 and final_ghz <= 40:
             self.__nome_banda = "Banda Ka"
         logger.info("Informações extraídas do arquivo csv com sucesso.")
 
