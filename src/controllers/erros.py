@@ -45,7 +45,17 @@ def registrar_tratadores_erro(app: Flask) -> None:
     def erro_http(erro: HTTPException):
         logger.info("Erro HTTP %s em requisição: %s", erro.code, erro)
         titulo = TITULOS_ERRO_HTTP.get(erro.code, erro.name)
-        return render_template("tela_erro.html", titulo=titulo), erro.code
+        detalhe = None
+        if erro.code == 413:
+            limite_mb = app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024)
+            detalhe = (
+                f"O limite é de {limite_mb} MB; um arquivo do VNA costuma ter "
+                "cerca de 80 KB."
+            )
+        return (
+            render_template("tela_erro.html", titulo=titulo, detalhe=detalhe),
+            erro.code,
+        )
 
     @app.errorhandler(Exception)
     def erro_inesperado(erro):

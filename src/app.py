@@ -14,6 +14,9 @@ logger = logging.getLogger(__name__)
 
 csrf = CSRFProtect()
 
+# Um arquivo do VNA tem cerca de 80 KB; o limite evita uploads abusivos
+TAMANHO_MAXIMO_UPLOAD_MB = 2
+
 
 def create_app(config: dict | None = None) -> Flask:
     """Cria e configura a aplicação Flask."""
@@ -35,6 +38,7 @@ def create_app(config: dict | None = None) -> Flask:
         )
         secret_key = secrets.token_hex(32)
     app.config["SECRET_KEY"] = secret_key
+    app.config["MAX_CONTENT_LENGTH"] = TAMANHO_MAXIMO_UPLOAD_MB * 1024 * 1024
 
     if config:
         app.config.update(config)

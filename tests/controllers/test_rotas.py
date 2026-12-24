@@ -96,6 +96,15 @@ def test_envio_recusado_pelo_formulario_mostra_mensagem(client, dados, mensagem)
     assert mensagem in resposta.get_data(as_text=True)
 
 
+def test_envio_acima_do_limite_de_tamanho(client):
+    conteudo = b"0" * (3 * 1024 * 1024)
+    resposta = enviar_csv(client, conteudo)
+    assert resposta.status_code == 413
+    html = resposta.get_data(as_text=True)
+    assert "grande demais" in html
+    assert "2 MB" in html
+
+
 def test_envio_com_linha_de_dados_invalida(client, conteudo_csv_exemplo):
     conteudo = conteudo_csv_exemplo.replace(b"8.2052", b"x.2052")
     resposta = enviar_csv(client, conteudo)
