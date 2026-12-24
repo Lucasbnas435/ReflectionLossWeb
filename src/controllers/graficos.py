@@ -110,6 +110,7 @@ def plotar_rl_espessura_fixa():
     return render_template(
         "grafico_espessura_fixa.html",
         url_imagem=url_for("graficos.imagem_rl_espessura_fixa"),
+        espessura_amostra=espessura_amostra_csv(),
     )
 
 

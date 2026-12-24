@@ -1,14 +1,12 @@
-{% extends "base.html" %}
+{% extends "base_grafico.html" %}
 
-{% block title %}Gráfico - Analisador de Amostras VNA{% endblock %}
+{% block titulo_grafico %}RL com espessura fixa{% endblock %}
 
-{% block content %}
-    <a href="{{ url_for('paginas.informacoes') }}" class="botao">Retornar ao menu</a>
-    <div class="grafico-container">
-        <img src="{{ url_imagem }}" alt="Gráfico gerado">
-    </div>
+{% block alt_imagem %}Gráfico de Perda por Reflexão em função da frequência para a espessura de {{ espessura_amostra }} mm{% endblock %}
 
-    <div class="controles-grafico">
-        <a href="{{ url_for('graficos.baixar_rl_espessura_fixa') }}" class="botao">Baixar dados do gráfico</a>
-    </div>
+{% block conteudo_painel %}
+    <p class="painel-titulo">Espessura: {{ espessura_amostra }} mm</p>
+    <p class="painel-texto">Espessura da amostra informada no arquivo do VNA.</p>
 {% endblock %}
+
+{% block url_download %}{{ url_for('graficos.baixar_rl_espessura_fixa') }}{% endblock %}

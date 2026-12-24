@@ -1,15 +1,16 @@
-{% extends "base.html" %}
+{% extends "base_grafico.html" %}
 
-{% block title %}Gráfico - Analisador de Amostras VNA{% endblock %}
+{% block titulo_grafico %}Permeabilidade e permissividade{% endblock %}
 
-{% block content %}
-    <a href="{{ url_for('paginas.informacoes') }}" class="botao">Retornar ao menu</a>
+{% block alt_imagem %}Gráficos da permissividade elétrica (ε', ε'') e da permeabilidade magnética (μ', μ'') relativas em função da frequência{% endblock %}
 
-    <div class="grafico-container">
-        <img src="{{ url_imagem }}" alt="Gráfico gerado">
-    </div>
-
-    <div class="controles-grafico">
-        <a href="{{ url_for('graficos.baixar_mu_epsilon') }}" class="botao">Baixar dados do gráfico</a>
-    </div>
+{% block conteudo_painel %}
+    <p class="painel-titulo">&mu; e &epsilon; &times; frequência</p>
+    <p class="painel-texto">
+        Partes reais (&epsilon;', &mu;') e imaginárias (&epsilon;'', &mu;'')
+        medidas pelo VNA. Confira se não há anomalias antes de seguir para a
+        Perda por Reflexão.
+    </p>
 {% endblock %}
+
+{% block url_download %}{{ url_for('graficos.baixar_mu_epsilon') }}{% endblock %}

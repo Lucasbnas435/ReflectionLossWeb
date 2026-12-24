@@ -172,45 +172,6 @@ a.botao:hover {
     background-color: #0056b3;
 }
 
-.grafico-container {
-    text-align: center;
-    margin-top: 20px;
-}
-
-.grafico-container img {
-    max-width: 90%;
-    height: auto;
-    display: inline-block;
-}
-
-.controles-grafico {
-    text-align: center;
-    margin-top: 20px;
-}
-
-.controles-grafico form {
-    display: block;       /* cada form ocupa uma linha */
-    margin: 15px auto;    /* centraliza e dá espaçamento */
-    text-align: center;
-    max-width: 400px;
-}
-
-/* Cada campo do formulário ganha espaçamento vertical */
-.controles-grafico .campo-input {
-    margin-bottom: 12px;
-}
-
-.slider-container {
-    display: flex;          /* coloca slider e texto lado a lado */
-    align-items: center;    /* alinha verticalmente no centro */
-    gap: 10px;              /* espaço entre slider e texto */
-    justify-content: center; /* mantém tudo centralizado */
-}
-
-.slider-text {
-    white-space: nowrap; /* evita quebrar o texto */
-}
-
 .informacoes-container {
     padding-left: 20px;   /* aplica margem à esquerda para todos os elementos dentro */
     margin-top: 20px;
@@ -343,7 +304,7 @@ a.botao:hover {
     margin-top: 30px;
 }
 
-/* Gráfico dinâmico: imagem esmaecida enquanto a nova é gerada */
+/* Imagem esmaecida enquanto a nova é gerada (gráfico dinâmico) */
 #imagem-grafico {
     transition: opacity 0.2s ease;
 }
@@ -356,21 +317,21 @@ a.botao:hover {
     text-align: center;
 }
 
-/* Página do gráfico dinâmico: gráfico e controles visíveis sem rolagem */
-.pagina-dinamica {
+/* Páginas de gráfico: gráfico e painel de controles visíveis sem rolagem */
+.pagina-grafico {
     display: flex;
     align-items: flex-start;
     gap: 20px;
     padding: 10px 20px 20px 20px;
 }
 
-.grafico-dinamico {
+.area-grafico {
     flex: 1 1 auto;
     min-width: 0;
     text-align: center;
 }
 
-.grafico-dinamico img {
+.area-grafico img {
     max-width: 100%;
     /* Altura limitada à janela, descontando cabeçalho e botão de voltar */
     max-height: calc(100vh - 170px);
@@ -392,11 +353,21 @@ a.botao:hover {
     top: 10px;
 }
 
-.painel-espessura {
+.painel-titulo {
     font-size: 1.2rem;
     font-weight: bold;
     color: #033c79;
     text-align: center;
+}
+
+.painel-titulo {
+    margin: 0;
+}
+
+.painel-texto {
+    margin: 0;
+    font-size: 0.95rem;
+    color: rgb(54, 50, 50);
 }
 
 .painel-controles input[type="range"] {
@@ -430,12 +401,12 @@ a.botao:hover {
 
 /* Telas estreitas: gráfico em cima e controles fixos na parte de baixo */
 @media (max-width: 899px) {
-    .pagina-dinamica {
+    .pagina-grafico {
         display: block;
         padding: 10px 10px 0 10px;
     }
 
-    .grafico-dinamico img {
+    .area-grafico img {
         /* Desconta cabeçalho, botão de voltar e o painel fixo embaixo */
         max-height: max(180px, calc(100vh - 330px));
     }

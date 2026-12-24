@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{# Base das páginas de gráfico: gráfico à esquerda e painel de controles à
+   direita em telas largas; em telas estreitas, o painel fica fixo embaixo. #}
+
+{% block title %}{% block titulo_grafico %}Gráfico{% endblock %} - Analisador de Amostras VNA{% endblock %}
+
+{% block content %}
+    <a href="{{ url_for('paginas.informacoes') }}" class="botao">Retornar ao menu</a>
+
+    <div class="pagina-grafico">
+        <div id="grafico" class="area-grafico">
+            <img id="imagem-grafico" src="{{ url_imagem }}" alt="{% block alt_imagem %}Gráfico gerado{% endblock %}">
+            <p id="mensagem-grafico" class="mensagem-erro texto-centralizado" role="alert" hidden></p>
+        </div>
+
+        {% block painel %}
+            <div class="painel-controles">
+                {% block conteudo_painel %}{% endblock %}
+                <a id="link-download" href="{% block url_download %}{% endblock %}" class="botao">Baixar dados do gráfico</a>
+            </div>
+        {% endblock %}
+    </div>
+
+    {% block scripts %}{% endblock %}
+{% endblock %}

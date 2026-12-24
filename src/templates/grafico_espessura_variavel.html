@@ -1,14 +1,12 @@
-{% extends "base.html" %}
+{% extends "base_grafico.html" %}
 
-{% block title %}Gráfico - Analisador de Amostras VNA{% endblock %}
+{% block titulo_grafico %}RL com espessura variável{% endblock %}
 
-{% block content %}
-    <a href="{{ url_for('paginas.informacoes') }}" class="botao">Retornar ao menu</a>
-    <div class="grafico-container">
-        <img src="{{ url_imagem }}" alt="Gráfico gerado">
-    </div>
-    <div class="controles-grafico">
-        <h3>Curva de menor RL: Espessura {{ espessura_menor_rl }} mm</h3>
-        <a href="{{ url_for('graficos.baixar_rl_espessura_variavel', inicio=inicio, fim=fim, passo=passo) }}" class="botao">Baixar dados do gráfico</a>
-    </div>
+{% block alt_imagem %}Gráfico de Perda por Reflexão em função da frequência para espessuras de {{ inicio }} a {{ fim }} mm{% endblock %}
+
+{% block conteudo_painel %}
+    <p class="painel-titulo">Curva de menor RL: Espessura {{ espessura_menor_rl }} mm</p>
+    <p class="painel-texto">Espessuras de {{ inicio }} a {{ fim }} mm, com variação de {{ passo }} mm.</p>
 {% endblock %}
+
+{% block url_download %}{{ url_for('graficos.baixar_rl_espessura_variavel', inicio=inicio, fim=fim, passo=passo) }}{% endblock %}
