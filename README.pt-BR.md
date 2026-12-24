@@ -232,6 +232,8 @@ recusados com uma mensagem.
    - **Passo 2 – μ e ε:** permissividade e permeabilidade em função da
      frequência.
    - **Passo 3 – RL, espessura fixa:** usa a espessura informada no arquivo.
+     Se essa espessura estiver fora do intervalo aceito (0 ou acima de
+     100 mm), a página avisa e sugere os passos 4 e 5.
    - **Passo 4 – RL, espessura variável:** informe a espessura inicial, a final
      e a variação (mm). As curvas vão da inicial à final, ambas incluídas; se a
      final não for múltipla da variação, ela é acrescentada como última curva
@@ -267,7 +269,7 @@ pessoa possa testá-la sem ter uma medição própria:
   https://lucasbnas.pythonanywhere.com/arquivo/baixar-arquivo-exemplo.
 - **No repositório:**
   [`src/static/files/exemplos/exemplo.csv`](src/static/files/exemplos/exemplo.csv)
-  (o mesmo arquivo é usado pelos testes automatizados, em `tests/fixtures/`).
+  (o mesmo arquivo é usado pelos testes automatizados).
 
 Ele foi exportado por um VNA Agilent N5230C com o software *Transmission Line
 and Free Space Method* (guia de onda, modelo Reflection/Transmission Mu and
@@ -426,13 +428,14 @@ raiz do repositório.
 | `SESSION_COOKIE_SECURE` | Não | desligado | Defina `1` em produção com HTTPS para o cookie de sessão só trafegar por HTTPS. |
 | `STATIC_FOLDER_PATH` | Não | `src/static` | Pasta static alternativa (CSS, JavaScript, imagens e o arquivo de exemplo). Caminhos relativos partem de `src/`. |
 | `LOG_LEVEL` | Não | `INFO` | Nível de log (`DEBUG`, `INFO`, `WARNING`, …). |
+| `FLASK_DEBUG` | Não | desligado | Defina `1` para o modo de depuração ao executar `python -m src.app` (com `flask run`, use `--debug`). |
 | `PORT` | Não | `8000` | Apenas Docker: porta publicada pelo Compose no host (dentro do container, porta do Gunicorn). |
 | `GUNICORN_WORKERS` | Não | `2` | Apenas Docker: número de processos (workers) do Gunicorn. |
 | `GUNICORN_THREADS` | Não | `4` | Apenas Docker: threads por worker do Gunicorn. |
 
 As versões das dependências estão fixadas em `requirements.txt`, e o
-`requirements-dev.txt` acrescenta as ferramentas de teste e lint (pytest e
-Ruff).
+`requirements-dev.txt` acrescenta as ferramentas de teste, lint e
+verificação de tipos (pytest, Ruff e mypy).
 
 ## Implantação
 
@@ -500,15 +503,17 @@ playwright install chromium
 pytest -m e2e      # E2E_CANAL_NAVEGADOR=msedge usa um Edge já instalado
 ```
 
-**Lint e formatação** usam o [Ruff](https://docs.astral.sh/ruff/), configurado
-no `pyproject.toml`:
+**Lint, formatação e verificação de tipos** usam o
+[Ruff](https://docs.astral.sh/ruff/) e o [mypy](https://mypy.readthedocs.io/)
+em modo estrito, ambos configurados no `pyproject.toml`:
 
 ```bash
 ruff check src tests
 ruff format src tests
+mypy
 ```
 
-**Integração contínua.** `.github/workflows/ci.yml` roda o Ruff e o pytest no
+**Integração contínua.** `.github/workflows/ci.yml` roda o Ruff, o mypy e o pytest no
 Python 3.10 e 3.13, os testes no navegador, e constrói e inicia a imagem Docker
 a cada push na `main` e em todo pull request.
 
@@ -556,7 +561,7 @@ ReflectionLossWeb/
 ├── .env.example
 ├── Dockerfile                    # imagem de produção (Gunicorn)
 ├── docker-compose.yml
-├── pyproject.toml                # configuração do Ruff
+├── pyproject.toml                # configuração do Ruff e do mypy
 ├── pytest.ini
 ├── requirements.txt
 └── requirements-dev.txt
@@ -621,6 +626,9 @@ camadas MVC e as mesmas URLs:
 - **Application factory:** `create_app()` configura o logging, a chave
   secreta, a proteção CSRF (Flask-WTF), as pastas e os blueprints;
   `src.app:app` é a instância usada pelo servidor WSGI.
+- **Arquivo do VNA:** `DadosVna.processar()` lê o CSV uma única vez, valida
+  a estrutura fixa, grava o `.txt` de dados e devolve os metadados da medição
+  num dataclass tipado `MetadadosVna` (a banda é calculada a partir dele).
 - **Modelos:** `Grafico` (`src/models/grafico.py`) fornece o construtor e a
   leitura do txt (NumPy). Os parâmetros específicos de cada gráfico são
   passados no construtor, então todos os gráficos expõem `gerar_png()` e

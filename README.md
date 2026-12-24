@@ -225,7 +225,9 @@ are Hz, kHz, MHz and GHz. Files with another extension or larger than 2 MB
 3. **Information** (`/informacoes`) – check the sample metadata and choose a
    graph:
    - **Step 2 – μ and ε:** permittivity and permeability versus frequency.
-   - **Step 3 – RL, fixed thickness:** uses the thickness from the file.
+   - **Step 3 – RL, fixed thickness:** uses the thickness from the file. If
+     that thickness is out of range (0 or above 100 mm), the page says so and
+     suggests steps 4 and 5 instead.
    - **Step 4 – RL, variable thickness:** enter the start thickness, end
      thickness and step (mm). Curves are plotted from start to end, both
      included; if the end is not a multiple of the step, it is added as the
@@ -259,7 +261,7 @@ without having their own measurement:
   https://lucasbnas.pythonanywhere.com/arquivo/baixar-arquivo-exemplo.
 - **In the repository:**
   [`src/static/files/exemplos/exemplo.csv`](src/static/files/exemplos/exemplo.csv)
-  (the same file is used by the automated tests, in `tests/fixtures/`).
+  (the same file is used by the automated tests).
 
 It was exported by an Agilent N5230C VNA with the *Transmission Line and Free
 Space Method* software (waveguide, Reflection/Transmission Mu and Epsilon
@@ -418,12 +420,14 @@ repository root.
 | `SESSION_COOKIE_SECURE` | No | off | Set to `1` in production with HTTPS so the session cookie is only sent over HTTPS. |
 | `STATIC_FOLDER_PATH` | No | `src/static` | Alternative static folder (CSS, JavaScript, images and the example file). Relative paths are resolved from `src/`. |
 | `LOG_LEVEL` | No | `INFO` | Logging level (`DEBUG`, `INFO`, `WARNING`, …). |
+| `FLASK_DEBUG` | No | off | Set to `1` to enable debug mode when running `python -m src.app` (with `flask run`, use `--debug`). |
 | `PORT` | No | `8000` | Docker only: port published by Compose on the host (inside the container, Gunicorn port). |
 | `GUNICORN_WORKERS` | No | `2` | Docker only: number of Gunicorn worker processes. |
 | `GUNICORN_THREADS` | No | `4` | Docker only: threads per Gunicorn worker. |
 
 The dependency versions are pinned in `requirements.txt`, and
-`requirements-dev.txt` adds the test and lint tools (pytest and Ruff).
+`requirements-dev.txt` adds the test, lint and type-checking tools (pytest,
+Ruff and mypy).
 
 ## Deployment
 
@@ -489,15 +493,17 @@ playwright install chromium
 pytest -m e2e      # E2E_CANAL_NAVEGADOR=msedge uses an installed Edge
 ```
 
-**Lint and formatting** use [Ruff](https://docs.astral.sh/ruff/), configured in
+**Lint, formatting and type checking** use [Ruff](https://docs.astral.sh/ruff/)
+and [mypy](https://mypy.readthedocs.io/) in strict mode, both configured in
 `pyproject.toml`:
 
 ```bash
 ruff check src tests
 ruff format src tests
+mypy
 ```
 
-**Continuous integration.** `.github/workflows/ci.yml` runs Ruff and pytest on
+**Continuous integration.** `.github/workflows/ci.yml` runs Ruff, mypy and pytest on
 Python 3.10 and 3.13, the browser tests, and builds and starts the Docker image
 on every push to `main` and every pull request.
 
@@ -545,7 +551,7 @@ ReflectionLossWeb/
 ├── .env.example
 ├── Dockerfile                    # production image (Gunicorn)
 ├── docker-compose.yml
-├── pyproject.toml                # Ruff configuration
+├── pyproject.toml                # Ruff and mypy configuration
 ├── pytest.ini
 ├── requirements.txt
 └── requirements-dev.txt
@@ -610,6 +616,9 @@ same MVC layers and URLs:
 - **Application factory:** `create_app()` configures logging, the secret key,
   CSRF protection (Flask-WTF), the folders and the blueprints; `src.app:app`
   is the instance used by the WSGI server.
+- **VNA file:** `DadosVna.processar()` reads the CSV once, validates its fixed
+  layout, writes the data `.txt` and returns the measurement metadata as a
+  typed `MetadadosVna` dataclass (the band is computed from it).
 - **Models:** `Grafico` (`src/models/grafico.py`) provides the constructor and
   the txt reader (NumPy). Graph-specific parameters are passed to the
   constructor, so every graph exposes `gerar_png()` and `gerar_download()`
