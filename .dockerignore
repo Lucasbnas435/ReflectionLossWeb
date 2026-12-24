@@ -18,3 +18,10 @@ requirements-dev.txt
 
 # Arquivos enviados pelos usuários em execuções locais
 instance/
+
+# Pastas de arquivos gerados das versões anteriores, se existirem na cópia local
+src/static/files/csv_enviado/
+src/static/files/saidas/
+src/static/files/txt_gerado/
+src/static/files/zip_gerado/
+src/static/images/graficos_gerados/
