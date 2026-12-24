@@ -5,6 +5,14 @@ body{
     margin: 0;
     display: flex;
     flex-direction: column;
+    /* Tipografia única do site (as equações da página Sobre usam serifa) */
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Botões e campos herdam a fonte da página */
+button,
+input {
+    font-family: inherit;
 }
 
 header {
@@ -18,7 +26,6 @@ header {
     min-height: 71px;
     text-align: left;
     color: #fff;
-    font-family: 'Times New Roman', Times, serif;
     font-size: 27px;
 }
 
@@ -56,7 +63,6 @@ main {
 }
 
 .custom_button {
-    font-family: Arial, sans-serif;
     font-size: 18px;
     color: white;
     background-color: #007bff;
@@ -90,7 +96,6 @@ a.botao:hover {
 }
 
 .link-home {
-    font-family: "Helvetica", Arial, sans-serif;
     font-size: 18px;
     text-decoration: none; /* Remove o sublinhado do link */
     color: white;
@@ -257,6 +262,8 @@ a.botao:hover {
 
 .link-rodape {
     color: #fff;
+    /* A URL do DOI é longa: permite quebrar linha em telas estreitas */
+    overflow-wrap: anywhere;
 }
 
 /* Página "Sobre" */
@@ -264,7 +271,6 @@ a.botao:hover {
     max-width: 900px;
     margin: 20px auto 40px auto;
     padding: 0 20px;
-    font-family: "Helvetica", Arial, sans-serif;
     line-height: 1.6;
     color: rgb(54, 50, 50);
 }
@@ -369,7 +375,6 @@ a.botao:hover {
     border: 1px solid #033c79;
     border-radius: 6px;
     background-color: #fff;
-    font-family: "Helvetica", Arial, sans-serif;
     position: sticky;
     top: 10px;
 }
