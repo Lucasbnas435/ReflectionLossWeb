@@ -10,7 +10,8 @@ class UploadFileForm(FlaskForm):
         validators=[
             InputRequired("Selecione um arquivo .csv para enviar."),
             FileAllowed(
-                ["csv"], "Formato inválido: envie o arquivo .csv exportado pelo VNA."
+                ["csv"],
+                "Formato inválido: envie o arquivo .csv exportado pelo VNA.",
             ),
         ],
     )

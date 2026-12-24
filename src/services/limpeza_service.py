@@ -24,7 +24,7 @@ def _idade_maxima_segundos() -> float:
 
 
 def _ultima_modificacao(caminho: Path) -> float:
-    """Data de modificação mais recente do arquivo ou de qualquer item da pasta."""
+    """Modificação mais recente do arquivo ou de qualquer item da pasta."""
     if caminho.is_file():
         return caminho.stat().st_mtime
     datas = [caminho.stat().st_mtime]
@@ -62,5 +62,7 @@ def limpar_arquivos_antigos(idade_maxima_segundos: float | None = None) -> int:
             logger.warning("Não foi possível remover %s: %s", item, erro)
 
     if removidos:
-        logger.info("Limpeza removeu %d arquivo(s)/pasta(s) antigos.", removidos)
+        logger.info(
+            "Limpeza removeu %d arquivo(s)/pasta(s) antigos.", removidos
+        )
     return removidos

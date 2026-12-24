@@ -7,7 +7,6 @@ import pytest
 from src.app import create_app
 from tests.conftest import enviar_csv
 
-
 # --- Páginas e envio de arquivo ---------------------------------------------
 
 
@@ -69,8 +68,13 @@ def test_baixar_arquivo_exemplo(client, conteudo_csv_exemplo):
 def test_informacoes_tem_campos_com_rotulos_e_limites(client_com_arquivo):
     html = client_com_arquivo.get("/informacoes").get_data(as_text=True)
     assert '<label for="variavel-inicio">' in html
-    assert 'name="passo" step="0.001" min="0.001" max="100" value="0.5"' in html
-    assert 'name="fim_slider" step="0.001" min="0.001" max="100" value="5"' in html
+    assert (
+        'name="passo" step="0.001" min="0.001" max="100" value="0.5"' in html
+    )
+    assert (
+        'name="fim_slider" step="0.001" min="0.001" max="100" value="5"'
+        in html
+    )
 
 
 def test_envio_valido_redireciona_para_informacoes(client_com_arquivo):
@@ -104,7 +108,9 @@ def test_envio_invalido_mostra_erro(client, pasta_static, conteudo, mensagem):
         ({}, "Selecione um arquivo .csv"),
     ],
 )
-def test_envio_recusado_pelo_formulario_mostra_mensagem(client, dados, mensagem):
+def test_envio_recusado_pelo_formulario_mostra_mensagem(
+    client, dados, mensagem
+):
     resposta = client.post(
         "/enviar-arquivo", data=dados, content_type="multipart/form-data"
     )
@@ -154,7 +160,9 @@ def test_sem_arquivo_redireciona_para_envio(client, url):
     assert resposta.location.endswith("/enviar-arquivo")
 
 
-def test_arquivo_expirado_redireciona_para_envio(client_com_arquivo, pasta_static):
+def test_arquivo_expirado_redireciona_para_envio(
+    client_com_arquivo, pasta_static
+):
     for txt in (pasta_static / "dados").glob("*.txt"):
         txt.unlink()
     resposta = client_com_arquivo.get("/informacoes", follow_redirects=True)
@@ -202,7 +210,9 @@ def test_baixar_mu_epsilon(client_com_arquivo):
 
 
 def test_baixar_espessura_fixa(client_com_arquivo):
-    resposta = client_com_arquivo.get("/grafico/rl-espessura-fixa/baixar-dados")
+    resposta = client_com_arquivo.get(
+        "/grafico/rl-espessura-fixa/baixar-dados"
+    )
     assert "amostra_rl_2.3mm.txt" in resposta.headers["Content-Disposition"]
     linhas = resposta.get_data(as_text=True).splitlines()
     assert linhas[0] == "Frequência(GHz)\tRL(dB)"
@@ -247,8 +257,14 @@ def test_zip_contem_apenas_a_faixa_pedida(client_com_arquivo):
         ("/grafico/rl-espessura-variavel?inicio=1&fim=3&passo=0", "Variação"),
         ("/grafico/rl-espessura-variavel?inicio=3&fim=1&passo=1", "menor"),
         ("/grafico/rl-espessura-variavel?inicio=a&fim=3&passo=1", "número"),
-        ("/grafico/rl-espessura-variavel?inicio=0.1&fim=90&passo=0.01", "máximo"),
-        ("/grafico/rl-espessura-dinamica?inicio_slider=5&fim_slider=2", "menor"),
+        (
+            "/grafico/rl-espessura-variavel?inicio=0.1&fim=90&passo=0.01",
+            "máximo",
+        ),
+        (
+            "/grafico/rl-espessura-dinamica?inicio_slider=5&fim_slider=2",
+            "menor",
+        ),
         ("/grafico/rl-espessura-dinamica/baixar-dados", "Espessura"),
     ],
 )
@@ -327,7 +343,9 @@ def test_graficos_e_downloads_nao_gravam_arquivos(
         "fim_slider=4&espessura_amostra=2",
     ],
 )
-def test_imagem_dinamica_com_parametros_invalidos(client_com_arquivo, consulta):
+def test_imagem_dinamica_com_parametros_invalidos(
+    client_com_arquivo, consulta
+):
     resposta = client_com_arquivo.get(
         "/grafico/rl-espessura-dinamica/imagem?" + consulta
     )

@@ -73,7 +73,8 @@ def arquivo_enviado_disponivel() -> bool:
 def redirecionar_para_envio():
     if identificador_arquivo():
         flash(
-            "Os dados do arquivo enviado expiraram. Envie o arquivo novamente.",
+            "Os dados do arquivo enviado expiraram. "
+            "Envie o arquivo novamente.",
             "erro",
         )
     else:

@@ -37,7 +37,7 @@ class GraficoMuEpsilon(Grafico):
 
     def gerar_download(self) -> ArquivoDownload:
         with open(
-            self._caminho_arquivo_txt, "r", encoding="utf-8"
+            self._caminho_arquivo_txt, encoding="utf-8"
         ) as arquivo_txt_original:
             # Mantém os valores como exportados pelo VNA, separados por TAB
             linhas = [

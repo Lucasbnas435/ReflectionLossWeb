@@ -5,7 +5,6 @@ from src.exceptions import ArquivoVnaInvalidoError
 from src.utils.caminhos import caminho_csv_enviado, caminho_txt_gerado
 from src.utils.unidades import FATORES_FREQUENCIA_HZ
 
-
 logger = logging.getLogger(__name__)
 
 # Estrutura fixa do arquivo exportado pelo VNA
@@ -28,7 +27,7 @@ def _linha_de_dados_valida(colunas: list[str]) -> bool:
 
 class DadosVna:
     """
-    Classe para representar os dados extraídos por um VNA (Vector Network Analyzer).
+    Dados extraídos do arquivo de um VNA (Vector Network Analyzer).
     """
 
     def __init__(self, identificador_arquivo: str):
@@ -87,7 +86,7 @@ class DadosVna:
     def _ler_linhas_csv(self) -> list[str]:
         try:
             with open(
-                self.__caminho_arquivo_csv, "r", encoding="utf-8"
+                self.__caminho_arquivo_csv, encoding="utf-8"
             ) as arquivo_csv:
                 return arquivo_csv.readlines()
         except UnicodeDecodeError as erro:
@@ -156,9 +155,7 @@ class DadosVna:
 
     def gerar_arquivo_txt(self):
         logger.info("Gerando arquivo txt %s.", self.__caminho_arquivo_txt)
-        with open(
-            self.__caminho_arquivo_csv, "r", encoding="utf-8"
-        ) as csv_file:
+        with open(self.__caminho_arquivo_csv, encoding="utf-8") as csv_file:
             conteudo_csv = list(csv.reader(csv_file))
 
         # Pula o cabeçalho e descarta a linha em branco final que o VNA

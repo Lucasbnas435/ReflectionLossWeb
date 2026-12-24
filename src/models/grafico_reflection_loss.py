@@ -93,7 +93,7 @@ class GraficoReflectionLoss(Grafico, ABC):
 
         menor_rl_global = float("inf")
         espessura_menor_rl = float("inf")
-        for espessura, cor in zip(espessuras, cores):
+        for espessura, cor in zip(espessuras, cores, strict=True):
             frequencias, rl = self._calcular_rl(dados, espessura)
             if rl.min() < menor_rl_global:
                 menor_rl_global = rl.min()
@@ -121,7 +121,7 @@ class GraficoReflectionLoss(Grafico, ABC):
         linhas = [f"Frequência({self._unidade_frequencia})\tRL(dB)"]
         linhas += [
             f"{frequencia:.6f}\t{valor_rl:.6f}"
-            for frequencia, valor_rl in zip(frequencias, rl)
+            for frequencia, valor_rl in zip(frequencias, rl, strict=True)
         ]
         return "\n".join(linhas)
 

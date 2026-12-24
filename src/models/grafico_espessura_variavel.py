@@ -5,7 +5,7 @@ from src.utils.espessuras import gerar_espessuras
 
 
 class GraficoEspessuraVariavel(GraficoReflectionLoss):
-    """RL para várias espessuras, de ``inicio`` a ``fim`` (inclusive) com ``passo``."""
+    """RL para várias espessuras, de ``inicio`` a ``fim`` (inclusive)."""
 
     def __init__(
         self,
@@ -68,13 +68,16 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
         linhas = [cabecalho]
         linhas += [
             "\t".join(f"{valor:.6f}" for valor in linha)
-            for linha in zip(frequencias, *curvas_rl)
+            for linha in zip(frequencias, *curvas_rl, strict=True)
         ]
         arquivos["todos.txt"] = "\n".join(linhas) + "\n"
 
         return ArquivoDownload(
             conteudo=criar_zip(
-                {nome: texto.encode("utf-8") for nome, texto in arquivos.items()}
+                {
+                    nome: texto.encode("utf-8")
+                    for nome, texto in arquivos.items()
+                }
             ),
             nome=(
                 f"{self._prefixo_download()}_rl_"

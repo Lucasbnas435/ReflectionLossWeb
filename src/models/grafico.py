@@ -42,10 +42,10 @@ class Grafico(ABC):
     ):
         """
         Args:
-            nome_arquivo_csv (str): Nome do arquivo csv que foi enviado pelo usuário.
+            nome_arquivo_csv (str): Nome do arquivo csv enviado pelo usuário.
             caminho_arquivo_txt (str): Caminho do arquivo txt que será lido.
             unidade_frequencia (str): Unidade de medida da frequência.
-            identificador_arquivo (str): Identificador único dos arquivos .csv e .txt.
+            identificador_arquivo (str): Identificador único do envio.
         """
         self._nome_arquivo_csv = nome_arquivo_csv
         self._caminho_arquivo_txt = caminho_arquivo_txt

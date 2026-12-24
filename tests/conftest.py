@@ -7,7 +7,11 @@ import pytest
 from src.app import create_app
 
 FIXTURE_CSV = os.path.join(
-    os.path.dirname(__file__), "fixtures", "files", "csv_enviado", "exemplo.csv"
+    os.path.dirname(__file__),
+    "fixtures",
+    "files",
+    "csv_enviado",
+    "exemplo.csv",
 )
 
 

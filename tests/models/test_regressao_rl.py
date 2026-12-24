@@ -15,7 +15,11 @@ from src.models.dados_vna import DadosVna
 from src.models.grafico_espessura_fixa import GraficoEspessuraFixa
 
 FIXTURE_CSV = os.path.join(
-    os.path.dirname(__file__), "..", "fixtures", "files", "csv_enviado",
+    os.path.dirname(__file__),
+    "..",
+    "fixtures",
+    "files",
+    "csv_enviado",
     "exemplo.csv",
 )
 

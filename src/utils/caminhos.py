@@ -43,7 +43,9 @@ def pasta_static() -> Path:
 
 def pasta_dados() -> Path:
     """Pasta dos arquivos enviados pelos usuários (fora de ``static/``)."""
-    return _caminho_da_variavel("PASTA_DADOS", PASTA_DADOS_PADRAO, PASTA_PROJETO)
+    return _caminho_da_variavel(
+        "PASTA_DADOS", PASTA_DADOS_PADRAO, PASTA_PROJETO
+    )
 
 
 def garantir_pastas() -> None:
@@ -56,7 +58,7 @@ def caminho_arquivo_exemplo() -> Path:
 
 
 def caminho_csv_enviado(identificador_arquivo: str) -> Path:
-    """CSV recebido; existe só enquanto é convertido para o arquivo de dados."""
+    """CSV recebido; existe só enquanto é convertido para o arquivo .txt."""
     return pasta_dados() / f"{identificador_arquivo}.csv"
 
 

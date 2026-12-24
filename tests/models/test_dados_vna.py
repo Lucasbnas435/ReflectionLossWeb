@@ -4,7 +4,6 @@ import shutil
 import pytest
 
 from src.exceptions import ArquivoVnaInvalidoError
-
 from src.models.dados_vna import DadosVna
 
 # Caminho para a pasta de fixtures
@@ -14,7 +13,7 @@ SAMPLE_CSV = os.path.join(FIXTURE_DIR, "files", "csv_enviado", "exemplo.csv")
 
 @pytest.fixture
 def dados_vna(monkeypatch, tmp_path):
-    """DadosVna apontando para uma cópia do CSV de teste em pasta temporária."""
+    """DadosVna apontando para uma cópia do CSV de teste em pasta temp.."""
     monkeypatch.setenv("PASTA_DADOS", str(tmp_path))
     shutil.copy(SAMPLE_CSV, tmp_path / "exemplo.csv")
     return DadosVna(identificador_arquivo="exemplo")
@@ -51,7 +50,7 @@ def test_gerar_arquivo_txt(dados_vna):
     dados_vna.gerar_arquivo_txt()
 
     assert os.path.exists(dados_vna.caminho_arquivo_txt)
-    with open(dados_vna.caminho_arquivo_txt, "r", encoding="utf-8") as f:
+    with open(dados_vna.caminho_arquivo_txt, encoding="utf-8") as f:
         linhas = f.readlines()
     assert len(linhas) > 0
     assert "\t" in linhas[0]
@@ -69,7 +68,7 @@ def test_ler_csv_valores_do_exemplo(dados_vna):
 
 def test_gerar_arquivo_txt_tem_todos_os_pontos(dados_vna):
     dados_vna.gerar_arquivo_txt()
-    with open(dados_vna.caminho_arquivo_txt, "r", encoding="utf-8") as f:
+    with open(dados_vna.caminho_arquivo_txt, encoding="utf-8") as f:
         linhas = f.readlines()
     assert len(linhas) == 1601
     assert linhas[-1].startswith("12.4000")
@@ -101,7 +100,13 @@ def _conteudo_exemplo() -> bytes:
         _conteudo_exemplo().replace(b"6.560010 GHz", b"abcdefgh GHz"),
         _conteudo_exemplo().replace(b"6.560010 GHz", b"6.560010 THz"),
     ],
-    ids=["poucas-linhas", "nao-utf8", "cabecalho", "valor-cabecalho", "unidade"],
+    ids=[
+        "poucas-linhas",
+        "nao-utf8",
+        "cabecalho",
+        "valor-cabecalho",
+        "unidade",
+    ],
 )
 def test_ler_csv_invalido(dados_vna_com_conteudo, conteudo):
     with pytest.raises(ArquivoVnaInvalidoError):

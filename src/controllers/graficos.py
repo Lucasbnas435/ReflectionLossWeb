@@ -67,7 +67,7 @@ def _resposta_download(arquivo: ArquivoDownload) -> Response:
 
 
 def _erro_imagem(erro: ParametroInvalidoError) -> Response:
-    """Imagens são pedidas pelo <img>; o erro volta como texto, sem redirecionar."""
+    """Erro para o <img>: volta como texto (status 400), sem redirecionar."""
     return Response(str(erro), status=400, mimetype="text/plain")
 
 
@@ -196,7 +196,9 @@ def plotar_rl_espessura_dinamica():
     parametros = _grafico_espessura_dinamica(request.args).parametros_slider()
     return render_template(
         "grafico_espessura_dinamica.html",
-        url_imagem=url_for("graficos.imagem_rl_espessura_dinamica", **parametros),
+        url_imagem=url_for(
+            "graficos.imagem_rl_espessura_dinamica", **parametros
+        ),
         **parametros,
     )
 
