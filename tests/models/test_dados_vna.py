@@ -125,14 +125,17 @@ def test_linha_de_dados_invalida(dados_vna_com_conteudo):
 
 def _converter_para_mhz(conteudo: bytes) -> bytes:
     """Mesmo arquivo do VNA, com o corte e as frequências em MHz."""
-    linhas = conteudo.decode("utf-8").split("\r\n")
+    texto = conteudo.decode("utf-8")
+    # O VNA exporta com CRLF, mas o Git pode entregar o exemplo com LF
+    separador = "\r\n" if "\r\n" in texto else "\n"
+    linhas = texto.split(separador)
     linhas[7] = linhas[7].replace("6.560010 GHz", "6560.010 MHz")
     for indice in range(15, len(linhas)):
         if linhas[indice].strip():
             colunas = linhas[indice].split(",")
             colunas[0] = f"{float(colunas[0]) * 1000:15.4f}"
             linhas[indice] = ",".join(colunas)
-    return "\r\n".join(linhas).encode("utf-8")
+    return separador.join(linhas).encode("utf-8")
 
 
 def test_banda_detectada_com_frequencias_em_mhz(dados_vna_com_conteudo):
@@ -142,3 +145,21 @@ def test_banda_detectada_com_frequencias_em_mhz(dados_vna_com_conteudo):
     metadados = dados_vna.processar()
     assert metadados.unidade_frequencia == "MHz"
     assert metadados.nome_banda == "Banda X"
+
+
+@pytest.mark.parametrize("separador", ["\r\n", "\n"], ids=["crlf", "lf"])
+def test_fim_de_linha_nao_altera_o_resultado(
+    dados_vna_com_conteudo, separador
+):
+    """CSV com CRLF (como o VNA exporta) ou LF gera o mesmo resultado."""
+    # splitlines() mantém a linha vazia final; o separador fecha o arquivo
+    linhas = _conteudo_exemplo().decode("utf-8").splitlines()
+    conteudo = (separador.join(linhas) + separador).encode("utf-8")
+    dados_vna = dados_vna_com_conteudo(conteudo)
+    metadados = dados_vna.processar()
+    assert metadados.espessura_amostra == 2.3
+    assert metadados.nome_banda == "Banda X"
+    with open(dados_vna.caminho_arquivo_txt, encoding="utf-8") as arquivo:
+        linhas_txt = arquivo.readlines()
+    assert len(linhas_txt) == 1601
+    assert linhas_txt[-1].startswith("12.4000")
