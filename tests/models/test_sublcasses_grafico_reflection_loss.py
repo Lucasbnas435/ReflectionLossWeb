@@ -67,7 +67,7 @@ def _figura_variavel(sample_txt, inicio, fim, passo):
         fim=fim,
         passo=passo,
     )
-    fig, _ = grafico._criar_figura_curvas(
+    fig = grafico._criar_figura_curvas(
         grafico._ler_dados_arquivo_txt(), grafico._espessuras()
     )
     return fig.axes[0]

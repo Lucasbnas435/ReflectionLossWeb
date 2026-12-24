@@ -39,7 +39,7 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
         )
 
     def gerar_png(self) -> bytes:
-        fig, _ = self._criar_figura_curvas(
+        fig = self._criar_figura_curvas(
             self._ler_dados_arquivo_txt(), self._espessuras()
         )
         return self._figura_em_png(fig)

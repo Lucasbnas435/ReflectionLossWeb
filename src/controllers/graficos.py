@@ -7,7 +7,6 @@ gravado em disco.
 """
 
 import io
-import logging
 
 from flask import (
     Blueprint,
@@ -36,8 +35,6 @@ from src.utils.validacao import (
     validar_faixa,
     validar_faixa_variavel,
 )
-
-logger = logging.getLogger(__name__)
 
 graficos_bp = Blueprint("graficos", __name__, url_prefix="/grafico")
 

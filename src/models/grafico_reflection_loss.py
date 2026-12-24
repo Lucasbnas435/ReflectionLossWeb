@@ -1,4 +1,3 @@
-import logging
 import math
 from abc import ABC
 
@@ -8,8 +7,6 @@ from matplotlib.figure import Figure
 
 from src.models.grafico import TAMANHO_FIGURA, ArquivoDownload, Grafico
 from src.utils.unidades import fator_frequencia_hz
-
-logger = logging.getLogger(__name__)
 
 C = 2.998e8  # [m/s] velocidade da luz no vácuo
 Z0 = 50  # [ohm] impedância de referência (cancela-se no cálculo da RL)
@@ -68,14 +65,8 @@ class GraficoReflectionLoss(Grafico, ABC):
 
     def _criar_figura_curvas(
         self, dados: np.ndarray, espessuras: list[float]
-    ) -> tuple[Figure, float]:
-        """
-        Cria a figura com uma curva de RL por espessura.
-
-        Returns:
-            tuple[Figure, float]: A figura e a espessura cuja curva atinge a
-                menor RL.
-        """
+    ) -> Figure:
+        """Cria a figura com uma curva de RL por espessura."""
         muitas_curvas = len(espessuras) > MAXIMO_CURVAS_LEGENDA_INTERNA
         fig = Figure(
             figsize=TAMANHO_FIGURA,
@@ -91,13 +82,8 @@ class GraficoReflectionLoss(Grafico, ABC):
             else [None] * len(espessuras)
         )
 
-        menor_rl_global = float("inf")
-        espessura_menor_rl = float("inf")
         for espessura, cor in zip(espessuras, cores, strict=True):
             frequencias, rl = self._calcular_rl(dados, espessura)
-            if rl.min() < menor_rl_global:
-                menor_rl_global = rl.min()
-                espessura_menor_rl = espessura
             ax.plot(frequencias, rl, label=str(espessura), color=cor)
 
         if muitas_curvas:
@@ -114,7 +100,7 @@ class GraficoReflectionLoss(Grafico, ABC):
         ax.set_xlabel(self._rotulo_frequencia())
         ax.set_ylabel("Perda por Reflexão (dB)")
         ax.set_title(f"Arquivo: {self._nome_arquivo_csv}")
-        return fig, espessura_menor_rl
+        return fig
 
     def _texto_curva(self, frequencias: np.ndarray, rl: np.ndarray) -> str:
         """Conteúdo do .txt de download com uma curva de RL."""
@@ -127,7 +113,7 @@ class GraficoReflectionLoss(Grafico, ABC):
 
     def _png_espessura_unica(self, espessura_amostra: float) -> bytes:
         """PNG com a curva de RL de uma única espessura."""
-        fig, _ = self._criar_figura_curvas(
+        fig = self._criar_figura_curvas(
             self._ler_dados_arquivo_txt(), [espessura_amostra]
         )
         return self._figura_em_png(fig)
