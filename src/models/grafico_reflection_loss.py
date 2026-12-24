@@ -1,8 +1,10 @@
 import logging
+import math
 from abc import ABC
 from typing import Any
 
 import numpy as np
+from matplotlib import colormaps
 from matplotlib.figure import Figure
 
 from src.interfaces.grafico import TAMANHO_FIGURA, Grafico
@@ -13,6 +15,7 @@ logger = logging.getLogger(__name__)
 
 C = 2.998e8  # [m/s] velocidade da luz no vácuo
 Z0 = 50  # [ohm] impedância de referência (cancela-se no cálculo da RL)
+MAXIMO_CURVAS_LEGENDA_INTERNA = 10
 
 
 class GraficoReflectionLoss(Grafico, ABC):
@@ -75,19 +78,41 @@ class GraficoReflectionLoss(Grafico, ABC):
             tuple[Figure, float]: A figura e a espessura cuja curva atinge a
                 menor RL.
         """
-        fig = Figure(figsize=TAMANHO_FIGURA)
+        muitas_curvas = len(espessuras) > MAXIMO_CURVAS_LEGENDA_INTERNA
+        fig = Figure(
+            figsize=TAMANHO_FIGURA,
+            layout="constrained" if muitas_curvas else None,
+        )
         ax = fig.subplots()
+
+        # Até 10 curvas, cores padrão do Matplotlib; acima disso as cores se
+        # repetiriam, então usa um degradê (da menor para a maior espessura)
+        cores = (
+            colormaps["viridis"](np.linspace(0, 0.95, len(espessuras)))
+            if muitas_curvas
+            else [None] * len(espessuras)
+        )
 
         menor_rl_global = float("inf")
         espessura_menor_rl = float("inf")
-        for espessura in espessuras:
+        for espessura, cor in zip(espessuras, cores):
             frequencias, rl = self._calcular_rl(dados, espessura)
             if rl.min() < menor_rl_global:
                 menor_rl_global = rl.min()
                 espessura_menor_rl = espessura
-            ax.plot(frequencias, rl, label=str(espessura))
+            ax.plot(frequencias, rl, label=str(espessura), color=cor)
 
-        ax.legend(title="Espessura (mm)")
+        if muitas_curvas:
+            # Legenda em colunas fora da área do gráfico, para não ser cortada
+            ax.legend(
+                title="Espessura (mm)",
+                loc="upper left",
+                bbox_to_anchor=(1.01, 1),
+                ncol=math.ceil(len(espessuras) / 17),
+                fontsize="small",
+            )
+        else:
+            ax.legend(title="Espessura (mm)")
         ax.set_xlabel(self._rotulo_frequencia())
         ax.set_ylabel("Perda por Reflexão (dB)")
         ax.set_title(f"Arquivo: {self._nome_arquivo_csv}")

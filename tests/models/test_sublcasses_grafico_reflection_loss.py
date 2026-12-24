@@ -77,3 +77,35 @@ class TestSubclassesGraficoReflectionLoss:
         )
         path_saida = grafico.baixar_dados_grafico()
         assert os.path.exists(path_saida)
+
+
+def _figura_variavel(sample_txt, inicio, fim, passo):
+    grafico = GraficoEspessuraVariavel(
+        nome_arquivo_csv="teste.csv",
+        caminho_arquivo_txt=sample_txt,
+        unidade_frequencia="GHz",
+        identificador_arquivo="cores",
+        inicio=inicio,
+        fim=fim,
+        passo=passo,
+    )
+    fig, _ = grafico._criar_figura_curvas(
+        grafico._ler_dados_arquivo_txt(), grafico._espessuras()
+    )
+    return fig.axes[0]
+
+
+def test_ate_dez_curvas_usa_cores_e_legenda_padrao(sample_txt):
+    import matplotlib as mpl
+
+    ax = _figura_variavel(sample_txt, 1, 10, 1)
+    cores_padrao = mpl.rcParams["axes.prop_cycle"].by_key()["color"]
+    assert [linha.get_color() for linha in ax.get_lines()] == cores_padrao[:10]
+    assert ax.get_legend()._ncols == 1
+
+
+def test_mais_de_dez_curvas_usa_degrade_e_legenda_em_colunas(sample_txt):
+    ax = _figura_variavel(sample_txt, 1, 20, 1)
+    cores = [tuple(linha.get_color()) for linha in ax.get_lines()]
+    assert len(set(cores)) == 20
+    assert ax.get_legend()._ncols == 2
