@@ -11,8 +11,11 @@
 
         <form method='POST' enctype='multipart/form-data'>
             {{form.hidden_tag()}}
-            {{form.file()}}
+            {{form.file(accept=".csv")}}
             {{form.submit()}}
+            {% for erro in form.file.errors %}
+                <p class="mensagem-erro" role="alert">{{ erro }}</p>
+            {% endfor %}
         </form>
 
         <h4>

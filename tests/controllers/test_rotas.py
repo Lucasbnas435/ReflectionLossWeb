@@ -81,6 +81,21 @@ def test_envio_invalido_mostra_erro(client, pasta_static, conteudo, mensagem):
     assert not any((pasta_static / "files" / "csv_enviado").iterdir())
 
 
+@pytest.mark.parametrize(
+    "dados, mensagem",
+    [
+        ({"file": (io.BytesIO(b"abc"), "medida.txt")}, "Formato inválido"),
+        ({}, "Selecione um arquivo .csv"),
+    ],
+)
+def test_envio_recusado_pelo_formulario_mostra_mensagem(client, dados, mensagem):
+    resposta = client.post(
+        "/enviar-arquivo", data=dados, content_type="multipart/form-data"
+    )
+    assert resposta.status_code == 200
+    assert mensagem in resposta.get_data(as_text=True)
+
+
 def test_envio_com_linha_de_dados_invalida(client, conteudo_csv_exemplo):
     conteudo = conteudo_csv_exemplo.replace(b"8.2052", b"x.2052")
     resposta = enviar_csv(client, conteudo)

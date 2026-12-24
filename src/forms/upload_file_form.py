@@ -6,10 +6,12 @@ from wtforms.validators import InputRequired
 
 class UploadFileForm(FlaskForm):
     file = FileField(
-        "File",
+        "Arquivo CSV do VNA",
         validators=[
-            InputRequired(),
-            FileAllowed(["csv"], "Por favor, envie um arquivo csv"),
+            InputRequired("Selecione um arquivo .csv para enviar."),
+            FileAllowed(
+                ["csv"], "Formato inválido: envie o arquivo .csv exportado pelo VNA."
+            ),
         ],
     )
     submit = SubmitField("Enviar arquivo")
