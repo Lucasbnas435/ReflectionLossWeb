@@ -50,5 +50,5 @@ class GraficoMuEpsilon(Grafico):
         cabecalho = f"F({self._unidade_frequencia})\te'\te''\tmu'\tmu''\n"
         return ArquivoDownload(
             conteudo=(cabecalho + "".join(linhas)).encode("utf-8"),
-            nome=f"mu_epsilon_{self._identificador_arquivo}.txt",
+            nome=f"{self._prefixo_download()}_mu_epsilon.txt",
         )

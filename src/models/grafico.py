@@ -2,9 +2,11 @@ import io
 import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 from matplotlib.figure import Figure
+from werkzeug.utils import secure_filename
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +63,16 @@ class Grafico(ABC):
         """
         logger.info("Lendo dados do arquivo %s.", self._caminho_arquivo_txt)
         return np.loadtxt(self._caminho_arquivo_txt, ndmin=2)
+
+    def _prefixo_download(self) -> str:
+        """
+        Prefixo dos arquivos baixados, a partir do nome do CSV enviado
+        (ex.: "Amostra 1.csv" -> "Amostra_1"), para o usuário reconhecê-los.
+        """
+        nome = Path(self._nome_arquivo_csv).name
+        if nome.lower().endswith(".csv"):
+            nome = nome[: -len(".csv")]
+        return secure_filename(nome) or "amostra"
 
     def _rotulo_frequencia(self) -> str:
         return f"Frequência ({self._unidade_frequencia})"

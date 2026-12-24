@@ -187,6 +187,7 @@ def test_grafico_variavel_mostra_espessura_de_menor_rl(client_com_arquivo):
 
 def test_baixar_mu_epsilon(client_com_arquivo):
     resposta = client_com_arquivo.get("/grafico/mu-epsilon/baixar-dados")
+    assert "amostra_mu_epsilon.txt" in resposta.headers["Content-Disposition"]
     linhas = resposta.get_data(as_text=True).splitlines()
     assert linhas[0] == "F(GHz)\te'\te''\tmu'\tmu''"
     assert linhas[1] == "8.2000\t3.8805\t0.1022\t1.0293\t0.0095"
@@ -195,7 +196,7 @@ def test_baixar_mu_epsilon(client_com_arquivo):
 
 def test_baixar_espessura_fixa(client_com_arquivo):
     resposta = client_com_arquivo.get("/grafico/rl-espessura-fixa/baixar-dados")
-    assert "2.3_mm.txt" in resposta.headers["Content-Disposition"]
+    assert "amostra_rl_2.3mm.txt" in resposta.headers["Content-Disposition"]
     linhas = resposta.get_data(as_text=True).splitlines()
     assert linhas[0] == "Frequência(GHz)\tRL(dB)"
     assert linhas[1].startswith("8.200000\t-0.1389")
@@ -205,7 +206,7 @@ def test_baixar_espessura_dinamica(client_com_arquivo):
     resposta = client_com_arquivo.get(
         "/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=1.7"
     )
-    assert "1.7_mm.txt" in resposta.headers["Content-Disposition"]
+    assert "amostra_rl_1.7mm.txt" in resposta.headers["Content-Disposition"]
     assert len(resposta.get_data(as_text=True).splitlines()) == 1602
 
 
@@ -220,6 +221,7 @@ def test_zip_contem_apenas_a_faixa_pedida(client_com_arquivo):
     resposta = client_com_arquivo.get(
         "/grafico/rl-espessura-variavel/baixar-dados?inicio=1&fim=3&passo=1"
     )
+    assert "amostra_rl_1-3mm.zip" in resposta.headers["Content-Disposition"]
     arquivo_zip = zipfile.ZipFile(io.BytesIO(resposta.data))
     assert sorted(arquivo_zip.namelist()) == [
         "mm_1.0mm.txt",

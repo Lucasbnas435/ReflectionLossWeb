@@ -76,6 +76,9 @@ class GraficoEspessuraVariavel(GraficoReflectionLoss):
             conteudo=criar_zip(
                 {nome: texto.encode("utf-8") for nome, texto in arquivos.items()}
             ),
-            nome=f"{self._identificador_arquivo}.zip",
+            nome=(
+                f"{self._prefixo_download()}_rl_"
+                f"{self._inicio:g}-{self._fim:g}mm.zip"
+            ),
             mimetype="application/zip",
         )

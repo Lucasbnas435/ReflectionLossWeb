@@ -49,7 +49,7 @@ def test_gerar_download(sample_txt):
         identificador_arquivo="xyz789",
     )
     arquivo = grafico.gerar_download()
-    assert arquivo.nome == "mu_epsilon_xyz789.txt"
+    assert arquivo.nome == "teste_mu_epsilon.txt"
     conteudo = arquivo.conteudo.decode("utf-8")
     assert conteudo.splitlines()[0] == "F(GHz)\te'\te''\tmu'\tmu''"
     assert conteudo.splitlines()[1] == "8.0\t2.1\t0.3\t1.2\t0.2"

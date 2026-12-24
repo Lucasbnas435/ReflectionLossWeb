@@ -141,5 +141,5 @@ class GraficoReflectionLoss(Grafico, ABC):
         )
         return ArquivoDownload(
             conteudo=self._texto_curva(frequencias, rl).encode("utf-8"),
-            nome=f"{espessura_amostra}_mm.txt",
+            nome=f"{self._prefixo_download()}_rl_{espessura_amostra:g}mm.txt",
         )

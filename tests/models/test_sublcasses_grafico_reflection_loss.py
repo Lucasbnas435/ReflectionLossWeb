@@ -87,3 +87,23 @@ def test_mais_de_dez_curvas_usa_degrade_e_legenda_em_colunas(sample_txt):
     cores = [tuple(linha.get_color()) for linha in ax.get_lines()]
     assert len(set(cores)) == 20
     assert ax.get_legend()._ncols == 2
+
+
+@pytest.mark.parametrize(
+    "nome_csv, esperado",
+    [
+        ("ferrocarbonila70.csv", "ferrocarbonila70_rl_2.5mm.txt"),
+        ("Amostra 1 (final).csv", "Amostra_1_final_rl_2.5mm.txt"),
+        ("../../etc.csv", "etc_rl_2.5mm.txt"),
+        (".csv", "amostra_rl_2.5mm.txt"),
+    ],
+)
+def test_nome_do_download_usa_o_nome_do_csv(sample_txt, nome_csv, esperado):
+    grafico = GraficoEspessuraFixa(
+        nome_arquivo_csv=nome_csv,
+        caminho_arquivo_txt=sample_txt,
+        unidade_frequencia="GHz",
+        identificador_arquivo="id",
+        espessura_amostra=2.5,
+    )
+    assert grafico.gerar_download().nome == esperado
