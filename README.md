@@ -273,7 +273,7 @@ Upload it and compare with the expected results:
 | Information | – | Cutoff frequency 6.56001 GHz, sample holder length 9.7 mm, distance to sample 0.0 mm, thickness 2.3 mm, IFBW 300.0 Hz, power 0.0 dBm, band "Banda X" |
 | μ and ε | – | ε' around 3.9 and ε'' around 0.1; μ' around 1.0 and μ'' close to 0 |
 | RL – fixed thickness | 2.3 mm (from the file) | Minimum RL of about −0.79 dB at 10.83 GHz |
-| RL – variable thickness | 1 to 5 mm, step 0.5 mm | 9 curves; lowest RL with **3.5 mm** (about −1.85 dB at 10.83 GHz) |
+| RL – variable thickness | 1 to 5 mm, step 1 mm (suggested values) | 5 curves; lowest RL with **4 mm** (about −1.75 dB at 10.83 GHz) |
 | RL – dynamic thickness | minimum 1 mm, maximum 5 mm | The valley deepens up to about 3.5 mm and becomes shallower after that |
 
 This sample has low losses (small ε'' and μ''), so its RL stays above −2 dB

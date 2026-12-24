@@ -281,7 +281,7 @@ Envie o arquivo e compare com os resultados esperados:
 | Informações | – | Frequência de corte 6.56001 GHz, comprimento do suporte 9.7 mm, distância da amostra 0.0 mm, espessura 2.3 mm, IFBW 300.0 Hz, potência 0.0 dBm, banda "Banda X" |
 | μ e ε | – | ε' em torno de 3,9 e ε'' em torno de 0,1; μ' em torno de 1,0 e μ'' próximo de 0 |
 | RL – espessura fixa | 2,3 mm (do arquivo) | RL mínima de cerca de −0,79 dB em 10,83 GHz |
-| RL – espessura variável | 1 a 5 mm, variação de 0,5 mm | 9 curvas; menor RL com **3,5 mm** (cerca de −1,85 dB em 10,83 GHz) |
+| RL – espessura variável | 1 a 5 mm, variação de 1 mm (valores sugeridos) | 5 curvas; menor RL com **4 mm** (cerca de −1,75 dB em 10,83 GHz) |
 | RL – espessura dinâmica | mínima 1 mm, máxima 5 mm | O vale se aprofunda até cerca de 3,5 mm e fica mais raso depois disso |
 
 Esta amostra tem baixas perdas (ε'' e μ'' pequenos), por isso sua RL fica

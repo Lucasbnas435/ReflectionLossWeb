@@ -69,7 +69,7 @@ def test_informacoes_tem_campos_com_rotulos_e_limites(client_com_arquivo):
     html = client_com_arquivo.get("/informacoes").get_data(as_text=True)
     assert '<label for="variavel-inicio">' in html
     assert (
-        'name="passo" step="0.001" min="0.001" max="100" value="0.5"' in html
+        'name="passo" step="0.001" min="0.001" max="100" value="1"' in html
     )
     assert (
         'name="fim_slider" step="0.001" min="0.001" max="100" value="5"'
