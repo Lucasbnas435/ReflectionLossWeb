@@ -295,7 +295,7 @@ TAB and padded with spaces, so the header lines up with the values in any text
 editor, while spreadsheets, Origin and NumPy still read one value per column.
 
 Downloaded files are named after the uploaded file (for example, `sample.csv`
-→ `sample_rl_2.3mm.txt`). When the uploaded name is empty, `sample` is used.
+→ `sample_rl_2.3_mm.txt`). When the uploaded name is empty, `sample` is used.
 
 **μ and ε** – `<file>_mu_epsilon.txt` (values exactly as measured by the VNA):
 
@@ -305,7 +305,7 @@ Downloaded files are named after the uploaded file (for example, `sample.csv`
          8.2026          3.8779          0.1004          1.0388          0.0136
 ```
 
-**RL, fixed or dynamic thickness** – `<file>_rl_<thickness>mm.txt`:
+**RL, fixed or dynamic thickness** – `<file>_rl_<thickness>_mm.txt`:
 
 ```text
  Frequency(GHz)          RL(dB)
@@ -313,7 +313,7 @@ Downloaded files are named after the uploaded file (for example, `sample.csv`
        8.202600       -0.175641
 ```
 
-**RL, variable thickness** – `<file>_rl_<start>-<end>mm.zip` containing one `<thickness>_mm.txt`
+**RL, variable thickness** – `<file>_rl_<start>-<end>_mm.zip` containing one `<thickness>_mm.txt`
 file per thickness (same format as above) and `all_curves.txt` with all curves:
 
 ```text

@@ -220,7 +220,7 @@ def test_download_mu_epsilon(client_with_file):
 
 def test_download_fixed_thickness(client_with_file):
     response = client_with_file.get("/graph/rl-fixed-thickness/download")
-    assert "sample_rl_2.3mm.txt" in response.headers["Content-Disposition"]
+    assert "sample_rl_2.3_mm.txt" in response.headers["Content-Disposition"]
     lines = response.get_data(as_text=True).splitlines()
     assert _cells(lines[0]) == ["Frequency(GHz)", "RL(dB)"]
     assert _cells(lines[1])[0] == "8.200000"
@@ -231,7 +231,7 @@ def test_download_dynamic_thickness(client_with_file):
     response = client_with_file.get(
         "/graph/rl-dynamic-thickness/download?thickness=1.7"
     )
-    assert "sample_rl_1.7mm.txt" in response.headers["Content-Disposition"]
+    assert "sample_rl_1.7_mm.txt" in response.headers["Content-Disposition"]
     assert len(response.get_data(as_text=True).splitlines()) == 1602
 
 
@@ -246,7 +246,7 @@ def test_zip_contains_only_the_requested_range(client_with_file):
     response = client_with_file.get(
         "/graph/rl-variable-thickness/download?start=1&end=3&step=1"
     )
-    assert "sample_rl_1-3mm.zip" in response.headers["Content-Disposition"]
+    assert "sample_rl_1-3_mm.zip" in response.headers["Content-Disposition"]
     zip_file = zipfile.ZipFile(io.BytesIO(response.data))
     assert sorted(zip_file.namelist()) == [
         "1.0_mm.txt",

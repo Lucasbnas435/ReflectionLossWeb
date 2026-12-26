@@ -145,5 +145,5 @@ class ReflectionLossGraph(Graph, ABC):
         frequencies, rl = self._calculate_rl(self._read_txt_data(), thickness)
         return DownloadFile(
             content=self._curve_text(frequencies, rl).encode("utf-8"),
-            name=f"{self._download_prefix()}_rl_{thickness:g}mm.txt",
+            name=f"{self._download_prefix()}_rl_{thickness:g}_mm.txt",
         )

@@ -89,7 +89,7 @@ class VariableThicknessGraph(ReflectionLossGraph):
             ),
             name=(
                 f"{self._download_prefix()}_rl_"
-                f"{self._start:g}-{self._end:g}mm.zip"
+                f"{self._start:g}-{self._end:g}_mm.zip"
             ),
             mimetype="application/zip",
         )

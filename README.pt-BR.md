@@ -303,7 +303,7 @@ valores em qualquer editor de texto, e planilhas, Origin e NumPy continuam lendo
 um valor por coluna.
 
 Os arquivos baixados recebem o nome do arquivo enviado (por exemplo,
-`amostra.csv` → `amostra_rl_2.3mm.txt`). Quando o nome enviado é vazio, usa-se
+`amostra.csv` → `amostra_rl_2.3_mm.txt`). Quando o nome enviado é vazio, usa-se
 `sample`.
 
 **μ e ε** – `<arquivo>_mu_epsilon.txt` (valores exatamente como medidos pelo VNA):
@@ -314,7 +314,7 @@ Os arquivos baixados recebem o nome do arquivo enviado (por exemplo,
          8.2026          3.8779          0.1004          1.0388          0.0136
 ```
 
-**RL, espessura fixa ou dinâmica** – `<arquivo>_rl_<espessura>mm.txt`:
+**RL, espessura fixa ou dinâmica** – `<arquivo>_rl_<espessura>_mm.txt`:
 
 ```text
  Frequency(GHz)          RL(dB)
@@ -322,7 +322,7 @@ Os arquivos baixados recebem o nome do arquivo enviado (por exemplo,
        8.202600       -0.175641
 ```
 
-**RL, espessura variável** – `<arquivo>_rl_<inicial>-<final>mm.zip` com um arquivo `<espessura>_mm.txt`
+**RL, espessura variável** – `<arquivo>_rl_<inicial>-<final>_mm.zip` com um arquivo `<espessura>_mm.txt`
 por espessura (mesmo formato acima) e o `all_curves.txt` com todas as curvas:
 
 ```text
