@@ -70,7 +70,7 @@ class VariableThicknessGraph(ReflectionLossGraph):
         for thickness in thicknesses:
             frequencies, rl = self._calculate_rl(data, thickness)
             rl_curves.append(rl)
-            files[f"mm_{thickness}mm.txt"] = self._curve_text(frequencies, rl)
+            files[f"{thickness}_mm.txt"] = self._curve_text(frequencies, rl)
 
         header = [f"Frequency({self._frequency_unit})"] + [
             f"{thickness}mm" for thickness in thicknesses

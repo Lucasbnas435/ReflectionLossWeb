@@ -322,7 +322,7 @@ Os arquivos baixados recebem o nome do arquivo enviado (por exemplo,
        8.202600       -0.175641
 ```
 
-**RL, espessura variável** – `<arquivo>_rl_<inicial>-<final>mm.zip` com um arquivo `mm_<espessura>mm.txt`
+**RL, espessura variável** – `<arquivo>_rl_<inicial>-<final>mm.zip` com um arquivo `<espessura>_mm.txt`
 por espessura (mesmo formato acima) e o `all_curves.txt` com todas as curvas:
 
 ```text

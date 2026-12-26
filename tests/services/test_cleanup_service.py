@@ -23,8 +23,8 @@ def test_removes_only_old_files(static_folder):
 
     old_folder = static_folder / "data" / "old_folder"
     old_folder.mkdir()
-    (old_folder / "mm_1.0mm.txt").write_text("x")
-    _age(old_folder / "mm_1.0mm.txt", 2 * 3600)
+    (old_folder / "1.0_mm.txt").write_text("x")
+    _age(old_folder / "1.0_mm.txt", 2 * 3600)
     _age(old_folder, 2 * 3600)
 
     removed = remove_old_files(max_age_seconds=3600)
@@ -40,7 +40,7 @@ def test_folder_with_a_recent_file_is_kept(static_folder):
     ensure_folders()
     folder = static_folder / "data" / "in_use"
     folder.mkdir()
-    (folder / "mm_1.0mm.txt").write_text("x")
+    (folder / "1.0_mm.txt").write_text("x")
     _age(folder, 2 * 3600)
 
     assert remove_old_files(max_age_seconds=3600) == 0

@@ -249,10 +249,10 @@ def test_zip_contains_only_the_requested_range(client_with_file):
     assert "sample_rl_1-3mm.zip" in response.headers["Content-Disposition"]
     zip_file = zipfile.ZipFile(io.BytesIO(response.data))
     assert sorted(zip_file.namelist()) == [
+        "1.0_mm.txt",
+        "2.0_mm.txt",
+        "3.0_mm.txt",
         "all_curves.txt",
-        "mm_1.0mm.txt",
-        "mm_2.0mm.txt",
-        "mm_3.0mm.txt",
     ]
     all_curves = zip_file.read("all_curves.txt").decode("utf-8").splitlines()
     assert _cells(all_curves[0]) == [

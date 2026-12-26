@@ -313,7 +313,7 @@ Downloaded files are named after the uploaded file (for example, `sample.csv`
        8.202600       -0.175641
 ```
 
-**RL, variable thickness** – `<file>_rl_<start>-<end>mm.zip` containing one `mm_<thickness>mm.txt`
+**RL, variable thickness** – `<file>_rl_<start>-<end>mm.zip` containing one `<thickness>_mm.txt`
 file per thickness (same format as above) and `all_curves.txt` with all curves:
 
 ```text
