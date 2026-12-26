@@ -1,4 +1,5 @@
 import io
+import os
 import re
 import zipfile
 
@@ -451,3 +452,18 @@ def test_paginas_oferecem_srcset(client_com_arquivo):
     assert srcset.count("escala=") == 2
     assert srcset.endswith(" 1.5x")
     assert "inicio=1.0" in srcset
+
+
+def test_env_lido_da_raiz_do_projeto(monkeypatch, tmp_path, pasta_static):
+    """O .env da raiz é lido mesmo com outro diretório de trabalho."""
+    import src.app as modulo_app
+
+    (tmp_path / "projeto").mkdir()
+    (tmp_path / "projeto" / ".env").write_text("VARIAVEL_TESTE_ENV=lida\n")
+    (tmp_path / "outro").mkdir()
+    monkeypatch.chdir(tmp_path / "outro")
+    monkeypatch.delenv("VARIAVEL_TESTE_ENV", raising=False)
+    monkeypatch.setattr(modulo_app, "PASTA_PROJETO", tmp_path / "projeto")
+    modulo_app.create_app({"SECRET_KEY": "x"})
+    assert os.environ["VARIAVEL_TESTE_ENV"] == "lida"
+    monkeypatch.delenv("VARIAVEL_TESTE_ENV")

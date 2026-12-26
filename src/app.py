@@ -17,7 +17,7 @@ from flask_wtf.csrf import CSRFProtect
 
 from src.controllers import register_controllers
 from src.controllers.erros import registrar_tratadores_erro
-from src.utils.caminhos import garantir_pastas, pasta_static
+from src.utils.caminhos import PASTA_PROJETO, garantir_pastas, pasta_static
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +50,8 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
     Args:
         config: Configurações que sobrescrevem as padrões (usado nos testes).
     """
-    load_dotenv()
+    # Sempre o .env da raiz do projeto, qualquer que seja o diretório atual
+    load_dotenv(PASTA_PROJETO / ".env")
     logging.basicConfig(
         level=os.getenv("LOG_LEVEL", "INFO"),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
