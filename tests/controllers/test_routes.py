@@ -167,6 +167,11 @@ def test_expired_file_redirects_to_upload(client_with_file, static_folder):
     assert "has expired" in response.get_data(as_text=True)
 
 
+def _cells(line: str) -> list[str]:
+    """Cells of a line of a downloaded file (TAB-separated, padded)."""
+    return [cell.strip() for cell in line.split("\t")]
+
+
 # --- Graphs and downloads ---------------------------------------------------
 
 
@@ -202,8 +207,14 @@ def test_download_mu_epsilon(client_with_file):
     response = client_with_file.get("/graph/mu-epsilon/download")
     assert "sample_mu_epsilon.txt" in response.headers["Content-Disposition"]
     lines = response.get_data(as_text=True).splitlines()
-    assert lines[0] == "F(GHz)\te'\te''\tmu'\tmu''"
-    assert lines[1] == "8.2000\t3.8805\t0.1022\t1.0293\t0.0095"
+    assert _cells(lines[0]) == ["Frequency(GHz)", "e'", "e''", "mu'", "mu''"]
+    assert _cells(lines[1]) == [
+        "8.2000",
+        "3.8805",
+        "0.1022",
+        "1.0293",
+        "0.0095",
+    ]
     assert len(lines) == 1602
 
 
@@ -211,8 +222,9 @@ def test_download_fixed_thickness(client_with_file):
     response = client_with_file.get("/graph/rl-fixed-thickness/download")
     assert "sample_rl_2.3mm.txt" in response.headers["Content-Disposition"]
     lines = response.get_data(as_text=True).splitlines()
-    assert lines[0] == "Frequência(GHz)\tRL(dB)"
-    assert lines[1].startswith("8.200000\t-0.1389")
+    assert _cells(lines[0]) == ["Frequency(GHz)", "RL(dB)"]
+    assert _cells(lines[1])[0] == "8.200000"
+    assert _cells(lines[1])[1].startswith("-0.1389")
 
 
 def test_download_dynamic_thickness(client_with_file):
@@ -243,8 +255,13 @@ def test_zip_contains_only_the_requested_range(client_with_file):
         "mm_3.0mm.txt",
     ]
     all_curves = zip_file.read("all_curves.txt").decode("utf-8").splitlines()
-    assert all_curves[0] == "Freq(GHz)\t1.0mm\t2.0mm\t3.0mm"
-    assert len(all_curves[1].split("\t")) == 4
+    assert _cells(all_curves[0]) == [
+        "Frequency(GHz)",
+        "1.0mm",
+        "2.0mm",
+        "3.0mm",
+    ]
+    assert len(_cells(all_curves[1])) == 4
 
 
 @pytest.mark.parametrize(

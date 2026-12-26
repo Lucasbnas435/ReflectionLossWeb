@@ -80,7 +80,7 @@ software and, in a few clicks:
 | RL – fixed thickness | RL curve for the thickness recorded in the VNA file. |
 | RL – variable thickness | One RL curve per thickness, from a start to an end thickness (both included) with a given step, highlighting the thickness with the lowest RL. |
 | RL – dynamic thickness | RL curve for a thickness selected with a slider within a chosen range; the graph is updated without reloading the page. |
-| Data download | `.txt` files (TAB-separated) for every graph; the variable-thickness graph is downloaded as a `.zip` with one file per thickness plus a combined file. |
+| Data download | `.txt` files laid out as aligned tables (TAB-separated) for every graph; the variable-thickness graph is downloaded as a `.zip` with one file per thickness plus a combined file. |
 | Example file | A real VNA file can be downloaded from the upload page. |
 | Languages | The site opens in English; the **EN \| PT** button in the header switches to Portuguese, and the choice is saved in the browser. Pages, messages and the texts inside the graphs follow the chosen language. |
 | About page | Presents the project, how RL is calculated, the academic context and the authors. |
@@ -290,7 +290,9 @@ carbonyl iron case study in the paper, which reaches about −15 dB (see
 
 ## Downloaded files
 
-All files are UTF-8 text with TAB-separated columns.
+All files are UTF-8 text laid out as a table: the columns are separated by
+TAB and padded with spaces, so the header lines up with the values in any text
+editor, while spreadsheets, Origin and NumPy still read one value per column.
 
 Downloaded files are named after the uploaded file (for example, `sample.csv`
 → `sample_rl_2.3mm.txt`). When the uploaded name is empty, `sample` is used.
@@ -298,26 +300,26 @@ Downloaded files are named after the uploaded file (for example, `sample.csv`
 **μ and ε** – `<file>_mu_epsilon.txt` (values exactly as measured by the VNA):
 
 ```text
-F(GHz)	e'	e''	mu'	mu''
-8.2000	3.8805	0.1022	1.0293	0.0095
-8.2026	3.8779	0.1004	1.0388	0.0136
+ Frequency(GHz)              e'             e''             mu'            mu''
+         8.2000          3.8805          0.1022          1.0293          0.0095
+         8.2026          3.8779          0.1004          1.0388          0.0136
 ```
 
 **RL, fixed or dynamic thickness** – `<file>_rl_<thickness>mm.txt`:
 
 ```text
-Frequência(GHz)	RL(dB)
-8.200000	-0.138910
-8.202600	-0.175641
+ Frequency(GHz)          RL(dB)
+       8.200000       -0.138910
+       8.202600       -0.175641
 ```
 
 **RL, variable thickness** – `<file>_rl_<start>-<end>mm.zip` containing one `mm_<thickness>mm.txt`
 file per thickness (same format as above) and `all_curves.txt` with all curves:
 
 ```text
-Freq(GHz)	1.0mm	2.0mm	3.0mm
-8.200000	-0.033141	-0.101860	-0.283081
-8.202600	-0.046006	-0.131774	-0.340373
+ Frequency(GHz)           1.0mm           2.0mm           3.0mm
+       8.200000       -0.033141       -0.101860       -0.283081
+       8.202600       -0.046006       -0.131774       -0.340373
 ```
 
 ## Getting started
@@ -720,8 +722,8 @@ same MVC layers; names and URLs were later translated to English:
   header button, which also saves it in the `lang` cookie), then from that
   cookie, and defaults to English. Graph images are rendered in the request's
   language; the slider script receives its texts translated through `data-`
-  attributes. Downloaded files keep their column headers and numbers use a
-  dot in both languages. The band is stored as a code (`X`, `Ku`…) and named
+  attributes. Downloaded files use the same English column headers and
+  file names in both languages, and numbers use a dot. The band is stored as a code (`X`, `Ku`…) and named
   when displayed, so switching languages after an upload also works.
 
 - **Application factory:** `create_app()` configures logging, the secret key,
@@ -776,8 +778,8 @@ same MVC layers; names and URLs were later translated to English:
   absorbers are not simulated.
 - Uploaded data is temporary (24 hours by default) and is not tied to user
   accounts.
-- The interface is available in English and Portuguese; downloaded files keep
-  their (Portuguese) column headers in both languages.
+- The interface is available in English and Portuguese; downloaded files use
+  English column headers in both languages.
 
 ## Documentation
 

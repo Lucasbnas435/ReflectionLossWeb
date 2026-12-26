@@ -7,6 +7,7 @@ from src.models.graph import (
     DownloadFile,
     Graph,
 )
+from src.utils.text_table import format_table
 
 
 class MuEpsilonGraph(Graph):
@@ -52,16 +53,17 @@ class MuEpsilonGraph(Graph):
 
     def generate_download(self) -> DownloadFile:
         with open(self._txt_path, encoding="utf-8") as original_txt:
-            # Keeps the values as exported by the VNA, TAB-separated
-            lines = [
-                "\t".join(line.split()) + "\n"
-                for line in original_txt
-                if line.strip()
-            ]
+            # Keeps the values as exported by the VNA
+            rows = [line.split() for line in original_txt if line.strip()]
 
-        # Header of the downloaded file
-        header = f"F({self._frequency_unit})\te'\te''\tmu'\tmu''\n"
+        header = [
+            f"Frequency({self._frequency_unit})",
+            "e'",
+            "e''",
+            "mu'",
+            "mu''",
+        ]
         return DownloadFile(
-            content=(header + "".join(lines)).encode("utf-8"),
+            content=format_table(header, rows).encode("utf-8"),
             name=f"{self._download_prefix()}_mu_epsilon.txt",
         )

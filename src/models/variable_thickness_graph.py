@@ -1,6 +1,7 @@
 from src.models.graph import DownloadFile
 from src.models.reflection_loss_graph import ReflectionLossGraph
 from src.services.zip_service import create_zip
+from src.utils.text_table import format_table
 from src.utils.thicknesses import generate_thicknesses
 
 
@@ -71,15 +72,16 @@ class VariableThicknessGraph(ReflectionLossGraph):
             rl_curves.append(rl)
             files[f"mm_{thickness}mm.txt"] = self._curve_text(frequencies, rl)
 
-        header = f"Freq({self._frequency_unit})" + "".join(
-            f"\t{thickness}mm" for thickness in thicknesses
-        )
-        lines = [header]
-        lines += [
-            "\t".join(f"{value:.6f}" for value in row)
-            for row in zip(frequencies, *rl_curves, strict=True)
+        header = [f"Frequency({self._frequency_unit})"] + [
+            f"{thickness}mm" for thickness in thicknesses
         ]
-        files["all_curves.txt"] = "\n".join(lines) + "\n"
+        files["all_curves.txt"] = format_table(
+            header,
+            (
+                [f"{value:.6f}" for value in row]
+                for row in zip(frequencies, *rl_curves, strict=True)
+            ),
+        )
 
         return DownloadFile(
             content=create_zip(

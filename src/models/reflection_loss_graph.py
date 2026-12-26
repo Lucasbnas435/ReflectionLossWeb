@@ -21,6 +21,7 @@ from src.models.graph import (
     DownloadFile,
     Graph,
 )
+from src.utils.text_table import format_table
 from src.utils.units import frequency_factor_hz
 
 C = 2.998e8  # [m/s] speed of light in vacuum
@@ -126,13 +127,13 @@ class ReflectionLossGraph(Graph, ABC):
 
     def _curve_text(self, frequencies: Matrix, rl: Matrix) -> str:
         """Content of the download .txt with one RL curve."""
-        # The download headers keep their original (Portuguese) wording
-        lines = [f"Frequência({self._frequency_unit})\tRL(dB)"]
-        lines += [
-            f"{frequency:.6f}\t{rl_value:.6f}"
-            for frequency, rl_value in zip(frequencies, rl, strict=True)
-        ]
-        return "\n".join(lines)
+        return format_table(
+            [f"Frequency({self._frequency_unit})", "RL(dB)"],
+            (
+                [f"{frequency:.6f}", f"{rl_value:.6f}"]
+                for frequency, rl_value in zip(frequencies, rl, strict=True)
+            ),
+        )
 
     def _single_thickness_png(self, thickness: float, scale: float) -> bytes:
         """PNG with the RL curve of a single thickness."""

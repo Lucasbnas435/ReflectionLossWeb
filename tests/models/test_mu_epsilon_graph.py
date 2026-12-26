@@ -51,5 +51,18 @@ def test_generate_download(sample_txt):
     file = graph.generate_download()
     assert file.name == "test_mu_epsilon.txt"
     content = file.content.decode("utf-8")
-    assert content.splitlines()[0] == "F(GHz)\te'\te''\tmu'\tmu''"
-    assert content.splitlines()[1] == "8.0\t2.1\t0.3\t1.2\t0.2"
+    lines = [line.split("\t") for line in content.splitlines()]
+    assert [cell.strip() for cell in lines[0]] == [
+        "Frequency(GHz)",
+        "e'",
+        "e''",
+        "mu'",
+        "mu''",
+    ]
+    assert [cell.strip() for cell in lines[1]] == [
+        "8.0",
+        "2.1",
+        "0.3",
+        "1.2",
+        "0.2",
+    ]

@@ -82,7 +82,7 @@ e, em poucos cliques:
 | RL – espessura fixa | Curva de RL para a espessura registrada no arquivo do VNA. |
 | RL – espessura variável | Uma curva de RL por espessura, da espessura inicial à final (ambas incluídas) com uma variação definida, destacando a espessura de menor RL. |
 | RL – espessura dinâmica | Curva de RL para uma espessura escolhida em um slider, dentro de uma faixa definida; o gráfico é atualizado sem recarregar a página. |
-| Download dos dados | Arquivos `.txt` (separados por TAB) para todos os gráficos; o gráfico de espessura variável é baixado como `.zip`, com um arquivo por espessura e um arquivo com todas as curvas. |
+| Download dos dados | Arquivos `.txt` em forma de tabela alinhada (separados por TAB) para todos os gráficos; o gráfico de espessura variável é baixado como `.zip`, com um arquivo por espessura e um arquivo com todas as curvas. |
 | Arquivo de exemplo | Um arquivo real do VNA pode ser baixado na página de envio. |
 | Idiomas | O site abre em inglês; o botão **EN \| PT** no cabeçalho troca para o português, e a escolha fica salva no navegador. Páginas, mensagens e os textos dentro dos gráficos seguem o idioma escolhido. |
 | Página Sobre | Apresenta o projeto, como a RL é calculada, o contexto acadêmico e os autores. |
@@ -297,7 +297,10 @@ chega a cerca de −15 dB (veja [Validação](#validação)).
 
 ## Arquivos para download
 
-Todos os arquivos são texto UTF-8 com colunas separadas por TAB.
+Todos os arquivos são texto UTF-8 em forma de tabela: as colunas são separadas
+por TAB e completadas com espaços, então o cabeçalho fica alinhado com os
+valores em qualquer editor de texto, e planilhas, Origin e NumPy continuam lendo
+um valor por coluna.
 
 Os arquivos baixados recebem o nome do arquivo enviado (por exemplo,
 `amostra.csv` → `amostra_rl_2.3mm.txt`). Quando o nome enviado é vazio, usa-se
@@ -306,26 +309,26 @@ Os arquivos baixados recebem o nome do arquivo enviado (por exemplo,
 **μ e ε** – `<arquivo>_mu_epsilon.txt` (valores exatamente como medidos pelo VNA):
 
 ```text
-F(GHz)	e'	e''	mu'	mu''
-8.2000	3.8805	0.1022	1.0293	0.0095
-8.2026	3.8779	0.1004	1.0388	0.0136
+ Frequency(GHz)              e'             e''             mu'            mu''
+         8.2000          3.8805          0.1022          1.0293          0.0095
+         8.2026          3.8779          0.1004          1.0388          0.0136
 ```
 
 **RL, espessura fixa ou dinâmica** – `<arquivo>_rl_<espessura>mm.txt`:
 
 ```text
-Frequência(GHz)	RL(dB)
-8.200000	-0.138910
-8.202600	-0.175641
+ Frequency(GHz)          RL(dB)
+       8.200000       -0.138910
+       8.202600       -0.175641
 ```
 
 **RL, espessura variável** – `<arquivo>_rl_<inicial>-<final>mm.zip` com um arquivo `mm_<espessura>mm.txt`
 por espessura (mesmo formato acima) e o `all_curves.txt` com todas as curvas:
 
 ```text
-Freq(GHz)	1.0mm	2.0mm	3.0mm
-8.200000	-0.033141	-0.101860	-0.283081
-8.202600	-0.046006	-0.131774	-0.340373
+ Frequency(GHz)           1.0mm           2.0mm           3.0mm
+       8.200000       -0.033141       -0.101860       -0.283081
+       8.202600       -0.046006       -0.131774       -0.340373
 ```
 
 ## Primeiros passos
@@ -730,8 +733,8 @@ camadas MVC; depois, os nomes e as URLs foram traduzidos para o inglês:
   cabeçalho, que também o grava no cookie `lang`), depois desse cookie, e o
   padrão é o inglês. As imagens dos gráficos são geradas no idioma da
   requisição; o script do slider recebe seus textos traduzidos por atributos
-  `data-`. Os arquivos baixados mantêm os cabeçalhos das colunas, e os números
-  usam ponto nos dois idiomas. A banda é guardada como código (`X`, `Ku`…) e
+  `data-`. Os arquivos baixados usam os mesmos cabeçalhos e nomes em
+  inglês nos dois idiomas, e os números usam ponto. A banda é guardada como código (`X`, `Ku`…) e
   nomeada na exibição, então trocar de idioma depois do envio também funciona.
 
 - **Application factory:** `create_app()` configura o logging, a chave
@@ -787,7 +790,7 @@ camadas MVC; depois, os nomes e as URLs foram traduzidos para o inglês:
 - Os dados enviados são temporários (24 horas por padrão) e não estão
   vinculados a contas de usuário.
 - A interface está disponível em inglês e português; os arquivos baixados
-  mantêm os cabeçalhos das colunas (em português) nos dois idiomas.
+  usam cabeçalhos em inglês nos dois idiomas.
 
 ## Documentação
 
