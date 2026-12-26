@@ -292,8 +292,8 @@ carbonyl iron case study in the paper, which reaches about −15 dB (see
 
 All files are UTF-8 text with TAB-separated columns.
 
-Downloaded files are named after the uploaded file (for example, `amostra.csv`
-→ `amostra_rl_2.3mm.txt`).
+Downloaded files are named after the uploaded file (for example, `sample.csv`
+→ `sample_rl_2.3mm.txt`). When the uploaded name is empty, `sample` is used.
 
 **μ and ε** – `<file>_mu_epsilon.txt` (values exactly as measured by the VNA):
 
@@ -312,7 +312,7 @@ Frequência(GHz)	RL(dB)
 ```
 
 **RL, variable thickness** – `<file>_rl_<start>-<end>mm.zip` containing one `mm_<thickness>mm.txt`
-file per thickness (same format as above) and `todos.txt` with all curves:
+file per thickness (same format as above) and `all_curves.txt` with all curves:
 
 ```text
 Freq(GHz)	1.0mm	2.0mm	3.0mm

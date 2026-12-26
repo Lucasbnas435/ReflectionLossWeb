@@ -300,7 +300,8 @@ chega a cerca de −15 dB (veja [Validação](#validação)).
 Todos os arquivos são texto UTF-8 com colunas separadas por TAB.
 
 Os arquivos baixados recebem o nome do arquivo enviado (por exemplo,
-`amostra.csv` → `amostra_rl_2.3mm.txt`).
+`amostra.csv` → `amostra_rl_2.3mm.txt`). Quando o nome enviado é vazio, usa-se
+`sample`.
 
 **μ e ε** – `<arquivo>_mu_epsilon.txt` (valores exatamente como medidos pelo VNA):
 
@@ -319,7 +320,7 @@ Frequência(GHz)	RL(dB)
 ```
 
 **RL, espessura variável** – `<arquivo>_rl_<inicial>-<final>mm.zip` com um arquivo `mm_<espessura>mm.txt`
-por espessura (mesmo formato acima) e o `todos.txt` com todas as curvas:
+por espessura (mesmo formato acima) e o `all_curves.txt` com todas as curvas:
 
 ```text
 Freq(GHz)	1.0mm	2.0mm	3.0mm

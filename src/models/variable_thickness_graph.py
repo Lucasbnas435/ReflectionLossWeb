@@ -57,7 +57,7 @@ class VariableThicknessGraph(ReflectionLossGraph):
 
     def generate_download(self) -> DownloadFile:
         """
-        ZIP with one .txt per thickness plus ``todos.txt``, which gathers
+        ZIP with one .txt per thickness plus ``all_curves.txt``, which gathers
         every curve in columns.
         """
         data = self._read_txt_data()
@@ -79,8 +79,7 @@ class VariableThicknessGraph(ReflectionLossGraph):
             "\t".join(f"{value:.6f}" for value in row)
             for row in zip(frequencies, *rl_curves, strict=True)
         ]
-        # The file names inside the zip keep their original wording
-        files["todos.txt"] = "\n".join(lines) + "\n"
+        files["all_curves.txt"] = "\n".join(lines) + "\n"
 
         return DownloadFile(
             content=create_zip(

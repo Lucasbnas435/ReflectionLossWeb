@@ -87,7 +87,7 @@ class Graph(ABC):
         name = Path(self._csv_file_name).name
         if name.lower().endswith(".csv"):
             name = name[: -len(".csv")]
-        return secure_filename(name) or "amostra"
+        return secure_filename(name) or "sample"
 
     def _file_title(self) -> str:
         """Title of the graphs, with the name of the uploaded file."""

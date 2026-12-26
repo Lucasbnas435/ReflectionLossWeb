@@ -95,7 +95,7 @@ def test_more_than_ten_curves_uses_gradient_and_legend_columns(sample_txt):
         ("ferrocarbonila70.csv", "ferrocarbonila70_rl_2.5mm.txt"),
         ("Sample 1 (final).csv", "Sample_1_final_rl_2.5mm.txt"),
         ("../../etc.csv", "etc_rl_2.5mm.txt"),
-        (".csv", "amostra_rl_2.5mm.txt"),
+        (".csv", "sample_rl_2.5mm.txt"),
     ],
 )
 def test_download_name_uses_the_csv_name(sample_txt, csv_name, expected):
