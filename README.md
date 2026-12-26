@@ -5,6 +5,7 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Flask](https://img.shields.io/badge/flask-3.1-lightgrey)
 ![Tests](https://img.shields.io/badge/tests-pytest-green)
+![License](https://img.shields.io/badge/license-MIT-yellow)
 
 A web application that turns the measurement file exported by a **Vector Network
 Analyzer (VNA)** into permittivity/permeability graphs and **Reflection Loss
@@ -650,6 +651,7 @@ ReflectionLossWeb/
 ├── .env.example
 ├── Dockerfile                    # production image (Gunicorn)
 ├── docker-compose.yml
+├── LICENSE                       # MIT License
 ├── babel.cfg                     # where pybabel looks for texts to translate
 ├── stubs/                        # type hints for Flask-Babel (used by mypy)
 ├── pyproject.toml                # Ruff and mypy configuration
@@ -815,5 +817,7 @@ in detail (in Portuguese):
 
 ## License
 
-No open-source license has been chosen yet; all rights reserved by the author.
-Contact the author before reusing this code.
+This project is released under the [MIT License](LICENSE). You may use, modify
+and redistribute the code, as long as the copyright notice is kept. If the
+application helps your research, please also cite the paper (see
+[How to cite](#how-to-cite)).
