@@ -5,6 +5,7 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Flask](https://img.shields.io/badge/flask-3.1-lightgrey)
 ![Testes](https://img.shields.io/badge/testes-pytest-green)
+![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-yellow)
 
 Aplicação web que transforma o arquivo de medição exportado por um **Vector
 Network Analyzer (VNA)** em gráficos de permissividade/permeabilidade e em
@@ -659,6 +660,7 @@ ReflectionLossWeb/
 ├── .env.example
 ├── Dockerfile                    # imagem de produção (Gunicorn)
 ├── docker-compose.yml
+├── LICENSE                       # Licença MIT
 ├── babel.cfg                     # onde o pybabel procura os textos a traduzir
 ├── stubs/                        # tipos do Flask-Babel (usados pelo mypy)
 ├── pyproject.toml                # configuração do Ruff e do mypy
@@ -824,6 +826,7 @@ detalhes (em português):
 
 ## Licença
 
-Ainda não foi escolhida uma licença de código aberto; todos os direitos
-reservados ao autor. Entre em contato com o autor antes de reutilizar este
-código.
+Este projeto é distribuído sob a [Licença MIT](LICENSE). O código pode ser
+usado, modificado e redistribuído, desde que o aviso de copyright seja mantido.
+Se a aplicação ajudar na sua pesquisa, cite também o artigo (veja
+[Como citar](#como-citar)).
