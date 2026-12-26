@@ -651,6 +651,7 @@ ReflectionLossWeb/
 ├── Dockerfile                    # production image (Gunicorn)
 ├── docker-compose.yml
 ├── babel.cfg                     # where pybabel looks for texts to translate
+├── stubs/                        # type hints for Flask-Babel (used by mypy)
 ├── pyproject.toml                # Ruff and mypy configuration
 ├── pytest.ini
 ├── requirements.txt
