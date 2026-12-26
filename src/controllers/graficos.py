@@ -19,6 +19,7 @@ from flask import (
     url_for,
 )
 from flask.typing import ResponseReturnValue
+from flask_babel import gettext as _
 
 from src.controllers.sessao import (
     argumentos_grafico,
@@ -144,7 +145,7 @@ def baixar_mu_epsilon() -> ResponseReturnValue:
 def _grafico_espessura_fixa() -> GraficoEspessuraFixa:
     """Gráfico com a espessura do arquivo (recusada se fora dos limites)."""
     espessura_amostra = espessura_amostra_csv()
-    validar_espessura(espessura_amostra, "Espessura informada no arquivo")
+    validar_espessura(espessura_amostra, _("Espessura informada no arquivo"))
     return GraficoEspessuraFixa(
         **argumentos_grafico(), espessura_amostra=espessura_amostra
     )
@@ -182,9 +183,9 @@ def baixar_rl_espessura_fixa() -> ResponseReturnValue:
 
 def _ler_faixa_variavel(origem: Mapping[str, Any]) -> FaixaVariavel:
     """Lê e valida a espessura inicial, a final e a variação."""
-    inicio = ler_numero(origem, "inicio", "Espessura inicial")
-    fim = ler_numero(origem, "fim", "Espessura final")
-    passo = ler_numero(origem, "passo", "Variação")
+    inicio = ler_numero(origem, "inicio", _("Espessura inicial"))
+    fim = ler_numero(origem, "fim", _("Espessura final"))
+    passo = ler_numero(origem, "passo", _("Variação"))
     validar_faixa_variavel(inicio, fim, passo)
     return {"inicio": inicio, "fim": fim, "passo": passo}
 
@@ -236,14 +237,13 @@ def _grafico_espessura_dinamica(
     origem: Mapping[str, Any],
 ) -> GraficoEspessuraDinamica:
     """Lê e valida a faixa do slider e a espessura escolhida."""
-    inicio_slider = ler_numero(origem, "inicio_slider", "Espessura mínima")
-    fim_slider = ler_numero(origem, "fim_slider", "Espessura máxima")
-    validar_faixa(
-        inicio_slider, fim_slider, "Espessura mínima", "Espessura máxima"
-    )
+    rotulo_minima, rotulo_maxima = _("Espessura mínima"), _("Espessura máxima")
+    inicio_slider = ler_numero(origem, "inicio_slider", rotulo_minima)
+    fim_slider = ler_numero(origem, "fim_slider", rotulo_maxima)
+    validar_faixa(inicio_slider, fim_slider, rotulo_minima, rotulo_maxima)
     # Na primeira exibição o slider começa na espessura mínima
     espessura_amostra = ler_numero(
-        origem, "espessura_amostra", "Espessura", padrao=inicio_slider
+        origem, "espessura_amostra", _("Espessura"), padrao=inicio_slider
     )
     espessura_amostra = min(max(espessura_amostra, inicio_slider), fim_slider)
     return GraficoEspessuraDinamica(
@@ -285,9 +285,9 @@ def imagem_rl_espessura_dinamica() -> ResponseReturnValue:
 def baixar_rl_espessura_dinamica() -> ResponseReturnValue:
     """Download da curva de RL para a espessura escolhida no slider."""
     espessura_amostra = ler_numero(
-        request.args, "espessura_amostra", "Espessura"
+        request.args, "espessura_amostra", _("Espessura")
     )
-    validar_espessura(espessura_amostra, "Espessura")
+    validar_espessura(espessura_amostra, _("Espessura"))
     grafico = GraficoEspessuraDinamica(
         **argumentos_grafico(), espessura_amostra=espessura_amostra
     )

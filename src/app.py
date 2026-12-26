@@ -17,6 +17,7 @@ from flask_wtf.csrf import CSRFProtect
 
 from src.controllers import register_controllers
 from src.controllers.erros import registrar_tratadores_erro
+from src.i18n import configurar_idiomas
 from src.utils.caminhos import PASTA_PROJETO, garantir_pastas, pasta_static
 
 logger = logging.getLogger(__name__)
@@ -81,6 +82,7 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         app.config.update(config)
 
     csrf.init_app(app)
+    configurar_idiomas(app)
     garantir_pastas()
     register_controllers(app)
     registrar_tratadores_erro(app)

@@ -1,12 +1,12 @@
 {% extends "base_grafico.html" %}
 
-{% block titulo_grafico %}RL com espessura variável{% endblock %}
+{% block titulo_grafico %}{{ _("RL com espessura variável") }}{% endblock %}
 
-{% block alt_imagem %}Gráfico de Perda por Reflexão em função da frequência para espessuras de {{ inicio }} a {{ fim }} mm{% endblock %}
+{% block alt_imagem %}{{ _("Gráfico de Perda por Reflexão em função da frequência para espessuras de %(inicio)s a %(fim)s mm", inicio=inicio, fim=fim) }}{% endblock %}
 
 {% block conteudo_painel %}
-    <p class="painel-titulo">Curva de menor RL: Espessura {{ espessura_menor_rl }} mm</p>
-    <p class="painel-texto">Espessuras de {{ inicio }} a {{ fim }} mm, com variação de {{ passo }} mm.</p>
+    <p class="painel-titulo">{{ _("Curva de menor RL: Espessura %(espessura)s mm", espessura=espessura_menor_rl) }}</p>
+    <p class="painel-texto">{{ _("Espessuras de %(inicio)s a %(fim)s mm, com variação de %(passo)s mm.", inicio=inicio, fim=fim, passo=passo) }}</p>
 {% endblock %}
 
 {% block url_download %}{{ url_for('graficos.baixar_rl_espessura_variavel', inicio=inicio, fim=fim, passo=passo) }}{% endblock %}

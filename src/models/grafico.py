@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import numpy.typing as npt
+from flask_babel import gettext as _
 from matplotlib.figure import Figure
 from werkzeug.utils import secure_filename
 
@@ -88,9 +89,13 @@ class Grafico(ABC):
             nome = nome[: -len(".csv")]
         return secure_filename(nome) or "amostra"
 
+    def _titulo_arquivo(self) -> str:
+        """Título dos gráficos, com o nome do arquivo enviado."""
+        return _("Arquivo: %(nome)s", nome=self._nome_arquivo_csv)
+
     def _rotulo_frequencia(self) -> str:
         """Rótulo do eixo x, com a unidade de frequência do arquivo."""
-        return f"Frequência ({self._unidade_frequencia})"
+        return _("Frequência (%(unidade)s)", unidade=self._unidade_frequencia)
 
     @staticmethod
     def _figura_em_png(fig: Figure, escala: float = 1.0) -> bytes:

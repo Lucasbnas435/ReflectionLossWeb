@@ -11,6 +11,7 @@ from typing import Any, ParamSpec, TypedDict
 
 from flask import flash, redirect, session, url_for
 from flask.typing import ResponseReturnValue
+from flask_babel import gettext as _
 from werkzeug.wrappers import Response
 
 from src.models.dados_vna import MetadadosVna
@@ -40,7 +41,7 @@ CAMPOS_METADADOS = (
     "espessura_amostra",
     "ifbw",
     "power",
-    "nome_banda",
+    "banda",
 )
 
 
@@ -94,12 +95,14 @@ def redirecionar_para_envio() -> Response:
     """Volta para a página de envio, explicando por que o arquivo falta."""
     if identificador_arquivo():
         flash(
-            "Os dados do arquivo enviado expiraram. "
-            "Envie o arquivo novamente.",
+            _(
+                "Os dados do arquivo enviado expiraram. "
+                "Envie o arquivo novamente."
+            ),
             "erro",
         )
     else:
-        flash("Envie um arquivo CSV do VNA para começar.", "erro")
+        flash(_("Envie um arquivo CSV do VNA para começar."), "erro")
     return redirect(url_for("arquivo.enviar_arquivo"))
 
 

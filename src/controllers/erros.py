@@ -7,6 +7,8 @@ import logging
 
 from flask import Flask, flash, redirect, render_template, url_for
 from flask.typing import ResponseReturnValue
+from flask_babel import gettext as _
+from flask_babel import lazy_gettext
 from flask_wtf.csrf import CSRFError
 from werkzeug.exceptions import HTTPException
 
@@ -15,9 +17,9 @@ from src.exceptions import ArquivoVnaInvalidoError, ParametroInvalidoError
 logger = logging.getLogger(__name__)
 
 TITULOS_ERRO_HTTP = {
-    404: "Página não encontrada",
-    405: "Método não permitido para esta página",
-    413: "O arquivo enviado é grande demais",
+    404: lazy_gettext("Página não encontrada"),
+    405: lazy_gettext("Método não permitido para esta página"),
+    413: lazy_gettext("O arquivo enviado é grande demais"),
 }
 
 
@@ -49,7 +51,7 @@ def registrar_tratadores_erro(app: Flask) -> None:
         """Token CSRF ausente ou expirado: pede para enviar de novo."""
         logger.info("Falha na verificação CSRF: %s", erro.description)
         flash(
-            "O formulário expirou. Selecione o arquivo e envie novamente.",
+            _("O formulário expirou. Selecione o arquivo e envie novamente."),
             "erro",
         )
         return redirect(url_for("arquivo.enviar_arquivo"))
@@ -59,13 +61,14 @@ def registrar_tratadores_erro(app: Flask) -> None:
         """Página de erro mantendo o código HTTP (404, 405, 413...)."""
         codigo = erro.code or 500
         logger.info("Erro HTTP %s em requisição: %s", codigo, erro)
-        titulo = TITULOS_ERRO_HTTP.get(codigo, erro.name)
+        titulo = str(TITULOS_ERRO_HTTP.get(codigo, erro.name))
         detalhe = None
         if codigo == 413:
             limite_mb = app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024)
-            detalhe = (
-                f"O limite é de {limite_mb} MB; um arquivo do VNA costuma ter "
-                "cerca de 80 KB."
+            detalhe = _(
+                "O limite é de %(limite)s MB; um arquivo do VNA costuma ter "
+                "cerca de 80 KB.",
+                limite=limite_mb,
             )
         return (
             render_template("tela_erro.html", titulo=titulo, detalhe=detalhe),
@@ -79,9 +82,11 @@ def registrar_tratadores_erro(app: Flask) -> None:
         return (
             render_template(
                 "tela_erro.html",
-                titulo="Ocorreu um erro inesperado",
-                detalhe="Tente novamente. Se o problema persistir, "
-                "envie o arquivo outra vez.",
+                titulo=_("Ocorreu um erro inesperado"),
+                detalhe=_(
+                    "Tente novamente. Se o problema persistir, "
+                    "envie o arquivo outra vez."
+                ),
             ),
             500,
         )

@@ -11,6 +11,7 @@ from abc import ABC
 
 import numpy as np
 import numpy.typing as npt
+from flask_babel import gettext as _
 from matplotlib import colormaps
 from matplotlib.figure import Figure
 
@@ -110,17 +111,17 @@ class GraficoReflectionLoss(Grafico, ABC):
         if muitas_curvas:
             # Legenda em colunas fora da área do gráfico, para não ser cortada
             ax.legend(
-                title="Espessura (mm)",
+                title=_("Espessura (mm)"),
                 loc="upper left",
                 bbox_to_anchor=(1.01, 1),
                 ncol=math.ceil(len(espessuras) / 17),
                 fontsize="small",
             )
         else:
-            ax.legend(title="Espessura (mm)")
+            ax.legend(title=_("Espessura (mm)"))
         ax.set_xlabel(self._rotulo_frequencia())
-        ax.set_ylabel("Perda por Reflexão (dB)")
-        ax.set_title(f"Arquivo: {self._nome_arquivo_csv}")
+        ax.set_ylabel(_("Perda por Reflexão (dB)"))
+        ax.set_title(self._titulo_arquivo())
         return fig
 
     def _texto_curva(self, frequencias: Matriz, rl: Matriz) -> str:

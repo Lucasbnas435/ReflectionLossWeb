@@ -13,6 +13,8 @@ import csv
 import logging
 from dataclasses import dataclass
 
+from flask_babel import gettext as _
+
 from src.exceptions import ArquivoVnaInvalidoError
 from src.utils.caminhos import caminho_csv_enviado, caminho_txt_gerado
 from src.utils.unidades import FATORES_FREQUENCIA_HZ
@@ -25,12 +27,12 @@ INDICE_LINHA_COLUNAS = 14  # "frequency(GHz),e',e'',u',u''"
 INDICE_ULTIMO_PONTO = 1615  # 1601 pontos medidos (linhas 15 a 1615)
 COLUNAS_POR_PONTO = 5
 
-# Bandas de frequência reconhecidas: (nome, início em GHz, fim em GHz)
+# Bandas de frequência reconhecidas: (código, início em GHz, fim em GHz)
 BANDAS_GHZ = (
-    ("Banda X", 8.0, 12.4),
-    ("Banda Ku", 12.4, 18.0),
-    ("Banda K", 18.0, 26.0),
-    ("Banda Ka", 26.0, 40.0),
+    ("X", 8.0, 12.4),
+    ("Ku", 12.4, 18.0),
+    ("K", 18.0, 26.0),
+    ("Ka", 26.0, 40.0),
 )
 
 
@@ -49,15 +51,19 @@ class MetadadosVna:
     frequencia_final: float  # na unidade do arquivo
 
     @property
-    def nome_banda(self) -> str:
-        """Banda que contém toda a faixa medida, ou "Não reconhecida"."""
+    def banda(self) -> str | None:
+        """
+        Código da banda que contém toda a faixa medida ("X", "Ku", "K" ou
+        "Ka"), ou ``None`` se não for reconhecida. O nome exibido é traduzido
+        na página, no idioma escolhido.
+        """
         fator_ghz = FATORES_FREQUENCIA_HZ[self.unidade_frequencia] / 1e9
         inicial_ghz = self.frequencia_inicial * fator_ghz
         final_ghz = self.frequencia_final * fator_ghz
-        for nome, inicio, fim in BANDAS_GHZ:
+        for codigo, inicio, fim in BANDAS_GHZ:
             if inicial_ghz >= inicio and final_ghz <= fim:
-                return nome
-        return "Não reconhecida"
+                return codigo
+        return None
 
 
 def _linha_de_dados_valida(colunas: list[str]) -> bool:
@@ -117,18 +123,24 @@ class DadosVna:
                 linhas = arquivo.readlines()
         except UnicodeDecodeError as erro:
             raise ArquivoVnaInvalidoError(
-                "O arquivo não é um texto CSV válido."
+                _("O arquivo não é um texto CSV válido.")
             ) from erro
 
         if len(linhas) <= INDICE_ULTIMO_PONTO:
             raise ArquivoVnaInvalidoError(
-                f"O arquivo possui {len(linhas)} linhas; "
-                f"são esperadas {INDICE_ULTIMO_PONTO + 1}."
+                _(
+                    "O arquivo possui %(linhas)s linhas; são esperadas "
+                    "%(esperadas)s.",
+                    linhas=len(linhas),
+                    esperadas=INDICE_ULTIMO_PONTO + 1,
+                )
             )
         if not linhas[INDICE_LINHA_COLUNAS].lower().startswith("frequency("):
             raise ArquivoVnaInvalidoError(
-                "Cabeçalho não reconhecido: a linha 15 deveria conter as "
-                "colunas frequency, e', e'', u' e u''."
+                _(
+                    "Cabeçalho não reconhecido: a linha 15 deveria conter as "
+                    "colunas frequency, e', e'', u' e u''."
+                )
             )
         return linhas
 
@@ -150,13 +162,18 @@ class DadosVna:
             )
         except ValueError as erro:
             raise ArquivoVnaInvalidoError(
-                "Não foi possível ler as informações do cabeçalho do arquivo."
+                _(
+                    "Não foi possível ler as informações do cabeçalho "
+                    "do arquivo."
+                )
             ) from erro
 
         if metadados.unidade_frequencia not in FATORES_FREQUENCIA_HZ:
             raise ArquivoVnaInvalidoError(
-                "Unidade de frequência não reconhecida: "
-                f"{metadados.unidade_frequencia!r}."
+                _(
+                    "Unidade de frequência não reconhecida: %(unidade)s.",
+                    unidade=repr(metadados.unidade_frequencia),
+                )
             )
         return metadados
 
@@ -172,8 +189,12 @@ class DadosVna:
         ):
             if not _linha_de_dados_valida(colunas):
                 raise ArquivoVnaInvalidoError(
-                    f"Linha {numero_linha} do arquivo não contém os "
-                    f"{COLUNAS_POR_PONTO} valores numéricos esperados."
+                    _(
+                        "Linha %(linha)s do arquivo não contém os %(colunas)s "
+                        "valores numéricos esperados.",
+                        linha=numero_linha,
+                        colunas=COLUNAS_POR_PONTO,
+                    )
                 )
         return linhas_dados
 

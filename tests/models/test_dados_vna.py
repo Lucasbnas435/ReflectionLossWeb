@@ -34,7 +34,7 @@ def test_processar_devolve_metadados_do_exemplo(dados_vna):
     assert metadados.power == 0.0
     assert metadados.frequencia_inicial == 8.2
     assert metadados.frequencia_final == 12.4
-    assert metadados.nome_banda == "Banda X"
+    assert metadados.banda == "X"
 
 
 def test_processar_grava_txt_com_todos_os_pontos(dados_vna):
@@ -49,16 +49,16 @@ def test_processar_grava_txt_com_todos_os_pontos(dados_vna):
 @pytest.mark.parametrize(
     "inicial, final, unidade, banda",
     [
-        (8.2, 12.4, "GHz", "Banda X"),
-        (12.4, 18.0, "GHz", "Banda Ku"),
-        (18.0, 26.0, "GHz", "Banda K"),
-        (18.0, 26.5, "GHz", "Não reconhecida"),
-        (26.5, 40.0, "GHz", "Banda Ka"),
-        (8200.0, 12400.0, "MHz", "Banda X"),
-        (1.0, 2.0, "GHz", "Não reconhecida"),
+        (8.2, 12.4, "GHz", "X"),
+        (12.4, 18.0, "GHz", "Ku"),
+        (18.0, 26.0, "GHz", "K"),
+        (18.0, 26.5, "GHz", None),
+        (26.5, 40.0, "GHz", "Ka"),
+        (8200.0, 12400.0, "MHz", "X"),
+        (1.0, 2.0, "GHz", None),
     ],
 )
-def test_nome_banda(inicial, final, unidade, banda):
+def test_banda(inicial, final, unidade, banda):
     metadados = MetadadosVna(
         frequencia_corte=6.56,
         unidade_frequencia=unidade,
@@ -70,7 +70,7 @@ def test_nome_banda(inicial, final, unidade, banda):
         frequencia_inicial=inicial,
         frequencia_final=final,
     )
-    assert metadados.nome_banda == banda
+    assert metadados.banda == banda
 
 
 @pytest.fixture
@@ -144,7 +144,7 @@ def test_banda_detectada_com_frequencias_em_mhz(dados_vna_com_conteudo):
     )
     metadados = dados_vna.processar()
     assert metadados.unidade_frequencia == "MHz"
-    assert metadados.nome_banda == "Banda X"
+    assert metadados.banda == "X"
 
 
 @pytest.mark.parametrize("separador", ["\r\n", "\n"], ids=["crlf", "lf"])
@@ -158,7 +158,7 @@ def test_fim_de_linha_nao_altera_o_resultado(
     dados_vna = dados_vna_com_conteudo(conteudo)
     metadados = dados_vna.processar()
     assert metadados.espessura_amostra == 2.3
-    assert metadados.nome_banda == "Banda X"
+    assert metadados.banda == "X"
     with open(dados_vna.caminho_arquivo_txt, encoding="utf-8") as arquivo:
         linhas_txt = arquivo.readlines()
     assert len(linhas_txt) == 1601

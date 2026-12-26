@@ -1,0 +1,598 @@
+# English translations for ReflectionLossWeb.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the ReflectionLossWeb
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ReflectionLossWeb VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-26 13:02-0300\n"
+"PO-Revision-Date: 2026-12-26 13:02-0300\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: en <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "1 camada"
+msgstr "1 layer"
+
+#, python-format
+msgid ""
+"A espessura informada no arquivo (%(espessura)s mm) está fora do intervalo "
+"aceito (maior que 0 e até %(maximo)s mm). Use os passos 4 e 5 para simular "
+"outras espessuras."
+msgstr ""
+"The thickness in the file (%(espessura)s mm) is outside the accepted range "
+"(greater than 0 and up to %(maximo)s mm). Use steps 4 and 5 to simulate "
+"other thicknesses."
+
+msgid "A espessura mínima deve ser menor que a máxima."
+msgstr "The minimum thickness must be smaller than the maximum."
+
+#, python-format
+msgid ""
+"A faixa escolhida gera %(curvas)s curvas; o máximo é %(maximo)s. Aumente a "
+"variação ou reduza a faixa."
+msgstr ""
+"The chosen range produces %(curvas)s curves; the maximum is %(maximo)s. "
+"Increase the step or narrow the range."
+
+msgid ""
+"A partir do arquivo exportado por um Analisador de Rede Vetorial (VNA), com "
+"a permissividade elétrica (ε) e a permeabilidade magnética (μ) medidas da "
+"amostra, a ferramenta gera gráficos dinâmicos e interativos e permite baixar"
+" todos os dados calculados. Assim, o pesquisador pode avaliar diferentes "
+"espessuras do material antes de produzir amostras em laboratório, reduzindo "
+"custos e tempo de trabalho."
+msgstr ""
+"From the file exported by a Vector Network Analyzer (VNA), with the measured"
+" electric permittivity (ε) and magnetic permeability (μ) of the sample, the "
+"tool generates dynamic and interactive graphs and lets you download all the "
+"calculated data. This way, researchers can evaluate different material "
+"thicknesses before producing samples in the laboratory, saving cost and "
+"time."
+
+msgid "Analisador de Amostras VNA"
+msgstr "VNA Sample Analyzer"
+
+msgid "Análise com 1 camada"
+msgstr "1-layer analysis"
+
+msgid "Arquivo CSV do VNA"
+msgstr "VNA CSV file"
+
+#, python-format
+msgid "Arquivo: %(nome)s"
+msgstr "File: %(nome)s"
+
+msgid "Artigo publicado na revista R4EM (UFERSA), v. 7, n. 1, p. 25–36, 2025:"
+msgstr ""
+"Paper published in the journal R4EM (UFERSA), v. 7, n. 1, p. 25–36, 2025 (in"
+" Portuguese):"
+
+#, python-format
+msgid "As espessuras devem ser maiores que 0 e no máximo %(maximo)s mm."
+msgstr "Thicknesses must be greater than 0 and at most %(maximo)s mm."
+
+msgid "Atualizar gráfico"
+msgstr "Update graph"
+
+#, python-format
+msgid "Até %(curvas)s curvas; espessuras entre 0 e %(maximo)s mm."
+msgstr "Up to %(curvas)s curves; thicknesses between 0 and %(maximo)s mm."
+
+msgid "Autor e desenvolvedor"
+msgstr "Author and developer"
+
+msgid "Autores"
+msgstr "Authors"
+
+msgid "Baixar dados do gráfico"
+msgstr "Download graph data"
+
+msgid "Banda"
+msgstr "Band"
+
+#, python-format
+msgid "Banda %(banda)s"
+msgstr "%(banda)s band"
+
+msgid ""
+"Bolsista de Iniciação Científica (PIBIC/CNPq) no INPE e autor do Trabalho de"
+" Graduação em Tecnologia em Análise e Desenvolvimento de Sistemas na FATEC "
+"Taubaté."
+msgstr ""
+"Undergraduate research fellow (PIBIC/CNPq) at INPE and author of the "
+"Graduation Thesis in Systems Analysis and Development at FATEC Taubaté."
+
+msgid "Cabeçalho como apresentado no exemplo abaixo"
+msgstr "Header as shown in the example below"
+
+msgid ""
+"Cabeçalho não reconhecido: a linha 15 deveria conter as colunas frequency, "
+"e', e'', u' e u''."
+msgstr ""
+"Header not recognized: line 15 should contain the columns frequency, e', "
+"e'', u' and u''."
+
+msgid "Clique aqui para gráfico R.L. dinâmico"
+msgstr "Click here for the dynamic R.L. graph"
+
+msgid "Clique aqui para gráfico R.L. espessura fixa"
+msgstr "Click here for the fixed-thickness R.L. graph"
+
+msgid "Clique aqui para gráfico R.L. espessura variável"
+msgstr "Click here for the variable-thickness R.L. graph"
+
+msgid "Clique aqui para gráfico de permeabilidade e permissividade"
+msgstr "Click here for the permeability and permittivity graph"
+
+msgid "Começar uma análise"
+msgstr "Start an analysis"
+
+msgid "Como a Perda por Reflexão é calculada"
+msgstr "How Reflection Loss is calculated"
+
+msgid "Comprimento do suporte da amostra (offset)"
+msgstr "Sample holder length (offset)"
+
+msgid ""
+"Conferência das informações da medição (frequência de corte, espessura da "
+"amostra, IFBW, potência e banda)."
+msgstr ""
+"Review of the measurement information (cutoff frequency, sample thickness, "
+"IFBW, power and band)."
+
+msgid "Contexto acadêmico"
+msgstr "Academic context"
+
+msgid "Coorientador"
+msgstr "Co-advisor"
+
+#, python-format
+msgid "Curva de menor RL: Espessura %(espessura)s mm"
+msgstr "Lowest RL curve: Thickness %(espessura)s mm"
+
+msgid "Código-fonte"
+msgstr "Source code"
+
+msgid ""
+"Desenvolvimento de Interface Gráfica para Simulação de Perda por Reflexão de"
+" Materiais Absorvedores de Radiação Eletromagnética"
+msgstr ""
+"Development of a Graphical Interface for Simulating the Reflection Loss of "
+"Electromagnetic Radiation Absorbing Materials"
+
+msgid "Deve possuir 1616 linhas (incluso cabeçalho)"
+msgstr "Must have 1616 lines (header included)"
+
+msgid "Distância da amostra"
+msgstr "Distance to sample"
+
+msgid "Download dos dados de todos os gráficos em arquivos de texto."
+msgstr "Download of the data of every graph as text files."
+
+msgid "Enviar arquivo"
+msgstr "Upload file"
+
+msgid "Envie um arquivo CSV do VNA para começar."
+msgstr "Upload a VNA CSV file to get started."
+
+msgid "Erro"
+msgstr "Error"
+
+msgid "Espessura"
+msgstr "Thickness"
+
+msgid "Espessura (mm)"
+msgstr "Thickness (mm)"
+
+msgid "Espessura da amostra"
+msgstr "Sample thickness"
+
+msgid "Espessura da amostra informada no arquivo do VNA."
+msgstr "Sample thickness recorded in the VNA file."
+
+msgid "Espessura final"
+msgstr "End thickness"
+
+msgid "Espessura final (mm):"
+msgstr "End thickness (mm):"
+
+msgid "Espessura informada no arquivo"
+msgstr "Thickness in the file"
+
+msgid "Espessura inicial"
+msgstr "Start thickness"
+
+msgid "Espessura inicial (mm):"
+msgstr "Start thickness (mm):"
+
+msgid "Espessura máxima"
+msgstr "Maximum thickness"
+
+msgid "Espessura máxima (mm):"
+msgstr "Maximum thickness (mm):"
+
+msgid "Espessura mínima"
+msgstr "Minimum thickness"
+
+msgid "Espessura mínima (mm):"
+msgstr "Minimum thickness (mm):"
+
+#, python-format
+msgid "Espessura: %(espessura)s mm"
+msgstr "Thickness: %(espessura)s mm"
+
+#, python-format
+msgid "Espessuras de %(inicio)s a %(fim)s mm, com variação de %(passo)s mm."
+msgstr "Thicknesses from %(inicio)s to %(fim)s mm, in steps of %(passo)s mm."
+
+msgid ""
+"Esquema da medição: a onda da porta 1 do VNA incide na amostra, posicionada "
+"no porta-amostra (offset) e apoiada na placa metálica"
+msgstr ""
+"Measurement setup: the wave from VNA port 1 hits the sample, placed in the "
+"sample holder (offset) against the metal plate"
+
+msgid ""
+"Exemplo do cabeçalho do arquivo CSV exportado pelo VNA, aberto em uma "
+"planilha"
+msgstr ""
+"Example of the header of the CSV file exported by the VNA, opened in a "
+"spreadsheet"
+
+msgid "Formato .csv"
+msgstr ".csv format"
+
+msgid "Formato inválido: envie o arquivo .csv exportado pelo VNA."
+msgstr "Invalid format: upload the .csv file exported by the VNA."
+
+#, python-format
+msgid "Frequência (%(unidade)s)"
+msgstr "Frequency (%(unidade)s)"
+
+msgid "Frequência de corte"
+msgstr "Cutoff frequency"
+
+msgid "Gráfico"
+msgstr "Graph"
+
+#, python-format
+msgid "Gráfico %(simbolo)s' vs. %(simbolo)s'' em função da Frequência"
+msgstr "%(simbolo)s' and %(simbolo)s'' versus Frequency"
+
+#, python-format
+msgid ""
+"Gráfico de Perda por Reflexão em função da frequência para a espessura de "
+"%(espessura)s mm"
+msgstr "Reflection Loss versus frequency graph for a thickness of %(espessura)s mm"
+
+#, python-format
+msgid ""
+"Gráfico de Perda por Reflexão em função da frequência para espessuras de "
+"%(inicio)s a %(fim)s mm"
+msgstr ""
+"Reflection Loss versus frequency graph for thicknesses from %(inicio)s to "
+"%(fim)s mm"
+
+msgid "Gráfico de Perda por Reflexão para a espessura escolhida"
+msgstr "Reflection Loss graph for the chosen thickness"
+
+msgid "Gráfico gerado"
+msgstr "Generated graph"
+
+msgid ""
+"Gráficos da permissividade elétrica (ε', ε'') e da permeabilidade magnética "
+"(μ', μ'') relativas em função da frequência"
+msgstr ""
+"Graphs of the relative electric permittivity (ε', ε'') and magnetic "
+"permeability (μ', μ'') versus frequency"
+
+msgid "Gráficos de ε', ε'', μ' e μ'' em função da frequência."
+msgstr "Graphs of ε', ε'', μ' and μ'' versus frequency."
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Idioma"
+msgstr "Language"
+
+msgid "Informações"
+msgstr "Information"
+
+msgid "Informações da Amostra Analisada"
+msgstr "Analyzed Sample Information"
+
+msgid "Informe a espessura mínima e a máxima."
+msgstr "Enter the minimum and maximum thickness."
+
+#, python-format
+msgid "Informe o campo “%(campo)s”."
+msgstr "Fill in the “%(campo)s” field."
+
+msgid ""
+"Iniciação Científica no <b>Instituto Nacional de Pesquisas Espaciais "
+"(INPE)</b>, com bolsa PIBIC/CNPq (processo nº 101700/2024-5)."
+msgstr ""
+"Undergraduate research at the <b>Instituto Nacional de Pesquisas Espaciais "
+"(INPE)</b>, Brazil's National Institute for Space Research, with a "
+"PIBIC/CNPq scholarship (process nº 101700/2024-5)."
+
+msgid "Início"
+msgstr "Home"
+
+#, python-format
+msgid ""
+"Linha %(linha)s do arquivo não contém os %(colunas)s valores numéricos "
+"esperados."
+msgstr ""
+"Line %(linha)s of the file does not contain the %(colunas)s expected numeric"
+" values."
+
+msgid "Logotipo da FATEC Taubaté"
+msgstr "FATEC Taubaté logo"
+
+msgid "Logotipo do INPE"
+msgstr "INPE logo"
+
+msgid "Máxima (mm)"
+msgstr "Maximum (mm)"
+
+msgid "Método não permitido para esta página"
+msgstr "Method not allowed for this page"
+
+msgid "Mínima (mm)"
+msgstr "Minimum (mm)"
+
+msgid "Não foi possível atualizar o gráfico. Recarregue a página e tente novamente."
+msgstr "The graph could not be updated. Reload the page and try again."
+
+msgid "Não foi possível ler as informações do cabeçalho do arquivo."
+msgstr "The information in the file header could not be read."
+
+msgid "Não reconhecida"
+msgstr "Not recognized"
+
+msgid ""
+"O <b>Analisador de Amostras VNA</b> é uma aplicação web gratuita que auxilia"
+" pesquisadores no cálculo e na simulação da <b>Perda por Reflexão (RL)</b> "
+"de Materiais Absorvedores de Radiação Eletromagnética (MARE)."
+msgstr ""
+"The <b>VNA Sample Analyzer</b> is a free web application that helps "
+"researchers calculate and simulate the <b>Reflection Loss (RL)</b> of "
+"electromagnetic radiation absorbing materials (RAM)."
+
+msgid "O arquivo enviado é grande demais"
+msgstr "The uploaded file is too large"
+
+msgid "O arquivo não é um texto CSV válido."
+msgstr "The file is not a valid CSV text file."
+
+#, python-format
+msgid "O arquivo possui %(linhas)s linhas; são esperadas %(esperadas)s."
+msgstr "The file has %(linhas)s lines; %(esperadas)s are expected."
+
+#, python-format
+msgid "O campo “%(campo)s” deve ser um número finito."
+msgstr "The “%(campo)s” field must be a finite number."
+
+#, python-format
+msgid "O campo “%(campo)s” deve ser um número."
+msgstr "The “%(campo)s” field must be a number."
+
+msgid ""
+"O cálculo usa o modelo de linha de transmissão para uma camada única de "
+"material de espessura <i>d</i> sobre uma placa metálica:"
+msgstr ""
+"The calculation uses the transmission-line model for a single layer of "
+"material with thickness <i>d</i> on a metal plate:"
+
+msgid "O código da aplicação está disponível no GitHub:"
+msgstr "The application code is available on GitHub:"
+
+msgid "O formulário expirou. Selecione o arquivo e envie novamente."
+msgstr "The form has expired. Select the file and upload it again."
+
+#, python-format
+msgid "O limite é de %(limite)s MB; um arquivo do VNA costuma ter cerca de 80 KB."
+msgstr "The limit is %(limite)s MB; a VNA file is usually about 80 KB."
+
+msgid "O que a ferramenta oferece"
+msgstr "What the tool offers"
+
+msgid "O que é"
+msgstr "What it is"
+
+msgid "Ocorreu um erro ao processar seu arquivo"
+msgstr "An error occurred while processing your file"
+
+msgid "Ocorreu um erro inesperado"
+msgstr "An unexpected error occurred"
+
+msgid "Orientadora"
+msgstr "Advisor"
+
+msgid "Os dados do arquivo enviado expiraram. Envie o arquivo novamente."
+msgstr "The data of the uploaded file has expired. Upload the file again."
+
+msgid "Para baixar o arquivo de exemplo,"
+msgstr "To download the example file,"
+
+msgid ""
+"Partes reais (ε', μ') e imaginárias (ε'', μ'') medidas pelo VNA. Confira se "
+"não há anomalias antes de seguir para a Perda por Reflexão."
+msgstr ""
+"Real (ε', μ') and imaginary (ε'', μ'') parts measured by the VNA. Check for "
+"anomalies before moving on to Reflection Loss."
+
+msgid "Passo 1:"
+msgstr "Step 1:"
+
+msgid "Passo 2:"
+msgstr "Step 2:"
+
+msgid "Passo 3:"
+msgstr "Step 3:"
+
+msgid "Passo 4:"
+msgstr "Step 4:"
+
+msgid "Passo 5:"
+msgstr "Step 5:"
+
+msgid "Perda por Reflexão (dB)"
+msgstr "Reflection Loss (dB)"
+
+msgid ""
+"Perda por Reflexão dinâmica, com a espessura escolhida em um controle "
+"deslizante."
+msgstr "Dynamic Reflection Loss, with the thickness chosen with a slider."
+
+msgid "Perda por Reflexão para a espessura medida."
+msgstr "Reflection Loss for the measured thickness."
+
+msgid ""
+"Perda por Reflexão para uma faixa de espessuras, com destaque para a "
+"espessura de menor RL."
+msgstr ""
+"Reflection Loss for a range of thicknesses, highlighting the thickness with "
+"the lowest RL."
+
+msgid "Permeabilidade Magnética Relativa (µᵣ)"
+msgstr "Relative Magnetic Permeability (µᵣ)"
+
+msgid "Permeabilidade e permissividade"
+msgstr "Permeability and permittivity"
+
+msgid "Permissividade Elétrica Relativa (εᵣ)"
+msgstr "Relative Electric Permittivity (εᵣ)"
+
+msgid "Plotar gráfico de Perda por Reflexão dinâmico"
+msgstr "Plot the dynamic Reflection Loss graph"
+
+msgid "Plotar gráfico de Perda por Reflexão versus frequência com espessura fixa"
+msgstr "Plot Reflection Loss versus frequency with a fixed thickness"
+
+msgid "Plotar gráfico de Perda por Reflexão versus frequência com espessura variável"
+msgstr "Plot Reflection Loss versus frequency with variable thickness"
+
+msgid ""
+"Plotar gráfico de μ (permeabilidade magnética relativa) e ε (permissividade "
+"elétrica relativa) em função da frequência"
+msgstr ""
+"Plot μ (relative magnetic permeability) and ε (relative electric "
+"permittivity) versus frequency"
+
+msgid "Por favor, verifique se ele está na formatação correta:"
+msgstr "Please check that it is in the correct format:"
+
+msgid "Potência"
+msgstr "Power"
+
+msgid "Página não encontrada"
+msgstr "Page not found"
+
+msgid "RL com espessura fixa"
+msgstr "RL with fixed thickness"
+
+msgid "RL com espessura variável"
+msgstr "RL with variable thickness"
+
+msgid "RL dinâmica"
+msgstr "Dynamic RL"
+
+msgid "Retornar ao menu"
+msgstr "Back to menu"
+
+msgid "Se este site foi útil para sua pesquisa, cite nosso trabalho usando o DOI:"
+msgstr ""
+"If this site was useful for your research, please cite our work using the "
+"DOI:"
+
+msgid "Selecione a opção correspondente à sua amostra:"
+msgstr "Select the option that matches your sample:"
+
+msgid "Selecione o arquivo CSV da amostra analisada no VNA"
+msgstr "Select the CSV file of the sample analyzed on the VNA"
+
+msgid "Selecione um arquivo .csv para enviar."
+msgstr "Select a .csv file to upload."
+
+msgid "Sobre"
+msgstr "About"
+
+msgid "Sobre o projeto"
+msgstr "About the project"
+
+msgid "Tente novamente. Se o problema persistir, envie o arquivo outra vez."
+msgstr "Try again. If the problem persists, upload the file again."
+
+msgid "Todos os direitos reservados"
+msgstr "All rights reserved"
+
+msgid ""
+"Trabalho de Graduação do curso de Tecnologia em Análise e Desenvolvimento de"
+" Sistemas da <b>Faculdade de Tecnologia de Taubaté (FATEC Taubaté)</b>, "
+"apresentado em 2025."
+msgstr ""
+"Graduation Thesis of the Systems Analysis and Development technology degree "
+"at the <b>Faculdade de Tecnologia de Taubaté (FATEC Taubaté)</b>, presented "
+"in 2025."
+
+#, python-format
+msgid "Unidade de frequência não reconhecida: %(unidade)s."
+msgstr "Frequency unit not recognized: %(unidade)s."
+
+msgid "Variação"
+msgstr "Step"
+
+msgid "Variação (mm):"
+msgstr "Step (mm):"
+
+msgid "Verifique se as informações da amostra condizem com sua análise:"
+msgstr "Check that the sample information matches your analysis:"
+
+msgid "Verifique se o seu arquivo está na formatação correta:"
+msgstr "Check that your file is in the correct format:"
+
+msgid "Voltar ao início"
+msgstr "Back to home"
+
+msgid "clique aqui"
+msgstr "click here"
+
+msgid ""
+"em que ε<sub>r</sub> e μ<sub>r</sub> são a permissividade e a permeabilidade"
+" relativas complexas medidas pelo VNA, <i>f</i> é a frequência, <i>c</i> é a"
+" velocidade da luz e Z<sub>0</sub> = 50 Ω. Quanto mais negativa a RL, maior "
+"a absorção da onda pelo material."
+msgstr ""
+"where ε<sub>r</sub> and μ<sub>r</sub> are the complex relative permittivity "
+"and permeability measured by the VNA, <i>f</i> is the frequency, <i>c</i> is"
+" the speed of light and Z<sub>0</sub> = 50 Ω. The more negative the RL, the "
+"more the material absorbs the wave."
+
+msgid "inválida"
+msgstr "invalid"
+
+msgid "μ e ε × frequência"
+msgstr "μ and ε × frequency"
+
+#, python-format
+msgid "“%(campo)s” deve ser maior que 0 e no máximo %(maximo)s mm."
+msgstr "“%(campo)s” must be greater than 0 and at most %(maximo)s mm."
+
+#, python-format
+msgid "“%(inicio)s” deve ser menor que “%(fim)s”."
+msgstr "“%(inicio)s” must be smaller than “%(fim)s”."
+
+msgid "“Variação” deve ser maior que 0."
+msgstr "“Step” must be greater than 0."
+

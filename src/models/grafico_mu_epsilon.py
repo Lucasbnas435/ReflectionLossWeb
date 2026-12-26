@@ -1,3 +1,4 @@
+from flask_babel import gettext as _
 from matplotlib.figure import Figure
 
 from src.models.grafico import (
@@ -20,8 +21,8 @@ class GraficoMuEpsilon(Grafico):
 
         fig = Figure(figsize=TAMANHO_FIGURA)
         subgraficos = [
-            ("\u03b5", "Permissividade Elétrica Relativa (\u03b5\u1d63)", 1),
-            ("\u00b5", "Permeabilidade Magnética Relativa (\u00b5\u1d63)", 3),
+            ("\u03b5", _("Permissividade Elétrica Relativa (εᵣ)"), 1),
+            ("\u00b5", _("Permeabilidade Magnética Relativa (µᵣ)"), 3),
         ]
         for posicao, (simbolo, rotulo_y, coluna) in enumerate(
             subgraficos, start=1
@@ -37,8 +38,13 @@ class GraficoMuEpsilon(Grafico):
             ax.set_xlabel(self._rotulo_frequencia())
             ax.set_ylabel(rotulo_y)
             ax.set_title(
-                f"Arquivo: {self._nome_arquivo_csv}\n"
-                f"Gráfico {simbolo}' vs. {simbolo}'' em função da Frequência"
+                self._titulo_arquivo()
+                + "\n"
+                + _(
+                    "Gráfico %(simbolo)s' vs. %(simbolo)s'' em função da "
+                    "Frequência",
+                    simbolo=simbolo,
+                )
             )
             ax.legend()
             ax.grid(True)
