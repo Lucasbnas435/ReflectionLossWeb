@@ -81,6 +81,7 @@ software and, in a few clicks:
 | RL – dynamic thickness | RL curve for a thickness selected with a slider within a chosen range; the graph is updated without reloading the page. |
 | Data download | `.txt` files (TAB-separated) for every graph; the variable-thickness graph is downloaded as a `.zip` with one file per thickness plus a combined file. |
 | Example file | A real VNA file can be downloaded from the upload page. |
+| Languages | The site opens in English; the **EN \| PT** button in the header switches to Portuguese, and the choice is saved in the browser. Pages, messages and the texts inside the graphs follow the chosen language. |
 | About page | Presents the project, how RL is calculated, the academic context and the authors. |
 
 ## Scientific background
@@ -172,7 +173,7 @@ measured frequencies (in GHz):
 | K | 18 – 26 GHz |
 | Ka | 26 – 40 GHz |
 
-Any other range is shown as "Não reconhecida" (not recognized).
+Any other range is shown as "Not recognized" ("Não reconhecida" in Portuguese).
 
 ## Input file format
 
@@ -219,7 +220,9 @@ are Hz, kHz, MHz and GHz. Files with another extension or larger than 2 MB
 ## Using the application
 
 1. **Home** – shows the expected file format and a link to start. The
-   **Sobre** (About) link in the header presents the project and its authors.
+   **About** link in the header presents the project and its authors, and the
+   **EN | PT** button switches the language (the current page and its
+   parameters are kept).
 2. **Upload** (`/enviar-arquivo`) – select the VNA `.csv` file and send it. An
    example file can be downloaded on this page.
 3. **Information** (`/informacoes`) – check the sample metadata and choose a
@@ -272,7 +275,7 @@ Upload it and compare with the expected results:
 
 | Step | Input | Expected result |
 | --- | --- | --- |
-| Information | – | Cutoff frequency 6.56001 GHz, sample holder length 9.7 mm, distance to sample 0.0 mm, thickness 2.3 mm, IFBW 300.0 Hz, power 0.0 dBm, band "Banda X" |
+| Information | – | Cutoff frequency 6.56001 GHz, sample holder length 9.7 mm, distance to sample 0.0 mm, thickness 2.3 mm, IFBW 300.0 Hz, power 0.0 dBm, band "X band" ("Banda X" in Portuguese) |
 | μ and ε | – | ε' around 3.9 and ε'' around 0.1; μ' around 1.0 and μ'' close to 0 |
 | RL – fixed thickness | 2.3 mm (from the file) | Minimum RL of about −0.79 dB at 10.83 GHz |
 | RL – variable thickness | 1 to 5 mm, step 1 mm (suggested values) | 5 curves; lowest RL with **4 mm** (about −1.75 dB at 10.83 GHz) |
@@ -585,6 +588,21 @@ mypy
 Python 3.10 and 3.13, the browser tests, and builds and starts the Docker image
 on every push to `main` and every pull request.
 
+**Translations.** Texts are written in Portuguese in the code and templates
+(marked with `_()`), and the English translations are in
+`src/translations/en/LC_MESSAGES/messages.po`; the compiled `messages.mo` is
+versioned, so deployment needs no extra step. After adding or changing texts:
+
+```bash
+pybabel extract -F babel.cfg -k lazy_gettext -k _ --no-location --sort-output -o src/translations/messages.pot .
+pybabel update -i src/translations/messages.pot -d src/translations --no-fuzzy-matching
+pybabel compile -d src/translations
+```
+
+Translate the new entries in the `.po` file (for example with
+[Poedit](https://poedit.net/)) between `update` and `compile`. A test fails if
+any text lacks an English translation or if the `.mo` is out of date.
+
 ## Project structure
 
 ```text
@@ -593,6 +611,7 @@ ReflectionLossWeb/
 ├── src/
 │   ├── app.py                    # create_app() and the WSGI "app" instance
 │   ├── exceptions.py             # ArquivoVnaInvalidoError, ParametroInvalidoError
+│   ├── i18n.py                   # languages (EN default, PT), cookie and switcher
 │   ├── controllers/
 │   │   ├── paginas.py            # /, /sobre and /informacoes
 │   │   ├── arquivo.py            # upload and example-file download
@@ -618,6 +637,7 @@ ReflectionLossWeb/
 │   │   ├── unidades.py           # frequency unit factors
 │   │   └── gerar_identificador.py
 │   ├── templates/                # Jinja2 pages (graph pages extend base_grafico.html)
+│   ├── translations/             # English catalog (messages.po and compiled .mo)
 │   └── static/                   # public files only
 │       ├── css/, images/         # styles, logos and favicon
 │       ├── js/grafico_dinamico.js   # updates the dynamic graph without reloading
@@ -630,6 +650,8 @@ ReflectionLossWeb/
 ├── .env.example
 ├── Dockerfile                    # production image (Gunicorn)
 ├── docker-compose.yml
+├── babel.cfg                     # where pybabel looks for texts to translate
+├── stubs/                        # type hints for Flask-Babel (used by mypy)
 ├── pyproject.toml                # Ruff and mypy configuration
 ├── pytest.ini
 ├── requirements.txt
@@ -692,6 +714,14 @@ same MVC layers and URLs:
 
 ### Design notes
 
+- **Languages:** Flask-Babel. The language comes from `?lang=` (used by the
+  header button, which also saves it in the `idioma` cookie), then from that
+  cookie, and defaults to English. Graph images are rendered in the request's
+  language; the slider script receives its texts translated through `data-`
+  attributes. Downloaded files keep their column headers and numbers use a
+  dot in both languages. The band is stored as a code (`X`, `Ku`…) and named
+  when displayed, so switching languages after an upload also works.
+
 - **Application factory:** `create_app()` configures logging, the secret key,
   CSRF protection (Flask-WTF), the folders and the blueprints; `src.app:app`
   is the instance used by the WSGI server.
@@ -744,7 +774,8 @@ same MVC layers and URLs:
   absorbers are not simulated.
 - Uploaded data is temporary (24 hours by default) and is not tied to user
   accounts.
-- The interface is in Portuguese.
+- The interface is available in English and Portuguese; downloaded files keep
+  their (Portuguese) column headers in both languages.
 
 ## Documentation
 

@@ -1,15 +1,13 @@
 {% extends "base_grafico.html" %}
 
-{% block titulo_grafico %}Permeabilidade e permissividade{% endblock %}
+{% block titulo_grafico %}{{ _("Permeabilidade e permissividade") }}{% endblock %}
 
-{% block alt_imagem %}Gráficos da permissividade elétrica (ε', ε'') e da permeabilidade magnética (μ', μ'') relativas em função da frequência{% endblock %}
+{% block alt_imagem %}{{ _("Gráficos da permissividade elétrica (ε', ε'') e da permeabilidade magnética (μ', μ'') relativas em função da frequência") }}{% endblock %}
 
 {% block conteudo_painel %}
-    <p class="painel-titulo">&mu; e &epsilon; &times; frequência</p>
+    <p class="painel-titulo">{{ _("μ e ε × frequência") }}</p>
     <p class="painel-texto">
-        Partes reais (&epsilon;', &mu;') e imaginárias (&epsilon;'', &mu;'')
-        medidas pelo VNA. Confira se não há anomalias antes de seguir para a
-        Perda por Reflexão.
+        {{ _("Partes reais (ε', μ') e imaginárias (ε'', μ'') medidas pelo VNA. Confira se não há anomalias antes de seguir para a Perda por Reflexão.") }}
     </p>
 {% endblock %}
 

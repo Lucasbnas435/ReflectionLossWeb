@@ -91,7 +91,8 @@ def test_slider_atualiza_grafico_sem_recarregar(pagina, url_base):
         )
     assert resposta.value.status == 200
     assert pagina.evaluate("window.semRecarregar === true")
-    assert pagina.inner_text("#texto-espessura") == "Espessura: 3.5 mm"
+    # O site abre em inglês
+    assert pagina.inner_text("#texto-espessura") == "Thickness: 3.5 mm"
     assert "espessura_amostra=3.5" in pagina.get_attribute(
         "#link-download", "href"
     )
@@ -104,7 +105,27 @@ def test_faixa_invalida_mostra_mensagem(pagina, url_base):
     pagina.fill("input[name=inicio_slider]", "6")
     pagina.dispatch_event("input[name=inicio_slider]", "change")
     assert pagina.is_visible("#mensagem-grafico")
-    assert "menor" in pagina.inner_text("#mensagem-grafico")
+    assert "smaller" in pagina.inner_text("#mensagem-grafico")
+
+
+def test_troca_de_idioma_mantem_a_espessura_escolhida(pagina, url_base):
+    pagina.goto(url_base + URL_DINAMICA)
+    assert pagina.get_attribute("html", "lang") == "en"
+    with pagina.expect_response(lambda r: "/imagem" in r.url):
+        pagina.eval_on_selector(
+            "#espessura_amostra",
+            """s => { s.value = '2.5';
+                s.dispatchEvent(new Event('input', {bubbles: true}));
+                s.dispatchEvent(new Event('change', {bubbles: true})); }""",
+        )
+    pagina.click("a.idioma-opcao[data-idioma='pt']")
+    pagina.wait_for_load_state("networkidle")
+    assert pagina.get_attribute("html", "lang") == "pt-BR"
+    assert pagina.inner_text("#texto-espessura") == "Espessura: 2.5 mm"
+    # A escolha fica salva: a próxima página também abre em português
+    pagina.goto(url_base + "/sobre")
+    assert pagina.inner_text("h1") == "Sobre o projeto"
+    assert pagina.erros == []
 
 
 @pytest.mark.parametrize(

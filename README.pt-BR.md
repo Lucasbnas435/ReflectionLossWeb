@@ -83,6 +83,7 @@ e, em poucos cliques:
 | RL – espessura dinâmica | Curva de RL para uma espessura escolhida em um slider, dentro de uma faixa definida; o gráfico é atualizado sem recarregar a página. |
 | Download dos dados | Arquivos `.txt` (separados por TAB) para todos os gráficos; o gráfico de espessura variável é baixado como `.zip`, com um arquivo por espessura e um arquivo com todas as curvas. |
 | Arquivo de exemplo | Um arquivo real do VNA pode ser baixado na página de envio. |
+| Idiomas | O site abre em inglês; o botão **EN \| PT** no cabeçalho troca para o português, e a escolha fica salva no navegador. Páginas, mensagens e os textos dentro dos gráficos seguem o idioma escolhido. |
 | Página Sobre | Apresenta o projeto, como a RL é calculada, o contexto acadêmico e os autores. |
 
 ## Fundamentação científica
@@ -176,7 +177,7 @@ A banda exibida na tela de informações é detectada a partir da primeira e da
 | K | 18 – 26 GHz |
 | Ka | 26 – 40 GHz |
 
-Qualquer outra faixa é exibida como "Não reconhecida".
+Qualquer outra faixa é exibida como "Não reconhecida" ("Not recognized" em inglês).
 
 ## Formato do arquivo de entrada
 
@@ -224,7 +225,8 @@ recusados com uma mensagem.
 ## Como usar a aplicação
 
 1. **Início** – mostra o formato esperado do arquivo e o link para começar. O
-   link **Sobre** no cabeçalho apresenta o projeto e seus autores.
+   link **Sobre** no cabeçalho apresenta o projeto e seus autores, e o botão
+   **EN | PT** troca o idioma (a página atual e seus parâmetros são mantidos).
 2. **Envio** (`/enviar-arquivo`) – selecione o `.csv` do VNA e envie. Um
    arquivo de exemplo pode ser baixado nesta página.
 3. **Informações** (`/informacoes`) – confira os metadados da amostra e
@@ -280,7 +282,7 @@ Envie o arquivo e compare com os resultados esperados:
 
 | Etapa | Entrada | Resultado esperado |
 | --- | --- | --- |
-| Informações | – | Frequência de corte 6.56001 GHz, comprimento do suporte 9.7 mm, distância da amostra 0.0 mm, espessura 2.3 mm, IFBW 300.0 Hz, potência 0.0 dBm, banda "Banda X" |
+| Informações | – | Frequência de corte 6.56001 GHz, comprimento do suporte 9.7 mm, distância da amostra 0.0 mm, espessura 2.3 mm, IFBW 300.0 Hz, potência 0.0 dBm, banda "Banda X" ("X band" em inglês) |
 | μ e ε | – | ε' em torno de 3,9 e ε'' em torno de 0,1; μ' em torno de 1,0 e μ'' próximo de 0 |
 | RL – espessura fixa | 2,3 mm (do arquivo) | RL mínima de cerca de −0,79 dB em 10,83 GHz |
 | RL – espessura variável | 1 a 5 mm, variação de 1 mm (valores sugeridos) | 5 curvas; menor RL com **4 mm** (cerca de −1,75 dB em 10,83 GHz) |
@@ -593,6 +595,23 @@ mypy
 Python 3.10 e 3.13, os testes no navegador, e constrói e inicia a imagem Docker
 a cada push na `main` e em todo pull request.
 
+**Traduções.** Os textos são escritos em português no código e nos templates
+(marcados com `_()`), e as traduções para o inglês ficam em
+`src/translations/en/LC_MESSAGES/messages.po`; o `messages.mo` compilado é
+versionado, então a implantação não precisa de passo extra. Depois de
+acrescentar ou alterar textos:
+
+```bash
+pybabel extract -F babel.cfg -k lazy_gettext -k _ --no-location --sort-output -o src/translations/messages.pot .
+pybabel update -i src/translations/messages.pot -d src/translations --no-fuzzy-matching
+pybabel compile -d src/translations
+```
+
+Traduza as entradas novas do `.po` (por exemplo, com o
+[Poedit](https://poedit.net/)) entre o `update` e o `compile`. Um teste falha
+se algum texto ficar sem tradução para o inglês ou se o `.mo` estiver
+desatualizado.
+
 ## Estrutura do projeto
 
 ```text
@@ -601,6 +620,7 @@ ReflectionLossWeb/
 ├── src/
 │   ├── app.py                    # create_app() e a instância "app" do WSGI
 │   ├── exceptions.py             # ArquivoVnaInvalidoError, ParametroInvalidoError
+│   ├── i18n.py                   # idiomas (EN padrão, PT), cookie e seletor
 │   ├── controllers/
 │   │   ├── paginas.py            # /, /sobre e /informacoes
 │   │   ├── arquivo.py            # envio e download do arquivo de exemplo
@@ -626,6 +646,7 @@ ReflectionLossWeb/
 │   │   ├── unidades.py           # fatores das unidades de frequência
 │   │   └── gerar_identificador.py
 │   ├── templates/                # páginas Jinja2 (as de gráfico estendem base_grafico.html)
+│   ├── translations/             # catálogo em inglês (messages.po e o .mo compilado)
 │   └── static/                   # apenas arquivos públicos
 │       ├── css/, images/         # estilos, logotipos e favicon
 │       ├── js/grafico_dinamico.js   # atualiza o gráfico dinâmico sem recarregar
@@ -638,6 +659,8 @@ ReflectionLossWeb/
 ├── .env.example
 ├── Dockerfile                    # imagem de produção (Gunicorn)
 ├── docker-compose.yml
+├── babel.cfg                     # onde o pybabel procura os textos a traduzir
+├── stubs/                        # tipos do Flask-Babel (usados pelo mypy)
 ├── pyproject.toml                # configuração do Ruff e do mypy
 ├── pytest.ini
 ├── requirements.txt
@@ -700,6 +723,14 @@ camadas MVC e as mesmas URLs:
 
 ### Decisões de projeto
 
+- **Idiomas:** Flask-Babel. O idioma vem do `?lang=` (usado pelo botão do
+  cabeçalho, que também o grava no cookie `idioma`), depois desse cookie, e o
+  padrão é o inglês. As imagens dos gráficos são geradas no idioma da
+  requisição; o script do slider recebe seus textos traduzidos por atributos
+  `data-`. Os arquivos baixados mantêm os cabeçalhos das colunas, e os números
+  usam ponto nos dois idiomas. A banda é guardada como código (`X`, `Ku`…) e
+  nomeada na exibição, então trocar de idioma depois do envio também funciona.
+
 - **Application factory:** `create_app()` configura o logging, a chave
   secreta, a proteção CSRF (Flask-WTF), as pastas e os blueprints;
   `src.app:app` é a instância usada pelo servidor WSGI.
@@ -752,7 +783,8 @@ camadas MVC e as mesmas URLs:
   multicamadas não são simulados.
 - Os dados enviados são temporários (24 horas por padrão) e não estão
   vinculados a contas de usuário.
-- A interface está em português.
+- A interface está disponível em inglês e português; os arquivos baixados
+  mantêm os cabeçalhos das colunas (em português) nos dois idiomas.
 
 ## Documentação
 

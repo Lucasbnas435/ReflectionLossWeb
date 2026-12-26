@@ -4,6 +4,8 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
+from flask_babel import gettext as _
+
 from src.exceptions import ParametroInvalidoError
 from src.utils.espessuras import quantidade_espessuras
 
@@ -34,17 +36,19 @@ def ler_numero(
     valor = origem.get(nome)
     if valor is None or str(valor).strip() == "":
         if padrao is None:
-            raise ParametroInvalidoError(f"Informe o campo “{rotulo}”.")
+            raise ParametroInvalidoError(
+                _("Informe o campo “%(campo)s”.", campo=rotulo)
+            )
         return padrao
     try:
         numero = float(str(valor).replace(",", "."))
     except ValueError:
         raise ParametroInvalidoError(
-            f"O campo “{rotulo}” deve ser um número."
+            _("O campo “%(campo)s” deve ser um número.", campo=rotulo)
         ) from None
     if not math.isfinite(numero):
         raise ParametroInvalidoError(
-            f"O campo “{rotulo}” deve ser um número finito."
+            _("O campo “%(campo)s” deve ser um número finito.", campo=rotulo)
         )
     return numero
 
@@ -53,8 +57,11 @@ def validar_espessura(espessura: float, rotulo: str) -> None:
     """Exige espessura maior que 0 e no máximo ``ESPESSURA_MAXIMA_MM``."""
     if not 0 < espessura <= ESPESSURA_MAXIMA_MM:
         raise ParametroInvalidoError(
-            f"“{rotulo}” deve ser maior que 0 e no máximo "
-            f"{ESPESSURA_MAXIMA_MM:g} mm."
+            _(
+                "“%(campo)s” deve ser maior que 0 e no máximo %(maximo)s mm.",
+                campo=rotulo,
+                maximo=format(ESPESSURA_MAXIMA_MM, "g"),
+            )
         )
 
 
@@ -66,7 +73,11 @@ def validar_faixa(
     validar_espessura(fim, rotulo_fim)
     if inicio >= fim:
         raise ParametroInvalidoError(
-            f"“{rotulo_inicio}” deve ser menor que “{rotulo_fim}”."
+            _(
+                "“%(inicio)s” deve ser menor que “%(fim)s”.",
+                inicio=rotulo_inicio,
+                fim=rotulo_fim,
+            )
         )
 
 
@@ -75,12 +86,16 @@ def validar_faixa_variavel(inicio: float, fim: float, passo: float) -> None:
     Valida a faixa do gráfico de espessura variável: faixa válida, passo
     positivo e no máximo ``MAXIMO_CURVAS`` curvas.
     """
-    validar_faixa(inicio, fim, "Espessura inicial", "Espessura final")
+    validar_faixa(inicio, fim, _("Espessura inicial"), _("Espessura final"))
     if passo <= 0:
-        raise ParametroInvalidoError("“Variação” deve ser maior que 0.")
+        raise ParametroInvalidoError(_("“Variação” deve ser maior que 0."))
     quantidade_curvas = quantidade_espessuras(inicio, fim, passo)
     if quantidade_curvas > MAXIMO_CURVAS:
         raise ParametroInvalidoError(
-            f"A faixa escolhida gera {quantidade_curvas} curvas; o máximo é "
-            f"{MAXIMO_CURVAS}. Aumente a variação ou reduza a faixa."
+            _(
+                "A faixa escolhida gera %(curvas)s curvas; o máximo é "
+                "%(maximo)s. Aumente a variação ou reduza a faixa.",
+                curvas=quantidade_curvas,
+                maximo=MAXIMO_CURVAS,
+            )
         )

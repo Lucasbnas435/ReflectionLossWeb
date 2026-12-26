@@ -51,10 +51,39 @@ main {
     background-color: #0056b3;
 }
 
+/* Seletor de idioma (EN | PT), à direita do cabeçalho, antes dos logotipos */
+.seletor-idioma {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    margin-right: 14px;
+    font-size: 15px;
+}
+
+.seletor-idioma a,
+.seletor-idioma .idioma-atual {
+    padding: 4px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 4px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+.seletor-idioma a:hover {
+    background-color: #0056b3;
+}
+
+.seletor-idioma .idioma-atual {
+    background-color: #fff;
+    color: #033c79;
+}
+
 .images {
     display: flex;
     gap: 7px; /* Espaçamento entre as imagens */
-    margin-left: auto;
 }
 
 .images img {

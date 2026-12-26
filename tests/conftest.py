@@ -36,6 +36,15 @@ def app(pasta_static):
 
 @pytest.fixture
 def client(app):
+    """Cliente na versão em português (os testes verificam textos em PT)."""
+    cliente = app.test_client()
+    cliente.set_cookie("idioma", "pt")
+    return cliente
+
+
+@pytest.fixture
+def client_en(app):
+    """Cliente sem preferência de idioma: o site abre em inglês."""
     return app.test_client()
 
 
