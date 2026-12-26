@@ -439,28 +439,104 @@ verificação de tipos (pytest, Ruff e mypy).
 
 ## Implantação
 
-A aplicação roda em qualquer servidor WSGI. No **PythonAnywhere**:
+A aplicação roda em qualquer servidor WSGI.
 
-1. Clone o repositório (`git clone https://github.com/Lucasbnas435/ReflectionLossWeb.git`) e crie um virtualenv com o
-   `requirements.txt`.
-2. Na aba *Web*, defina o diretório do código-fonte como a raiz do repositório
-   e o caminho do virtualenv.
-3. No arquivo de configuração WSGI, adicione a raiz do repositório ao
-   `sys.path` e exponha a aplicação:
+### PythonAnywhere
+
+No PythonAnywhere, o código fica num clone deste repositório, e publicar uma
+nova versão é rodar um único comando: não é preciso enviar arquivos um a um.
+Nos comandos abaixo, troque `<usuario>` pelo seu usuário do PythonAnywhere.
+
+#### Primeira configuração
+
+Num console **Bash** (aba *Consoles*):
+
+1. Clone o repositório. Se já existir uma pasta `ReflectionLossWeb` montada à
+   mão, renomeie-a antes, para manter uma cópia até a nova versão estar no ar:
+
+   ```bash
+   mv ~/ReflectionLossWeb ~/ReflectionLossWeb_antigo   # só se a pasta já existir
+   git clone https://github.com/Lucasbnas435/ReflectionLossWeb.git ~/ReflectionLossWeb
+   ```
+
+2. Crie o virtualenv e instale as dependências:
+
+   ```bash
+   mkvirtualenv --python=python3.10 reflectionloss
+   pip install -r ~/ReflectionLossWeb/requirements.txt
+   ```
+
+3. Crie o `.env`. Reaproveitar o da pasta antiga mantém a mesma `SECRET_KEY`
+   (as sessões abertas continuam válidas); a linha `STATIC_FOLDER_PATH`, se
+   existir, deve ser removida, pois apontaria para a pasta antiga:
+
+   ```bash
+   cp ~/ReflectionLossWeb_antigo/.env ~/ReflectionLossWeb/.env
+   sed -i '/^STATIC_FOLDER_PATH/d' ~/ReflectionLossWeb/.env
+   echo "SESSION_COOKIE_SECURE=1" >> ~/ReflectionLossWeb/.env
+   ```
+
+   Sem um `.env` antigo, gere uma chave nova:
+
+   ```bash
+   python3 -c "import secrets; print('SECRET_KEY=' + secrets.token_hex(32))" > ~/ReflectionLossWeb/.env
+   echo "SESSION_COOKIE_SECURE=1" >> ~/ReflectionLossWeb/.env
+   ```
+
+Na aba **Web**:
+
+4. Em *Code*, defina *Source code* e *Working directory* como
+   `/home/<usuario>/ReflectionLossWeb`.
+5. Em *Virtualenv*, informe `/home/<usuario>/.virtualenvs/reflectionloss` e
+   confira se a *Python version* é a mesma do virtualenv (3.10).
+6. Abra o *WSGI configuration file* (link em *Code*) e substitua todo o
+   conteúdo por:
 
    ```python
    import sys
-   sys.path.insert(0, "/home/<usuario>/ReflectionLossWeb")
 
-   from src.app import app as application
+   caminho = "/home/<usuario>/ReflectionLossWeb"
+   if caminho not in sys.path:
+       sys.path.insert(0, caminho)
+
+   from src.app import app as application  # noqa: E402
    ```
 
-4. Crie o arquivo `.env` na raiz do repositório com no mínimo `SECRET_KEY` e,
-   como o PythonAnywhere serve o site por HTTPS, `SESSION_COOKIE_SECURE=1`. A
-   pasta de dados (`instance/dados`) é criada automaticamente.
-5. Opcionalmente, mapeie a URL `/static/` para `<repositorio>/src/static` na
-   seção *Static files*, para que os arquivos estáticos sejam servidos
-   diretamente.
+7. Em *Static files*, a URL `/static/` deve apontar para
+   `/home/<usuario>/ReflectionLossWeb/src/static` (edite a entrada antiga, se
+   ela apontar para a pasta montada à mão).
+8. Clique em **Reload** e teste o site. Depois de confirmar que está tudo
+   certo, a pasta antiga pode ser apagada: `rm -rf ~/ReflectionLossWeb_antigo`.
+
+A pasta de dados (`instance/dados`) é criada automaticamente.
+
+#### Publicar uma nova versão
+
+Depois que as mudanças estiverem no branch `main` do GitHub, rode num console
+Bash do PythonAnywhere:
+
+```bash
+~/ReflectionLossWeb/scripts/publicar_pythonanywhere.sh
+```
+
+O script (`scripts/publicar_pythonanywhere.sh`):
+
+1. baixa o `main` do GitHub (`git pull --ff-only`);
+2. instala as dependências, se o `requirements.txt` mudou;
+3. confere se a aplicação carrega sem erro;
+4. recarrega o site, tocando o arquivo WSGI.
+
+Se a aplicação não carregar, o script para com uma mensagem de erro e não
+recarrega o site, que continua com a versão que já estava no ar. Se o
+virtualenv ou o arquivo WSGI tiverem outro nome, informe-os nas variáveis
+`VIRTUALENV` e `ARQUIVO_WSGI` (ex.:
+`VIRTUALENV=~/.virtualenvs/outro ~/ReflectionLossWeb/scripts/publicar_pythonanywhere.sh`).
+
+Não edite arquivos do projeto diretamente no PythonAnywhere: as mudanças
+devem passar pelo GitHub, senão o `git pull` recusa a atualização. Para
+descartar edições feitas lá, use `git -C ~/ReflectionLossWeb checkout -- .`.
+
+### Outros servidores
 
 O PythonAnywhere não executa containers, então a implantação acima continua
 sendo a recomendada nele. Em hospedagens que executam containers (uma VPS, um
@@ -555,6 +631,7 @@ ReflectionLossWeb/
 │       ├── js/grafico_dinamico.js   # atualiza o gráfico dinâmico sem recarregar
 │       └── files/exemplos/       # arquivo de exemplo do VNA
 ├── instance/dados/               # dados enviados (criada em execução, não versionada)
+├── scripts/publicar_pythonanywhere.sh   # publica o main mais recente no PythonAnywhere
 ├── tests/                        # suíte pytest (models, controllers, services, utils, e2e)
 ├── .github/workflows/ci.yml      # integração contínua
 ├── .dockerignore

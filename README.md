@@ -431,28 +431,106 @@ Ruff and mypy).
 
 ## Deployment
 
-The application runs on any WSGI server. On **PythonAnywhere**:
+The application runs on any WSGI server.
 
-1. Clone the repository (`git clone https://github.com/Lucasbnas435/ReflectionLossWeb.git`) and create a virtualenv with
-   `requirements.txt`.
-2. In the *Web* tab, set the source code directory to the repository root and
-   the virtualenv path.
-3. In the WSGI configuration file, add the repository root to `sys.path` and
-   expose the application:
+### PythonAnywhere
+
+On PythonAnywhere the code lives in a clone of this repository, and
+publishing a new version is a single command: there is no need to upload files
+one by one. In the commands below, replace `<user>` with your PythonAnywhere
+username.
+
+#### First-time setup
+
+In a **Bash** console (*Consoles* tab):
+
+1. Clone the repository. If a hand-assembled `ReflectionLossWeb` folder
+   already exists, rename it first to keep a copy until the new version is
+   live:
+
+   ```bash
+   mv ~/ReflectionLossWeb ~/ReflectionLossWeb_antigo   # only if the folder exists
+   git clone https://github.com/Lucasbnas435/ReflectionLossWeb.git ~/ReflectionLossWeb
+   ```
+
+2. Create the virtualenv and install the dependencies:
+
+   ```bash
+   mkvirtualenv --python=python3.10 reflectionloss
+   pip install -r ~/ReflectionLossWeb/requirements.txt
+   ```
+
+3. Create the `.env`. Reusing the one from the old folder keeps the same
+   `SECRET_KEY` (open sessions stay valid); remove the `STATIC_FOLDER_PATH`
+   line, if present, since it would point to the old folder:
+
+   ```bash
+   cp ~/ReflectionLossWeb_antigo/.env ~/ReflectionLossWeb/.env
+   sed -i '/^STATIC_FOLDER_PATH/d' ~/ReflectionLossWeb/.env
+   echo "SESSION_COOKIE_SECURE=1" >> ~/ReflectionLossWeb/.env
+   ```
+
+   Without an old `.env`, generate a new key:
+
+   ```bash
+   python3 -c "import secrets; print('SECRET_KEY=' + secrets.token_hex(32))" > ~/ReflectionLossWeb/.env
+   echo "SESSION_COOKIE_SECURE=1" >> ~/ReflectionLossWeb/.env
+   ```
+
+In the **Web** tab:
+
+4. Under *Code*, set *Source code* and *Working directory* to
+   `/home/<user>/ReflectionLossWeb`.
+5. Under *Virtualenv*, enter `/home/<user>/.virtualenvs/reflectionloss` and
+   check that the *Python version* matches the virtualenv (3.10).
+6. Open the *WSGI configuration file* (link under *Code*) and replace its
+   whole content with:
 
    ```python
    import sys
-   sys.path.insert(0, "/home/<user>/ReflectionLossWeb")
 
-   from src.app import app as application
+   caminho = "/home/<user>/ReflectionLossWeb"
+   if caminho not in sys.path:
+       sys.path.insert(0, caminho)
+
+   from src.app import app as application  # noqa: E402
    ```
 
-4. Create the `.env` file in the repository root with at least `SECRET_KEY`
-   and, since PythonAnywhere serves the site over HTTPS,
-   `SESSION_COOKIE_SECURE=1`. The data folder (`instance/dados`) is created
-   automatically.
-5. Optionally map the URL `/static/` to `<repository>/src/static` in the
-   *Static files* section, so that static files are served directly.
+7. Under *Static files*, the URL `/static/` must point to
+   `/home/<user>/ReflectionLossWeb/src/static` (edit the old entry if it
+   points to the hand-assembled folder).
+8. Click **Reload** and test the site. Once everything works, the old folder
+   can be deleted: `rm -rf ~/ReflectionLossWeb_antigo`.
+
+The data folder (`instance/dados`) is created automatically.
+
+#### Publishing a new version
+
+Once the changes are on the `main` branch on GitHub, run in a PythonAnywhere
+Bash console:
+
+```bash
+~/ReflectionLossWeb/scripts/publicar_pythonanywhere.sh
+```
+
+The script (`scripts/publicar_pythonanywhere.sh`):
+
+1. pulls `main` from GitHub (`git pull --ff-only`);
+2. installs the dependencies if `requirements.txt` changed;
+3. checks that the application loads without errors;
+4. reloads the site by touching the WSGI file.
+
+If the application does not load, the script stops with an error message
+and does not reload the site, which keeps running the version that was
+already live. If the virtualenv or the WSGI file have other names, set them in
+the `VIRTUALENV` and `ARQUIVO_WSGI` variables (e.g.
+`VIRTUALENV=~/.virtualenvs/other ~/ReflectionLossWeb/scripts/publicar_pythonanywhere.sh`).
+
+Do not edit project files directly on PythonAnywhere: changes should go
+through GitHub, otherwise `git pull` refuses to update. To discard edits made
+there, use `git -C ~/ReflectionLossWeb checkout -- .`.
+
+### Other servers
 
 PythonAnywhere does not run containers, so the deployment above stays the
 recommended one there. On hosts that run containers (a VPS, a lab server,
@@ -545,6 +623,7 @@ ReflectionLossWeb/
 │       ├── js/grafico_dinamico.js   # updates the dynamic graph without reloading
 │       └── files/exemplos/       # example VNA file
 ├── instance/dados/               # uploaded data (created at runtime, not versioned)
+├── scripts/publicar_pythonanywhere.sh   # publishes the latest main on PythonAnywhere
 ├── tests/                        # pytest suite (models, controllers, services, utils, e2e)
 ├── .github/workflows/ci.yml      # continuous integration
 ├── .dockerignore
