@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ReflectionLossWeb VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 13:02-0300\n"
+"POT-Creation-Date: 2026-12-26 16:10-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,530 +18,523 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-msgid "1 camada"
+#, python-format
+msgid "%(band)s band"
 msgstr ""
 
 #, python-format
-msgid ""
-"A espessura informada no arquivo (%(espessura)s mm) está fora do "
-"intervalo aceito (maior que 0 e até %(maximo)s mm). Use os passos 4 e 5 "
-"para simular outras espessuras."
+msgid "%(symbol)s' and %(symbol)s'' versus Frequency"
 msgstr ""
 
-msgid "A espessura mínima deve ser menor que a máxima."
+msgid ".csv format"
 msgstr ""
 
-#, python-format
-msgid ""
-"A faixa escolhida gera %(curvas)s curvas; o máximo é %(maximo)s. Aumente "
-"a variação ou reduza a faixa."
+msgid "1 layer"
 msgstr ""
 
-msgid ""
-"A partir do arquivo exportado por um Analisador de Rede Vetorial (VNA), "
-"com a permissividade elétrica (ε) e a permeabilidade magnética (μ) "
-"medidas da amostra, a ferramenta gera gráficos dinâmicos e interativos e "
-"permite baixar todos os dados calculados. Assim, o pesquisador pode "
-"avaliar diferentes espessuras do material antes de produzir amostras em "
-"laboratório, reduzindo custos e tempo de trabalho."
+msgid "1-layer analysis"
 msgstr ""
 
-msgid "Analisador de Amostras VNA"
+msgid "About"
 msgstr ""
 
-msgid "Análise com 1 camada"
+msgid "About the project"
 msgstr ""
 
-msgid "Arquivo CSV do VNA"
+msgid "Academic context"
 msgstr ""
 
-#, python-format
-msgid "Arquivo: %(nome)s"
+msgid "Advisor"
 msgstr ""
 
-msgid "Artigo publicado na revista R4EM (UFERSA), v. 7, n. 1, p. 25–36, 2025:"
+msgid "All rights reserved"
 msgstr ""
 
-#, python-format
-msgid "As espessuras devem ser maiores que 0 e no máximo %(maximo)s mm."
+msgid "An error occurred while processing your file"
 msgstr ""
 
-msgid "Atualizar gráfico"
+msgid "An unexpected error occurred"
 msgstr ""
 
-#, python-format
-msgid "Até %(curvas)s curvas; espessuras entre 0 e %(maximo)s mm."
+msgid "Analyzed Sample Information"
 msgstr ""
 
-msgid "Autor e desenvolvedor"
+msgid "Author and developer"
 msgstr ""
 
-msgid "Autores"
+msgid "Authors"
 msgstr ""
 
-msgid "Baixar dados do gráfico"
+msgid "Back to home"
 msgstr ""
 
-msgid "Banda"
+msgid "Back to menu"
 msgstr ""
 
-#, python-format
-msgid "Banda %(banda)s"
+msgid "Band"
 msgstr ""
 
-msgid ""
-"Bolsista de Iniciação Científica (PIBIC/CNPq) no INPE e autor do Trabalho"
-" de Graduação em Tecnologia em Análise e Desenvolvimento de Sistemas na "
-"FATEC Taubaté."
+msgid "Check that the sample information matches your analysis:"
 msgstr ""
 
-msgid "Cabeçalho como apresentado no exemplo abaixo"
+msgid "Check that your file is in the correct format:"
 msgstr ""
 
-msgid ""
-"Cabeçalho não reconhecido: a linha 15 deveria conter as colunas "
-"frequency, e', e'', u' e u''."
+msgid "Click here for the dynamic R.L. graph"
 msgstr ""
 
-msgid "Clique aqui para gráfico R.L. dinâmico"
+msgid "Click here for the fixed-thickness R.L. graph"
 msgstr ""
 
-msgid "Clique aqui para gráfico R.L. espessura fixa"
+msgid "Click here for the permeability and permittivity graph"
 msgstr ""
 
-msgid "Clique aqui para gráfico R.L. espessura variável"
+msgid "Click here for the variable-thickness R.L. graph"
 msgstr ""
 
-msgid "Clique aqui para gráfico de permeabilidade e permissividade"
+msgid "Co-advisor"
 msgstr ""
 
-msgid "Começar uma análise"
-msgstr ""
-
-msgid "Como a Perda por Reflexão é calculada"
-msgstr ""
-
-msgid "Comprimento do suporte da amostra (offset)"
+msgid "Cutoff frequency"
 msgstr ""
 
 msgid ""
-"Conferência das informações da medição (frequência de corte, espessura da"
-" amostra, IFBW, potência e banda)."
+"Development of a Graphical Interface for Simulating the Reflection Loss "
+"of Electromagnetic Radiation Absorbing Materials"
 msgstr ""
 
-msgid "Contexto acadêmico"
+msgid "Distance to sample"
 msgstr ""
 
-msgid "Coorientador"
+msgid "Download graph data"
 msgstr ""
 
-#, python-format
-msgid "Curva de menor RL: Espessura %(espessura)s mm"
+msgid "Download of the data of every graph as text files."
 msgstr ""
 
-msgid "Código-fonte"
+msgid "Dynamic RL"
 msgstr ""
 
-msgid ""
-"Desenvolvimento de Interface Gráfica para Simulação de Perda por Reflexão"
-" de Materiais Absorvedores de Radiação Eletromagnética"
+msgid "Dynamic Reflection Loss, with the thickness chosen with a slider."
 msgstr ""
 
-msgid "Deve possuir 1616 linhas (incluso cabeçalho)"
+msgid "End thickness"
 msgstr ""
 
-msgid "Distância da amostra"
+msgid "End thickness (mm):"
 msgstr ""
 
-msgid "Download dos dados de todos os gráficos em arquivos de texto."
+msgid "Enter the minimum and maximum thickness."
 msgstr ""
 
-msgid "Enviar arquivo"
-msgstr ""
-
-msgid "Envie um arquivo CSV do VNA para começar."
-msgstr ""
-
-msgid "Erro"
-msgstr ""
-
-msgid "Espessura"
-msgstr ""
-
-msgid "Espessura (mm)"
-msgstr ""
-
-msgid "Espessura da amostra"
-msgstr ""
-
-msgid "Espessura da amostra informada no arquivo do VNA."
-msgstr ""
-
-msgid "Espessura final"
-msgstr ""
-
-msgid "Espessura final (mm):"
-msgstr ""
-
-msgid "Espessura informada no arquivo"
-msgstr ""
-
-msgid "Espessura inicial"
-msgstr ""
-
-msgid "Espessura inicial (mm):"
-msgstr ""
-
-msgid "Espessura máxima"
-msgstr ""
-
-msgid "Espessura máxima (mm):"
-msgstr ""
-
-msgid "Espessura mínima"
-msgstr ""
-
-msgid "Espessura mínima (mm):"
-msgstr ""
-
-#, python-format
-msgid "Espessura: %(espessura)s mm"
-msgstr ""
-
-#, python-format
-msgid "Espessuras de %(inicio)s a %(fim)s mm, com variação de %(passo)s mm."
+msgid "Error"
 msgstr ""
 
 msgid ""
-"Esquema da medição: a onda da porta 1 do VNA incide na amostra, "
-"posicionada no porta-amostra (offset) e apoiada na placa metálica"
+"Example of the header of the CSV file exported by the VNA, opened in a "
+"spreadsheet"
 msgstr ""
 
-msgid ""
-"Exemplo do cabeçalho do arquivo CSV exportado pelo VNA, aberto em uma "
-"planilha"
-msgstr ""
-
-msgid "Formato .csv"
-msgstr ""
-
-msgid "Formato inválido: envie o arquivo .csv exportado pelo VNA."
+msgid "FATEC Taubaté logo"
 msgstr ""
 
 #, python-format
-msgid "Frequência (%(unidade)s)"
-msgstr ""
-
-msgid "Frequência de corte"
-msgstr ""
-
-msgid "Gráfico"
+msgid "File: %(name)s"
 msgstr ""
 
 #, python-format
-msgid "Gráfico %(simbolo)s' vs. %(simbolo)s'' em função da Frequência"
+msgid "Fill in the “%(field)s” field."
 msgstr ""
 
 #, python-format
-msgid ""
-"Gráfico de Perda por Reflexão em função da frequência para a espessura de"
-" %(espessura)s mm"
+msgid "Frequency (%(unit)s)"
 msgstr ""
 
 #, python-format
-msgid ""
-"Gráfico de Perda por Reflexão em função da frequência para espessuras de "
-"%(inicio)s a %(fim)s mm"
-msgstr ""
-
-msgid "Gráfico de Perda por Reflexão para a espessura escolhida"
-msgstr ""
-
-msgid "Gráfico gerado"
+msgid "Frequency unit not recognized: %(unit)s."
 msgstr ""
 
 msgid ""
-"Gráficos da permissividade elétrica (ε', ε'') e da permeabilidade "
-"magnética (μ', μ'') relativas em função da frequência"
+"From the file exported by a Vector Network Analyzer (VNA), with the "
+"measured electric permittivity (ε) and magnetic permeability (μ) of the "
+"sample, the tool generates dynamic and interactive graphs and lets you "
+"download all the calculated data. This way, researchers can evaluate "
+"different material thicknesses before producing samples in the "
+"laboratory, saving cost and time."
 msgstr ""
 
-msgid "Gráficos de ε', ε'', μ' e μ'' em função da frequência."
+msgid "Generated graph"
+msgstr ""
+
+msgid ""
+"Graduation Thesis of the Systems Analysis and Development technology "
+"degree at the <b>Faculdade de Tecnologia de Taubaté (FATEC Taubaté)</b>, "
+"presented in 2025."
+msgstr ""
+
+msgid "Graph"
+msgstr ""
+
+msgid ""
+"Graphs of the relative electric permittivity (ε', ε'') and magnetic "
+"permeability (μ', μ'') versus frequency"
+msgstr ""
+
+msgid "Graphs of ε', ε'', μ' and μ'' versus frequency."
+msgstr ""
+
+msgid "Header as shown in the example below"
+msgstr ""
+
+msgid ""
+"Header not recognized: line 15 should contain the columns frequency, e', "
+"e'', u' and u''."
 msgstr ""
 
 msgid "Home"
 msgstr ""
 
-msgid "Idioma"
+msgid "How Reflection Loss is calculated"
 msgstr ""
 
-msgid "Informações"
-msgstr ""
-
-msgid "Informações da Amostra Analisada"
-msgstr ""
-
-msgid "Informe a espessura mínima e a máxima."
-msgstr ""
-
-#, python-format
-msgid "Informe o campo “%(campo)s”."
+msgid "INPE logo"
 msgstr ""
 
 msgid ""
-"Iniciação Científica no <b>Instituto Nacional de Pesquisas Espaciais "
-"(INPE)</b>, com bolsa PIBIC/CNPq (processo nº 101700/2024-5)."
+"If this site was useful for your research, please cite our work using the"
+" DOI:"
 msgstr ""
 
-msgid "Início"
+msgid "Information"
+msgstr ""
+
+msgid "Invalid format: upload the .csv file exported by the VNA."
+msgstr ""
+
+msgid "Language"
 msgstr ""
 
 #, python-format
 msgid ""
-"Linha %(linha)s do arquivo não contém os %(colunas)s valores numéricos "
-"esperados."
-msgstr ""
-
-msgid "Logotipo da FATEC Taubaté"
-msgstr ""
-
-msgid "Logotipo do INPE"
-msgstr ""
-
-msgid "Máxima (mm)"
-msgstr ""
-
-msgid "Método não permitido para esta página"
-msgstr ""
-
-msgid "Mínima (mm)"
-msgstr ""
-
-msgid ""
-"Não foi possível atualizar o gráfico. Recarregue a página e tente "
-"novamente."
-msgstr ""
-
-msgid "Não foi possível ler as informações do cabeçalho do arquivo."
-msgstr ""
-
-msgid "Não reconhecida"
-msgstr ""
-
-msgid ""
-"O <b>Analisador de Amostras VNA</b> é uma aplicação web gratuita que "
-"auxilia pesquisadores no cálculo e na simulação da <b>Perda por Reflexão "
-"(RL)</b> de Materiais Absorvedores de Radiação Eletromagnética (MARE)."
-msgstr ""
-
-msgid "O arquivo enviado é grande demais"
-msgstr ""
-
-msgid "O arquivo não é um texto CSV válido."
+"Line %(line)s of the file does not contain the %(columns)s expected "
+"numeric values."
 msgstr ""
 
 #, python-format
-msgid "O arquivo possui %(linhas)s linhas; são esperadas %(esperadas)s."
+msgid "Lowest RL curve: Thickness %(thickness)s mm"
+msgstr ""
+
+msgid "Maximum (mm)"
+msgstr ""
+
+msgid "Maximum thickness"
+msgstr ""
+
+msgid "Maximum thickness (mm):"
+msgstr ""
+
+msgid ""
+"Measurement setup: the wave from VNA port 1 hits the sample, placed in "
+"the sample holder (offset) against the metal plate"
+msgstr ""
+
+msgid "Method not allowed for this page"
+msgstr ""
+
+msgid "Minimum (mm)"
+msgstr ""
+
+msgid "Minimum thickness"
+msgstr ""
+
+msgid "Minimum thickness (mm):"
+msgstr ""
+
+msgid "Must have 1616 lines (header included)"
+msgstr ""
+
+msgid "Not recognized"
+msgstr ""
+
+msgid "Page not found"
+msgstr ""
+
+msgid ""
+"Paper published in the journal R4EM (UFERSA), v. 7, n. 1, p. 25–36, 2025 "
+"(in Portuguese):"
+msgstr ""
+
+msgid "Permeability and permittivity"
+msgstr ""
+
+msgid "Please check that it is in the correct format:"
+msgstr ""
+
+msgid "Plot Reflection Loss versus frequency with a fixed thickness"
+msgstr ""
+
+msgid "Plot Reflection Loss versus frequency with variable thickness"
+msgstr ""
+
+msgid "Plot the dynamic Reflection Loss graph"
+msgstr ""
+
+msgid ""
+"Plot μ (relative magnetic permeability) and ε (relative electric "
+"permittivity) versus frequency"
+msgstr ""
+
+msgid "Power"
+msgstr ""
+
+msgid "RL with fixed thickness"
+msgstr ""
+
+msgid "RL with variable thickness"
+msgstr ""
+
+msgid ""
+"Real (ε', μ') and imaginary (ε'', μ'') parts measured by the VNA. Check "
+"for anomalies before moving on to Reflection Loss."
+msgstr ""
+
+msgid "Reflection Loss (dB)"
+msgstr ""
+
+msgid ""
+"Reflection Loss for a range of thicknesses, highlighting the thickness "
+"with the lowest RL."
+msgstr ""
+
+msgid "Reflection Loss for the measured thickness."
+msgstr ""
+
+msgid "Reflection Loss graph for the chosen thickness"
 msgstr ""
 
 #, python-format
-msgid "O campo “%(campo)s” deve ser um número finito."
+msgid "Reflection Loss versus frequency graph for a thickness of %(thickness)s mm"
 msgstr ""
 
 #, python-format
-msgid "O campo “%(campo)s” deve ser um número."
+msgid ""
+"Reflection Loss versus frequency graph for thicknesses from %(start)s to "
+"%(end)s mm"
+msgstr ""
+
+msgid "Relative Electric Permittivity (εᵣ)"
+msgstr ""
+
+msgid "Relative Magnetic Permeability (µᵣ)"
 msgstr ""
 
 msgid ""
-"O cálculo usa o modelo de linha de transmissão para uma camada única de "
-"material de espessura <i>d</i> sobre uma placa metálica:"
+"Review of the measurement information (cutoff frequency, sample "
+"thickness, IFBW, power and band)."
 msgstr ""
 
-msgid "O código da aplicação está disponível no GitHub:"
+msgid "Sample holder length (offset)"
 msgstr ""
 
-msgid "O formulário expirou. Selecione o arquivo e envie novamente."
+msgid "Sample thickness"
+msgstr ""
+
+msgid "Sample thickness recorded in the VNA file."
+msgstr ""
+
+msgid "Select a .csv file to upload."
+msgstr ""
+
+msgid "Select the CSV file of the sample analyzed on the VNA"
+msgstr ""
+
+msgid "Select the option that matches your sample:"
+msgstr ""
+
+msgid "Source code"
+msgstr ""
+
+msgid "Start an analysis"
+msgstr ""
+
+msgid "Start thickness"
+msgstr ""
+
+msgid "Start thickness (mm):"
+msgstr ""
+
+msgid "Step"
+msgstr ""
+
+msgid "Step (mm):"
+msgstr ""
+
+msgid "Step 1:"
+msgstr ""
+
+msgid "Step 2:"
+msgstr ""
+
+msgid "Step 3:"
+msgstr ""
+
+msgid "Step 4:"
+msgstr ""
+
+msgid "Step 5:"
+msgstr ""
+
+msgid ""
+"The <b>VNA Sample Analyzer</b> is a free web application that helps "
+"researchers calculate and simulate the <b>Reflection Loss (RL)</b> of "
+"electromagnetic radiation absorbing materials (RAM)."
+msgstr ""
+
+msgid "The application code is available on GitHub:"
+msgstr ""
+
+msgid ""
+"The calculation uses the transmission-line model for a single layer of "
+"material with thickness <i>d</i> on a metal plate:"
 msgstr ""
 
 #, python-format
-msgid "O limite é de %(limite)s MB; um arquivo do VNA costuma ter cerca de 80 KB."
-msgstr ""
-
-msgid "O que a ferramenta oferece"
-msgstr ""
-
-msgid "O que é"
-msgstr ""
-
-msgid "Ocorreu um erro ao processar seu arquivo"
-msgstr ""
-
-msgid "Ocorreu um erro inesperado"
-msgstr ""
-
-msgid "Orientadora"
-msgstr ""
-
-msgid "Os dados do arquivo enviado expiraram. Envie o arquivo novamente."
-msgstr ""
-
-msgid "Para baixar o arquivo de exemplo,"
-msgstr ""
-
 msgid ""
-"Partes reais (ε', μ') e imaginárias (ε'', μ'') medidas pelo VNA. Confira "
-"se não há anomalias antes de seguir para a Perda por Reflexão."
+"The chosen range produces %(curves)s curves; the maximum is %(maximum)s. "
+"Increase the step or narrow the range."
 msgstr ""
 
-msgid "Passo 1:"
-msgstr ""
-
-msgid "Passo 2:"
-msgstr ""
-
-msgid "Passo 3:"
-msgstr ""
-
-msgid "Passo 4:"
-msgstr ""
-
-msgid "Passo 5:"
-msgstr ""
-
-msgid "Perda por Reflexão (dB)"
-msgstr ""
-
-msgid ""
-"Perda por Reflexão dinâmica, com a espessura escolhida em um controle "
-"deslizante."
-msgstr ""
-
-msgid "Perda por Reflexão para a espessura medida."
-msgstr ""
-
-msgid ""
-"Perda por Reflexão para uma faixa de espessuras, com destaque para a "
-"espessura de menor RL."
-msgstr ""
-
-msgid "Permeabilidade Magnética Relativa (µᵣ)"
-msgstr ""
-
-msgid "Permeabilidade e permissividade"
-msgstr ""
-
-msgid "Permissividade Elétrica Relativa (εᵣ)"
-msgstr ""
-
-msgid "Plotar gráfico de Perda por Reflexão dinâmico"
-msgstr ""
-
-msgid "Plotar gráfico de Perda por Reflexão versus frequência com espessura fixa"
-msgstr ""
-
-msgid ""
-"Plotar gráfico de Perda por Reflexão versus frequência com espessura "
-"variável"
-msgstr ""
-
-msgid ""
-"Plotar gráfico de μ (permeabilidade magnética relativa) e ε "
-"(permissividade elétrica relativa) em função da frequência"
-msgstr ""
-
-msgid "Por favor, verifique se ele está na formatação correta:"
-msgstr ""
-
-msgid "Potência"
-msgstr ""
-
-msgid "Página não encontrada"
-msgstr ""
-
-msgid "RL com espessura fixa"
-msgstr ""
-
-msgid "RL com espessura variável"
-msgstr ""
-
-msgid "RL dinâmica"
-msgstr ""
-
-msgid "Retornar ao menu"
-msgstr ""
-
-msgid "Se este site foi útil para sua pesquisa, cite nosso trabalho usando o DOI:"
-msgstr ""
-
-msgid "Selecione a opção correspondente à sua amostra:"
-msgstr ""
-
-msgid "Selecione o arquivo CSV da amostra analisada no VNA"
-msgstr ""
-
-msgid "Selecione um arquivo .csv para enviar."
-msgstr ""
-
-msgid "Sobre"
-msgstr ""
-
-msgid "Sobre o projeto"
-msgstr ""
-
-msgid "Tente novamente. Se o problema persistir, envie o arquivo outra vez."
-msgstr ""
-
-msgid "Todos os direitos reservados"
-msgstr ""
-
-msgid ""
-"Trabalho de Graduação do curso de Tecnologia em Análise e Desenvolvimento"
-" de Sistemas da <b>Faculdade de Tecnologia de Taubaté (FATEC "
-"Taubaté)</b>, apresentado em 2025."
+msgid "The data of the uploaded file has expired. Upload the file again."
 msgstr ""
 
 #, python-format
-msgid "Unidade de frequência não reconhecida: %(unidade)s."
+msgid "The file has %(lines)s lines; %(expected)s are expected."
 msgstr ""
 
-msgid "Variação"
+msgid "The file is not a valid CSV text file."
 msgstr ""
 
-msgid "Variação (mm):"
+msgid "The form has expired. Select the file and upload it again."
 msgstr ""
 
-msgid "Verifique se as informações da amostra condizem com sua análise:"
+msgid "The graph could not be updated. Reload the page and try again."
 msgstr ""
 
-msgid "Verifique se o seu arquivo está na formatação correta:"
+msgid "The information in the file header could not be read."
 msgstr ""
 
-msgid "Voltar ao início"
+#, python-format
+msgid "The limit is %(limit)s MB; a VNA file is usually about 80 KB."
 msgstr ""
 
-msgid "clique aqui"
+msgid "The minimum thickness must be smaller than the maximum."
+msgstr ""
+
+#, python-format
+msgid ""
+"The thickness in the file (%(thickness)s mm) is outside the accepted "
+"range (greater than 0 and up to %(maximum)s mm). Use steps 4 and 5 to "
+"simulate other thicknesses."
+msgstr ""
+
+msgid "The uploaded file is too large"
+msgstr ""
+
+#, python-format
+msgid "The “%(field)s” field must be a finite number."
+msgstr ""
+
+#, python-format
+msgid "The “%(field)s” field must be a number."
+msgstr ""
+
+msgid "Thickness"
+msgstr ""
+
+msgid "Thickness (mm)"
+msgstr ""
+
+msgid "Thickness in the file"
+msgstr ""
+
+#, python-format
+msgid "Thickness: %(thickness)s mm"
+msgstr ""
+
+#, python-format
+msgid "Thicknesses from %(start)s to %(end)s mm, in steps of %(step)s mm."
+msgstr ""
+
+#, python-format
+msgid "Thicknesses must be greater than 0 and at most %(maximum)s mm."
+msgstr ""
+
+msgid "To download the example file,"
+msgstr ""
+
+msgid "Try again. If the problem persists, upload the file again."
 msgstr ""
 
 msgid ""
-"em que ε<sub>r</sub> e μ<sub>r</sub> são a permissividade e a "
-"permeabilidade relativas complexas medidas pelo VNA, <i>f</i> é a "
-"frequência, <i>c</i> é a velocidade da luz e Z<sub>0</sub> = 50 Ω. Quanto"
-" mais negativa a RL, maior a absorção da onda pelo material."
+"Undergraduate research at the <b>Instituto Nacional de Pesquisas "
+"Espaciais (INPE)</b>, Brazil's National Institute for Space Research, "
+"with a PIBIC/CNPq scholarship (process nº 101700/2024-5)."
 msgstr ""
 
-msgid "inválida"
-msgstr ""
-
-msgid "μ e ε × frequência"
-msgstr ""
-
-#, python-format
-msgid "“%(campo)s” deve ser maior que 0 e no máximo %(maximo)s mm."
+msgid ""
+"Undergraduate research fellow (PIBIC/CNPq) at INPE and author of the "
+"Graduation Thesis in Systems Analysis and Development at FATEC Taubaté."
 msgstr ""
 
 #, python-format
-msgid "“%(inicio)s” deve ser menor que “%(fim)s”."
+msgid "Up to %(curves)s curves; thicknesses between 0 and %(maximum)s mm."
 msgstr ""
 
-msgid "“Variação” deve ser maior que 0."
+msgid "Update graph"
+msgstr ""
+
+msgid "Upload a VNA CSV file to get started."
+msgstr ""
+
+msgid "Upload file"
+msgstr ""
+
+msgid "VNA CSV file"
+msgstr ""
+
+msgid "VNA Sample Analyzer"
+msgstr ""
+
+msgid "What it is"
+msgstr ""
+
+msgid "What the tool offers"
+msgstr ""
+
+msgid "click here"
+msgstr ""
+
+msgid "invalid"
+msgstr ""
+
+msgid ""
+"where ε<sub>r</sub> and μ<sub>r</sub> are the complex relative "
+"permittivity and permeability measured by the VNA, <i>f</i> is the "
+"frequency, <i>c</i> is the speed of light and Z<sub>0</sub> = 50 Ω. The "
+"more negative the RL, the more the material absorbs the wave."
+msgstr ""
+
+msgid "μ and ε × frequency"
+msgstr ""
+
+#, python-format
+msgid "“%(field)s” must be greater than 0 and at most %(maximum)s mm."
+msgstr ""
+
+#, python-format
+msgid "“%(start)s” must be smaller than “%(end)s”."
+msgstr ""
+
+msgid "“Step” must be greater than 0."
 msgstr ""
 

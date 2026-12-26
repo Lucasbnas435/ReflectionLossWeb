@@ -1,46 +1,46 @@
 <!DOCTYPE html>
-<html lang="{{ idioma_html }}">
+<html lang="{{ html_lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{{ _("Analisador de Amostras VNA") }}{% endblock %}</title>
+    <title>{% block title %}{{ _("VNA Sample Analyzer") }}{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
-    <link rel="icon" sizes="48x48" href="{{ url_for('paginas.favicon') }}">
+    <link rel="icon" sizes="48x48" href="{{ url_for('pages.favicon') }}">
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
     <header>
-        <b>{{ _("Analisador de Amostras VNA") }} |</b>
-        <a href="{{ url_for('paginas.home') }}" class="btn-link">{{ _("Home") }}</a>
-        <a href="{{ url_for('arquivo.enviar_arquivo') }}" class="btn-link">{{ _("1 camada") }}</a>
-        <a href="{{ url_for('paginas.sobre') }}" class="btn-link">{{ _("Sobre") }}</a>
-        <nav class="seletor-idioma" aria-label="{{ _('Idioma') }}">
-            {% for codigo, idioma in idiomas.items() %}
-                {% if codigo == idioma_atual %}
-                    <span class="idioma-atual" aria-current="true" title="{{ idioma.nome }}">{{ idioma.rotulo }}</span>
+        <b>{{ _("VNA Sample Analyzer") }} |</b>
+        <a href="{{ url_for('pages.home') }}" class="btn-link">{{ _("Home") }}</a>
+        <a href="{{ url_for('upload.upload_file') }}" class="btn-link">{{ _("1 layer") }}</a>
+        <a href="{{ url_for('pages.about') }}" class="btn-link">{{ _("About") }}</a>
+        <nav class="language-switcher" aria-label="{{ _('Language') }}">
+            {% for code, language in languages.items() %}
+                {% if code == current_language %}
+                    <span class="language-current" aria-current="true" title="{{ language.name }}">{{ language.label }}</span>
                 {% else %}
-                    <a href="{{ url_no_idioma(codigo) }}" class="idioma-opcao" data-idioma="{{ codigo }}" lang="{{ idioma.html }}" hreflang="{{ idioma.html }}" title="{{ idioma.nome }}">{{ idioma.rotulo }}</a>
+                    <a href="{{ url_in_language(code) }}" class="language-option" data-lang="{{ code }}" lang="{{ language.html }}" hreflang="{{ language.html }}" title="{{ language.name }}">{{ language.label }}</a>
                 {% endif %}
             {% endfor %}
         </nav>
         <div class="images">
-            <img src="{{ url_for('static', filename='images/logoINPE.png') }}" alt="{{ _('Logotipo do INPE') }}">
-            <img src="{{ url_for('static', filename='images/logoFATEC.png') }}" alt="{{ _('Logotipo da FATEC Taubaté') }}">
+            <img src="{{ url_for('static', filename='images/logoINPE.png') }}" alt="{{ _('INPE logo') }}">
+            <img src="{{ url_for('static', filename='images/logoFATEC.png') }}" alt="{{ _('FATEC Taubaté logo') }}">
         </div>
     </header>
 
     <main>
-        {% with mensagens = get_flashed_messages(with_categories=true) %}
-            {% for categoria, mensagem in mensagens %}
-                <p class="mensagem-flash mensagem-{{ categoria }}">{{ mensagem }}</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="flash-message flash-{{ category }}">{{ message }}</p>
             {% endfor %}
         {% endwith %}
         {% block content %}{% endblock %}
     </main>
 
     <footer>
-        <p>{{ _("Se este site foi útil para sua pesquisa, cite nosso trabalho usando o DOI:") }} <a href="https://doi.org/10.21708/issn27635325.v7n1.a14204.2025" class="link-rodape">https://doi.org/10.21708/issn27635325.v7n1.a14204.2025</a></p>
-        <p>{{ _("Todos os direitos reservados") }} &copy;</p>
+        <p>{{ _("If this site was useful for your research, please cite our work using the DOI:") }} <a href="https://doi.org/10.21708/issn27635325.v7n1.a14204.2025" class="footer-link">https://doi.org/10.21708/issn27635325.v7n1.a14204.2025</a></p>
+        <p>{{ _("All rights reserved") }} &copy;</p>
     </footer>
 </body>
 </html>

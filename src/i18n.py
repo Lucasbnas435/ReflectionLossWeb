@@ -1,13 +1,13 @@
 """
-Idiomas do site (inglês e português).
+Site languages (English and Portuguese).
 
-Os textos do código e dos templates estão em português e são marcados com
-``gettext``/``_``; as traduções para o inglês ficam em
-``src/translations/en/LC_MESSAGES/messages.po`` (compilado em ``.mo``).
+The texts in the code and templates are written in English and marked with
+``gettext``/``_``; the Portuguese translations live in
+``src/translations/pt/LC_MESSAGES/messages.po`` (compiled to ``.mo``).
 
-O idioma é escolhido, em ordem, pelo parâmetro ``?lang=`` da URL (usado pelo
-botão do cabeçalho, que também grava a escolha num cookie), pelo cookie e,
-por fim, pelo padrão: inglês.
+The language is chosen, in order, by the ``?lang=`` URL parameter (used by
+the header button, which also saves the choice in a cookie), by the cookie
+and, finally, by the default: English.
 """
 
 from urllib.parse import urlencode
@@ -15,73 +15,73 @@ from urllib.parse import urlencode
 from flask import Flask, Response, request
 from flask_babel import Babel, get_locale
 
-IDIOMA_PADRAO = "en"
-# Código do idioma -> rótulo do botão e atributo lang do HTML
-IDIOMAS = {
-    "en": {"rotulo": "EN", "nome": "English", "html": "en"},
-    "pt": {"rotulo": "PT", "nome": "Português", "html": "pt-BR"},
+DEFAULT_LANGUAGE = "en"
+# Language code -> button label, full name and HTML lang attribute
+LANGUAGES = {
+    "en": {"label": "EN", "name": "English", "html": "en"},
+    "pt": {"label": "PT", "name": "Português", "html": "pt-BR"},
 }
-PARAMETRO_IDIOMA = "lang"
-COOKIE_IDIOMA = "idioma"
-DURACAO_COOKIE_SEGUNDOS = 365 * 24 * 60 * 60
+LANGUAGE_PARAMETER = "lang"
+LANGUAGE_COOKIE = "lang"
+COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60
 
 
-def _idioma_valido(codigo: str | None) -> str | None:
-    """Devolve o código se for um idioma do site, ou ``None``."""
-    return codigo if codigo in IDIOMAS else None
+def _valid_language(code: str | None) -> str | None:
+    """Returns the code if it is one of the site's languages, or ``None``."""
+    return code if code in LANGUAGES else None
 
 
-def selecionar_idioma() -> str:
-    """Idioma da requisição: parâmetro ``?lang=``, cookie ou o padrão."""
+def select_language() -> str:
+    """Language of the request: ``?lang=`` parameter, cookie or default."""
     return (
-        _idioma_valido(request.args.get(PARAMETRO_IDIOMA))
-        or _idioma_valido(request.cookies.get(COOKIE_IDIOMA))
-        or IDIOMA_PADRAO
+        _valid_language(request.args.get(LANGUAGE_PARAMETER))
+        or _valid_language(request.cookies.get(LANGUAGE_COOKIE))
+        or DEFAULT_LANGUAGE
     )
 
 
-def idioma_atual() -> str:
-    """Código do idioma em uso (``en`` ou ``pt``)."""
+def current_language() -> str:
+    """Code of the language in use (``en`` or ``pt``)."""
     locale = get_locale()
-    return locale.language if locale else IDIOMA_PADRAO
+    return locale.language if locale else DEFAULT_LANGUAGE
 
 
-def url_no_idioma(codigo: str) -> str:
-    """URL da página atual (com os mesmos parâmetros) no idioma ``codigo``."""
-    parametros = request.args.to_dict(flat=False)
-    parametros[PARAMETRO_IDIOMA] = [codigo]
-    return f"{request.path}?{urlencode(parametros, doseq=True)}"
+def url_in_language(code: str) -> str:
+    """URL of the current page (same parameters) in the language ``code``."""
+    parameters = request.args.to_dict(flat=False)
+    parameters[LANGUAGE_PARAMETER] = [code]
+    return f"{request.path}?{urlencode(parameters, doseq=True)}"
 
 
-def configurar_idiomas(app: Flask) -> None:
-    """Ativa as traduções, o cookie do idioma e as funções dos templates."""
+def configure_languages(app: Flask) -> None:
+    """Enables the translations, the language cookie and template helpers."""
     Babel(
         app,
-        default_locale=IDIOMA_PADRAO,
-        locale_selector=selecionar_idioma,
+        default_locale=DEFAULT_LANGUAGE,
+        locale_selector=select_language,
     )
 
     @app.after_request
-    def gravar_idioma_escolhido(resposta: Response) -> Response:
-        """Guarda no cookie o idioma escolhido pelo botão (``?lang=``)."""
-        codigo = _idioma_valido(request.args.get(PARAMETRO_IDIOMA))
-        if codigo and request.cookies.get(COOKIE_IDIOMA) != codigo:
-            resposta.set_cookie(
-                COOKIE_IDIOMA,
-                codigo,
-                max_age=DURACAO_COOKIE_SEGUNDOS,
+    def save_chosen_language(response: Response) -> Response:
+        """Saves the language chosen with the button (``?lang=``)."""
+        code = _valid_language(request.args.get(LANGUAGE_PARAMETER))
+        if code and request.cookies.get(LANGUAGE_COOKIE) != code:
+            response.set_cookie(
+                LANGUAGE_COOKIE,
+                code,
+                max_age=COOKIE_MAX_AGE_SECONDS,
                 samesite="Lax",
                 secure=app.config["SESSION_COOKIE_SECURE"],
                 httponly=True,
             )
-        return resposta
+        return response
 
     @app.context_processor
-    def variaveis_de_idioma() -> dict[str, object]:
-        codigo = idioma_atual()
+    def language_variables() -> dict[str, object]:
+        code = current_language()
         return {
-            "idioma_atual": codigo,
-            "idioma_html": IDIOMAS[codigo]["html"],
-            "idiomas": IDIOMAS,
-            "url_no_idioma": url_no_idioma,
+            "current_language": code,
+            "html_lang": LANGUAGES[code]["html"],
+            "languages": LANGUAGES,
+            "url_in_language": url_in_language,
         }

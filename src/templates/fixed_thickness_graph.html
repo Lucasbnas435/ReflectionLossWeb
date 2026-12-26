@@ -1,0 +1,12 @@
+{% extends "base_graph.html" %}
+
+{% block graph_title %}{{ _("RL with fixed thickness") }}{% endblock %}
+
+{% block image_alt %}{{ _("Reflection Loss versus frequency graph for a thickness of %(thickness)s mm", thickness=thickness) }}{% endblock %}
+
+{% block panel_content %}
+    <p class="panel-title">{{ _("Thickness: %(thickness)s mm", thickness=thickness) }}</p>
+    <p class="panel-text">{{ _("Sample thickness recorded in the VNA file.") }}</p>
+{% endblock %}
+
+{% block download_url %}{{ url_for('graphs.download_rl_fixed_thickness') }}{% endblock %}

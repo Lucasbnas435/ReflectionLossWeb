@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 
-{% block title %}{{ _("Início") }} - {{ _("Analisador de Amostras VNA") }}{% endblock %}
+{% block title %}{{ _("Home") }} - {{ _("VNA Sample Analyzer") }}{% endblock %}
 
 {% block content %}
-    <div class="apresentacao-ferramenta">
-        <h1>{{ _("Analisador de Amostras VNA") }}</h1>
-        <h2 class="texto-cinza">{{ _("Selecione a opção correspondente à sua amostra:") }}</h2>
+    <div class="tool-intro">
+        <h1>{{ _("VNA Sample Analyzer") }}</h1>
+        <h2 class="text-gray">{{ _("Select the option that matches your sample:") }}</h2>
     </div>
 
     <div class="links-container">
-        <a href="{{ url_for('arquivo.enviar_arquivo') }}" class="link-home">{{ _("Análise com 1 camada") }}</a>
+        <a href="{{ url_for('upload.upload_file') }}" class="home-link">{{ _("1-layer analysis") }}</a>
     </div>
 
-    <div class="instrucoes-home">
-        <h3>{{ _("Verifique se o seu arquivo está na formatação correta:") }}</h3>
-        <p><b>1. </b>{{ _("Formato .csv") }}</p>
-        <p><b>2. </b>{{ _("Deve possuir 1616 linhas (incluso cabeçalho)") }}</p>
-        <p><b>3. </b>{{ _("Cabeçalho como apresentado no exemplo abaixo") }}</p>
-        <img src="{{ url_for('static', filename='images/inicial.png') }}" alt="{{ _('Exemplo do cabeçalho do arquivo CSV exportado pelo VNA, aberto em uma planilha') }}">
+    <div class="instructions">
+        <h3>{{ _("Check that your file is in the correct format:") }}</h3>
+        <p><b>1. </b>{{ _(".csv format") }}</p>
+        <p><b>2. </b>{{ _("Must have 1616 lines (header included)") }}</p>
+        <p><b>3. </b>{{ _("Header as shown in the example below") }}</p>
+        <img src="{{ url_for('static', filename='images/csv-header-example.png') }}" alt="{{ _('Example of the header of the CSV file exported by the VNA, opened in a spreadsheet') }}">
     </div>
 {% endblock %}

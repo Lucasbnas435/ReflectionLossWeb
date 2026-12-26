@@ -4,70 +4,70 @@ import shutil
 import pytest
 
 from src.app import create_app
-from src.models.dados_vna import DadosVna
-from src.utils.caminhos import PASTA_STATIC_PADRAO
+from src.models.vna_data import VnaData
+from src.utils.paths import DEFAULT_STATIC_FOLDER
 
-# Arquivo real do VNA distribuído com o site (também usado pelos testes)
-CSV_EXEMPLO = str(PASTA_STATIC_PADRAO / "files" / "exemplos" / "exemplo.csv")
-
-
-@pytest.fixture
-def conteudo_csv_exemplo() -> bytes:
-    with open(CSV_EXEMPLO, "rb") as arquivo:
-        return arquivo.read()
+# Real VNA file shipped with the site (also used by the tests)
+EXAMPLE_CSV = str(DEFAULT_STATIC_FOLDER / "files" / "examples" / "example.csv")
 
 
 @pytest.fixture
-def pasta_static(monkeypatch, tmp_path):
-    """Pastas static e de dados temporárias, para não gravar no projeto."""
+def example_csv_content() -> bytes:
+    with open(EXAMPLE_CSV, "rb") as file:
+        return file.read()
+
+
+@pytest.fixture
+def static_folder(monkeypatch, tmp_path):
+    """Temporary static and data folders, outside the project."""
     monkeypatch.setenv("STATIC_FOLDER_PATH", str(tmp_path))
-    monkeypatch.setenv("PASTA_DADOS", str(tmp_path / "dados"))
-    (tmp_path / "files" / "exemplos").mkdir(parents=True)
-    shutil.copy(CSV_EXEMPLO, tmp_path / "files" / "exemplos" / "exemplo.csv")
+    monkeypatch.setenv("DATA_FOLDER_PATH", str(tmp_path / "data"))
+    (tmp_path / "files" / "examples").mkdir(parents=True)
+    shutil.copy(EXAMPLE_CSV, tmp_path / "files" / "examples" / "example.csv")
     return tmp_path
 
 
 @pytest.fixture
-def app(pasta_static):
+def app(static_folder):
     return create_app(
-        {"TESTING": True, "WTF_CSRF_ENABLED": False, "SECRET_KEY": "teste"}
+        {"TESTING": True, "WTF_CSRF_ENABLED": False, "SECRET_KEY": "test"}
     )
 
 
 @pytest.fixture
 def client(app):
-    """Cliente na versão em português (os testes verificam textos em PT)."""
-    cliente = app.test_client()
-    cliente.set_cookie("idioma", "pt")
-    return cliente
-
-
-@pytest.fixture
-def client_en(app):
-    """Cliente sem preferência de idioma: o site abre em inglês."""
+    """Client without a language preference: the site opens in English."""
     return app.test_client()
 
 
-def enviar_csv(client, conteudo: bytes, nome: str = "amostra.csv"):
+@pytest.fixture
+def client_pt(app):
+    """Client that chose Portuguese (saved in the language cookie)."""
+    pt_client = app.test_client()
+    pt_client.set_cookie("lang", "pt")
+    return pt_client
+
+
+def upload_csv(client, content: bytes, name: str = "sample.csv"):
     return client.post(
-        "/enviar-arquivo",
-        data={"file": (io.BytesIO(conteudo), nome)},
+        "/upload",
+        data={"file": (io.BytesIO(content), name)},
         content_type="multipart/form-data",
     )
 
 
 @pytest.fixture
-def client_com_arquivo(client, conteudo_csv_exemplo):
-    resposta = enviar_csv(client, conteudo_csv_exemplo)
-    assert resposta.status_code == 302
+def client_with_file(client, example_csv_content):
+    response = upload_csv(client, example_csv_content)
+    assert response.status_code == 302
     return client
 
 
 @pytest.fixture
-def txt_exemplo(monkeypatch, tmp_path) -> str:
-    """Arquivo .txt de dados gerado a partir do CSV de exemplo."""
-    monkeypatch.setenv("PASTA_DADOS", str(tmp_path))
-    shutil.copy(CSV_EXEMPLO, tmp_path / "exemplo.csv")
-    dados_vna = DadosVna("exemplo")
-    dados_vna.processar()
-    return dados_vna.caminho_arquivo_txt
+def example_txt(monkeypatch, tmp_path) -> str:
+    """Data .txt file generated from the example CSV."""
+    monkeypatch.setenv("DATA_FOLDER_PATH", str(tmp_path))
+    shutil.copy(EXAMPLE_CSV, tmp_path / "example.csv")
+    vna_data = VnaData("example")
+    vna_data.process()
+    return vna_data.txt_path

@@ -142,7 +142,7 @@ samples (quarter-wave cancellation also occurs at odd multiples, n = 1, 3, 5,
 ### Implementation note: sign convention
 
 The VNA exports ε'' and μ'' as positive numbers. The code
-(`src/models/grafico_reflection_loss.py`) builds `εr = ε' + jε''` and
+(`src/models/reflection_loss_graph.py`) builds `εr = ε' + jε''` and
 `μr = μ' + jμ''` and computes `RL = −20 · log10 |(Z − Z0)/(Z + Z0)|`. Using the
 complex conjugates of εr and μr turns `|(Z − Z0)/(Z + Z0)|` into exactly the
 inverse of the value obtained with equations (3) and (4), so the result is
@@ -187,7 +187,7 @@ layout is fixed:
 - a final blank line;
 - 5 columns per point: `frequency, e', e'', u', u''`.
 
-Example (`src/static/files/exemplos/exemplo.csv`):
+Example (`src/static/files/examples/example.csv`):
 
 ```text
 Transmission Line And Free Space Method 15.1.16021801
@@ -224,9 +224,9 @@ are Hz, kHz, MHz and GHz. Files with another extension or larger than 2 MB
    **About** link in the header presents the project and its authors, and the
    **EN | PT** button switches the language (the current page and its
    parameters are kept).
-2. **Upload** (`/enviar-arquivo`) – select the VNA `.csv` file and send it. An
+2. **Upload** (`/upload`) – select the VNA `.csv` file and send it. An
    example file can be downloaded on this page.
-3. **Information** (`/informacoes`) – check the sample metadata and choose a
+3. **Information** (`/information`) – check the sample metadata and choose a
    graph:
    - **Step 2 – μ and ε:** permittivity and permeability versus frequency.
    - **Step 3 – RL, fixed thickness:** uses the thickness from the file. If
@@ -260,11 +260,11 @@ is asked to upload the file again.
 A real VNA measurement file is included so that anyone can try the application
 without having their own measurement:
 
-- **On the website:** on the upload page, use the "clique aqui" link, or
+- **On the website:** on the upload page, use the "click here" link, or
   download it directly from
-  https://lucasbnas.pythonanywhere.com/arquivo/baixar-arquivo-exemplo.
+  https://lucasbnas.pythonanywhere.com/example-file.
 - **In the repository:**
-  [`src/static/files/exemplos/exemplo.csv`](src/static/files/exemplos/exemplo.csv)
+  [`src/static/files/examples/example.csv`](src/static/files/examples/example.csv)
   (the same file is used by the automated tests).
 
 It was exported by an Agilent N5230C VNA with the *Transmission Line and Free
@@ -405,7 +405,7 @@ About the image:
   by default, started with `--preload` so every worker shares the same
   configuration);
 - runs as a non-root user, with write access only to the data folder
-  (`instance/dados`);
+  (`instance/data`);
 - has a health check on `/`;
 - Compose refuses to start without `SECRET_KEY`;
 - the data of each upload lives inside the container and is removed after 24
@@ -419,8 +419,8 @@ repository root.
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
 | `SECRET_KEY` | Yes, in production | random temporary key | Signs the session cookie. Without it a temporary key is generated and sessions are lost whenever the server restarts. |
-| `PASTA_DADOS` | No | `instance/dados` | Folder for the uploaded data (outside `static/`, so it is not reachable by URL). Relative paths are resolved from the repository root. |
-| `IDADE_MAXIMA_ARQUIVOS_HORAS` | No | `24` | Hours after which the uploaded data is deleted. |
+| `DATA_FOLDER_PATH` | No | `instance/data` | Folder for the uploaded data (outside `static/`, so it is not reachable by URL). Relative paths are resolved from the repository root. |
+| `FILE_MAX_AGE_HOURS` | No | `24` | Hours after which the uploaded data is deleted. |
 | `SESSION_COOKIE_SECURE` | No | off | Set to `1` in production with HTTPS so the session cookie is only sent over HTTPS. |
 | `STATIC_FOLDER_PATH` | No | `src/static` | Alternative static folder (CSS, JavaScript, images and the example file). Relative paths are resolved from `src/`. |
 | `LOG_LEVEL` | No | `INFO` | Logging level (`DEBUG`, `INFO`, `WARNING`, …). |
@@ -453,7 +453,7 @@ In a **Bash** console (*Consoles* tab):
    live:
 
    ```bash
-   mv ~/ReflectionLossWeb ~/ReflectionLossWeb_antigo   # only if the folder exists
+   mv ~/ReflectionLossWeb ~/ReflectionLossWeb_old   # only if the folder exists
    git clone https://github.com/Lucasbnas435/ReflectionLossWeb.git ~/ReflectionLossWeb
    ```
 
@@ -469,7 +469,7 @@ In a **Bash** console (*Consoles* tab):
    line, if present, since it would point to the old folder:
 
    ```bash
-   cp ~/ReflectionLossWeb_antigo/.env ~/ReflectionLossWeb/.env
+   cp ~/ReflectionLossWeb_old/.env ~/ReflectionLossWeb/.env
    sed -i '/^STATIC_FOLDER_PATH/d' ~/ReflectionLossWeb/.env
    echo "SESSION_COOKIE_SECURE=1" >> ~/ReflectionLossWeb/.env
    ```
@@ -493,9 +493,9 @@ In the **Web** tab:
    ```python
    import sys
 
-   caminho = "/home/<user>/ReflectionLossWeb"
-   if caminho not in sys.path:
-       sys.path.insert(0, caminho)
+   project_folder = "/home/<user>/ReflectionLossWeb"
+   if project_folder not in sys.path:
+       sys.path.insert(0, project_folder)
 
    from src.app import app as application  # noqa: E402
    ```
@@ -504,9 +504,9 @@ In the **Web** tab:
    `/home/<user>/ReflectionLossWeb/src/static` (edit the old entry if it
    points to the hand-assembled folder).
 8. Click **Reload** and test the site. Once everything works, the old folder
-   can be deleted: `rm -rf ~/ReflectionLossWeb_antigo`.
+   can be deleted: `rm -rf ~/ReflectionLossWeb_old`.
 
-The data folder (`instance/dados`) is created automatically.
+The data folder (`instance/data`) is created automatically.
 
 #### Publishing a new version
 
@@ -514,10 +514,10 @@ Once the changes are on the `main` branch on GitHub, run in a PythonAnywhere
 Bash console:
 
 ```bash
-~/ReflectionLossWeb/scripts/publicar_pythonanywhere.sh
+~/ReflectionLossWeb/scripts/deploy_pythonanywhere.sh
 ```
 
-The script (`scripts/publicar_pythonanywhere.sh`):
+The script (`scripts/deploy_pythonanywhere.sh`):
 
 1. pulls `main` from GitHub (`git pull --ff-only`);
 2. installs the dependencies if `requirements.txt` changed;
@@ -527,8 +527,8 @@ The script (`scripts/publicar_pythonanywhere.sh`):
 If the application does not load, the script stops with an error message
 and does not reload the site, which keeps running the version that was
 already live. If the virtualenv or the WSGI file have other names, set them in
-the `VIRTUALENV` and `ARQUIVO_WSGI` variables (e.g.
-`VIRTUALENV=~/.virtualenvs/other ~/ReflectionLossWeb/scripts/publicar_pythonanywhere.sh`).
+the `VIRTUALENV` and `WSGI_FILE` variables (e.g.
+`VIRTUALENV=~/.virtualenvs/other ~/ReflectionLossWeb/scripts/deploy_pythonanywhere.sh`).
 
 Do not edit project files directly on PythonAnywhere: changes should go
 through GitHub, otherwise `git pull` refuses to update. To discard edits made
@@ -556,7 +556,7 @@ covers:
   class, RL calculation and frequency-unit conversion.
 - **RL regression:** RL values and minima for the example file at 1.0, 2.3
   and 4.0 mm, which must not change with refactorings
-  (`tests/models/test_regressao_rl.py`).
+  (`tests/models/test_rl_regression.py`).
 - **Routes:** upload (valid, invalid, CSRF), redirects without an uploaded
   file or after the data expired, every graph and download, zip contents,
   input validation and HTTP errors.
@@ -572,7 +572,7 @@ skipped by default:
 ```bash
 pip install playwright
 playwright install chromium
-pytest -m e2e      # E2E_CANAL_NAVEGADOR=msedge uses an installed Edge
+pytest -m e2e      # E2E_BROWSER_CHANNEL=msedge uses an installed Edge
 ```
 
 **Lint, formatting and type checking** use [Ruff](https://docs.astral.sh/ruff/)
@@ -589,20 +589,20 @@ mypy
 Python 3.10 and 3.13, the browser tests, and builds and starts the Docker image
 on every push to `main` and every pull request.
 
-**Translations.** Texts are written in Portuguese in the code and templates
-(marked with `_()`), and the English translations are in
-`src/translations/en/LC_MESSAGES/messages.po`; the compiled `messages.mo` is
+**Translations.** Texts are written in English in the code and templates
+(marked with `_()`), and the Portuguese translations are in
+`src/translations/pt/LC_MESSAGES/messages.po`; the compiled `messages.mo` is
 versioned, so deployment needs no extra step. After adding or changing texts:
 
 ```bash
 pybabel extract -F babel.cfg -k lazy_gettext -k _ --no-location --sort-output -o src/translations/messages.pot .
-pybabel update -i src/translations/messages.pot -d src/translations --no-fuzzy-matching
+pybabel update -i src/translations/messages.pot -d src/translations -l pt --no-fuzzy-matching
 pybabel compile -d src/translations
 ```
 
 Translate the new entries in the `.po` file (for example with
 [Poedit](https://poedit.net/)) between `update` and `compile`. A test fails if
-any text lacks an English translation or if the `.mo` is out of date.
+any text lacks a Portuguese translation or if the `.mo` is out of date.
 
 ## Project structure
 
@@ -611,40 +611,40 @@ ReflectionLossWeb/
 ├── docs/                         # thesis, presentation and paper (PDF)
 ├── src/
 │   ├── app.py                    # create_app() and the WSGI "app" instance
-│   ├── exceptions.py             # ArquivoVnaInvalidoError, ParametroInvalidoError
+│   ├── exceptions.py             # InvalidVnaFileError, InvalidParameterError
 │   ├── i18n.py                   # languages (EN default, PT), cookie and switcher
 │   ├── controllers/
-│   │   ├── paginas.py            # /, /sobre and /informacoes
-│   │   ├── arquivo.py            # upload and example-file download
-│   │   ├── graficos.py           # all graph and data-download routes
-│   │   ├── sessao.py             # session access and "file required" guard
-│   │   └── erros.py              # error handlers
+│   │   ├── pages.py              # /, /about and /information
+│   │   ├── upload.py             # upload and example-file download
+│   │   ├── graphs.py             # all graph and data-download routes
+│   │   ├── session_data.py       # session access and "file required" guard
+│   │   └── errors.py             # error handlers
 │   ├── forms/upload_file_form.py # Flask-WTF upload form
 │   ├── models/
-│   │   ├── dados_vna.py          # reads and validates the VNA file
-│   │   ├── grafico.py            # Grafico base class (PNG and downloads in memory)
-│   │   ├── grafico_mu_epsilon.py
-│   │   ├── grafico_reflection_loss.py   # RL calculation and shared plotting
-│   │   ├── grafico_espessura_fixa.py
-│   │   ├── grafico_espessura_variavel.py
-│   │   └── grafico_espessura_dinamica.py
+│   │   ├── vna_data.py           # reads and validates the VNA file
+│   │   ├── graph.py              # Graph base class (PNG and downloads in memory)
+│   │   ├── mu_epsilon_graph.py
+│   │   ├── reflection_loss_graph.py   # RL calculation and shared plotting
+│   │   ├── fixed_thickness_graph.py
+│   │   ├── variable_thickness_graph.py
+│   │   └── dynamic_thickness_graph.py
 │   ├── services/
 │   │   ├── zip_service.py        # builds the variable-thickness zip in memory
-│   │   └── limpeza_service.py    # deletes old uploaded data
+│   │   └── cleanup_service.py    # deletes old uploaded data
 │   ├── utils/
-│   │   ├── caminhos.py           # single source of file paths
-│   │   ├── espessuras.py         # thickness sequence (end included)
-│   │   ├── validacao.py          # user input validation
-│   │   ├── unidades.py           # frequency unit factors
-│   │   └── gerar_identificador.py
-│   ├── templates/                # Jinja2 pages (graph pages extend base_grafico.html)
-│   ├── translations/             # English catalog (messages.po and compiled .mo)
+│   │   ├── paths.py              # single source of file paths
+│   │   ├── thicknesses.py        # thickness sequence (end included)
+│   │   ├── validation.py         # user input validation
+│   │   ├── units.py              # frequency unit factors
+│   │   └── identifiers.py        # upload ids (UUID)
+│   ├── templates/                # Jinja2 pages (graph pages extend base_graph.html)
+│   ├── translations/             # Portuguese catalog (messages.po and compiled .mo)
 │   └── static/                   # public files only
 │       ├── css/, images/         # styles, logos and favicon
-│       ├── js/grafico_dinamico.js   # updates the dynamic graph without reloading
-│       └── files/exemplos/       # example VNA file
-├── instance/dados/               # uploaded data (created at runtime, not versioned)
-├── scripts/publicar_pythonanywhere.sh   # publishes the latest main on PythonAnywhere
+│       ├── js/dynamic_graph.js   # updates the dynamic graph without reloading
+│       └── files/examples/       # example VNA file
+├── instance/data/                # uploaded data (created at runtime, not versioned)
+├── scripts/deploy_pythonanywhere.sh   # publishes the latest main on PythonAnywhere
 ├── tests/                        # pytest suite (models, controllers, services, utils, e2e)
 ├── .github/workflows/ci.yml      # continuous integration
 ├── .dockerignore
@@ -665,15 +665,15 @@ ReflectionLossWeb/
 ### Request flow
 
 ```text
-upload (.csv) ──► DadosVna: validate + read header + write .txt (5 columns)
+upload (.csv) ──► VnaData: validate + read header + write .txt (5 columns)
                      │
                      ▼
             session: file id + metadata
                      │
      ┌───────────────┼──────────────────┬────────────────────┐
      ▼               ▼                  ▼                    ▼
-GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
-                  Fixa               Variavel            Dinamica
+MuEpsilonGraph   FixedThickness     VariableThickness   DynamicThickness
+                 Graph              Graph               Graph
      │               │                  │                    │
      └──── PNG images and .txt / .zip downloads generated in memory
 ```
@@ -683,41 +683,41 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 | Method | URL | Description |
 | --- | --- | --- |
 | GET | `/` | Home page |
-| GET, POST | `/enviar-arquivo` | Upload form |
-| GET | `/arquivo/baixar-arquivo-exemplo` | Example VNA file |
+| GET, POST | `/upload` | Upload form |
+| GET | `/example-file` | Example VNA file |
 | GET | `/favicon.ico` | Site icon |
-| GET | `/sobre` | About the project and its authors |
-| GET | `/informacoes` | Sample information and graph options |
-| GET | `/grafico/mu-epsilon` | μ and ε graph |
-| GET | `/grafico/mu-epsilon/imagem` | μ and ε graph image (PNG) |
-| GET | `/grafico/mu-epsilon/baixar-dados` | μ and ε data |
-| GET | `/grafico/rl-espessura-fixa` | RL, fixed thickness |
-| GET | `/grafico/rl-espessura-fixa/imagem` | Graph image (PNG), fixed thickness |
-| GET | `/grafico/rl-espessura-fixa/baixar-dados` | RL data, fixed thickness |
-| GET | `/grafico/rl-espessura-variavel?inicio=&fim=&passo=` | RL, variable thickness |
-| GET | `/grafico/rl-espessura-variavel/imagem?inicio=&fim=&passo=` | Graph image (PNG), variable thickness |
-| GET | `/grafico/rl-espessura-variavel/baixar-dados?inicio=&fim=&passo=` | Zip with the curves |
-| GET | `/grafico/rl-espessura-dinamica?inicio_slider=&fim_slider=&espessura_amostra=` | RL, dynamic thickness |
-| GET | `/grafico/rl-espessura-dinamica/imagem?inicio_slider=&fim_slider=&espessura_amostra=` | Graph image (PNG), also used to update the graph without reloading |
-| GET | `/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=` | RL data, dynamic thickness |
+| GET | `/about` | About the project and its authors |
+| GET | `/information` | Sample information and graph options |
+| GET | `/graph/mu-epsilon` | μ and ε graph |
+| GET | `/graph/mu-epsilon/image` | μ and ε graph image (PNG) |
+| GET | `/graph/mu-epsilon/download` | μ and ε data |
+| GET | `/graph/rl-fixed-thickness` | RL, fixed thickness |
+| GET | `/graph/rl-fixed-thickness/image` | Graph image (PNG), fixed thickness |
+| GET | `/graph/rl-fixed-thickness/download` | RL data, fixed thickness |
+| GET | `/graph/rl-variable-thickness?start=&end=&step=` | RL, variable thickness |
+| GET | `/graph/rl-variable-thickness/image?start=&end=&step=` | Graph image (PNG), variable thickness |
+| GET | `/graph/rl-variable-thickness/download?start=&end=&step=` | Zip with the curves |
+| GET | `/graph/rl-dynamic-thickness?slider_min=&slider_max=&thickness=` | RL, dynamic thickness |
+| GET | `/graph/rl-dynamic-thickness/image?slider_min=&slider_max=&thickness=` | Graph image (PNG), also used to update the graph without reloading |
+| GET | `/graph/rl-dynamic-thickness/download?thickness=` | RL data, dynamic thickness |
 
 ### Evolution since the thesis
 
 The component diagram in the thesis (Figure 6) shows the original structure,
 with one controller per route. The code has since been refactored, keeping the
-same MVC layers and URLs:
+same MVC layers; names and URLs were later translated to English:
 
 | In the thesis | Now |
 | --- | --- |
-| 12 controllers (`home`, `informacoes`, `enviar_arquivo`, `baixar_arquivo_exemplo`, `plotar_*`, `baixar_*`) | 3 blueprints: `paginas`, `arquivo` and `graficos`, plus `sessao` and `erros` |
-| Models `dados_vna`, `grafico_*`, `grafico_reflection_loss` | Same models, with a shared base class and vectorized RL calculation |
-| Views `base`, `home`, `tela_*`, `grafico_*` | Same templates |
+| 12 controllers (`home`, `informacoes`, `enviar_arquivo`, `baixar_arquivo_exemplo`, `plotar_*`, `baixar_*`) | 3 blueprints: `pages`, `upload` and `graphs`, plus `session_data` and `errors` |
+| Models `dados_vna`, `grafico_*`, `grafico_reflection_loss` | Same models (now `vna_data` and `*_graph`), with a shared base class and vectorized RL calculation |
+| Views `base`, `home`, `tela_*`, `grafico_*` | Same templates, with English names (`upload`, `information`, `error`, `*_graph`) |
 | Graphs returned to the page (sequence diagram) | Graphs generated in memory and served by an image route for each graph |
 
 ### Design notes
 
 - **Languages:** Flask-Babel. The language comes from `?lang=` (used by the
-  header button, which also saves it in the `idioma` cookie), then from that
+  header button, which also saves it in the `lang` cookie), then from that
   cookie, and defaults to English. Graph images are rendered in the request's
   language; the slider script receives its texts translated through `data-`
   attributes. Downloaded files keep their column headers and numbers use a
@@ -727,29 +727,29 @@ same MVC layers and URLs:
 - **Application factory:** `create_app()` configures logging, the secret key,
   CSRF protection (Flask-WTF), the folders and the blueprints; `src.app:app`
   is the instance used by the WSGI server.
-- **VNA file:** `DadosVna.processar()` reads the CSV once, validates its fixed
+- **VNA file:** `VnaData.process()` reads the CSV once, validates its fixed
   layout, writes the data `.txt` and returns the measurement metadata as a
-  typed `MetadadosVna` dataclass (the band is computed from it).
-- **Models:** `Grafico` (`src/models/grafico.py`) provides the constructor and
+  typed `VnaMetadata` dataclass (the band is computed from it).
+- **Models:** `Graph` (`src/models/graph.py`) provides the constructor and
   the txt reader (NumPy). Graph-specific parameters are passed to the
-  constructor, so every graph exposes `gerar_png()` and `gerar_download()`
-  with the same signature. `GraficoReflectionLoss` holds the vectorized RL
+  constructor, so every graph exposes `generate_png()` and `generate_download()`
+  with the same signature. `ReflectionLossGraph` holds the vectorized RL
   calculation and the shared plotting/export code.
 - **Plotting:** Matplotlib's object-oriented `Figure` API (no `pyplot`), which
   is thread-safe and does not leak figures. Images and downloads are generated
   in memory; images are served with `Cache-Control: no-store`, since the same
   URL shows a different graph for each uploaded file. Every image route
-  accepts `?escala=1` or `1.5`, and the pages list both versions in `srcset`,
+  accepts `?scale=1` or `1.5`, and the pages list both versions in `srcset`,
   so high-density screens (e.g. Windows at 150%) get a sharp 1500×750 image
   while regular screens keep the 1000×500 version; the browser requests only
   one of them. A 2x version was left out because it nearly doubles the
   rendering time on the server. Curves are drawn with thin
   lines (1 pt), since each one has 1601 noisy measured points.
-- **Pages:** the four graph pages extend `base_grafico.html`: graph and
+- **Pages:** the four graph pages extend `base_graph.html`: graph and
   controls panel side by side on wide screens, panel fixed at the bottom on
   narrow screens.
-- **Dynamic graph:** `src/static/js/grafico_dinamico.js` requests only the new
-  PNG from `/grafico/rl-espessura-dinamica/imagem` (rendered in memory, not
+- **Dynamic graph:** `src/static/js/dynamic_graph.js` requests only the new
+  PNG from `/graph/rl-dynamic-thickness/image` (rendered in memory, not
   saved to disk) and swaps the image, updating the download link and the page
   address. Without JavaScript, the form still works by reloading the page.
 - **Session:** a signed cookie stores only the file identifier and the
@@ -760,9 +760,9 @@ same MVC layers and URLs:
   errors keep their status code (404, 405…); unexpected errors are logged with
   their traceback.
 - **Storage:** only the data `.txt` of each upload is kept on disk, in
-  `instance/dados` (outside `static/`), named after a UUID; the uploaded CSV
+  `instance/data` (outside `static/`), named after a UUID; the uploaded CSV
   is deleted right after conversion, and the data is deleted after
-  `IDADE_MAXIMA_ARQUIVOS_HORAS` (checked on each upload).
+  `FILE_MAX_AGE_HOURS` (checked on each upload).
 - **Security:** CSRF protection, 2 MB upload limit, session cookie with
   `HttpOnly`, `SameSite=Lax` and optional `Secure`, and a same-origin
   Content-Security-Policy plus `X-Content-Type-Options`, `X-Frame-Options` and

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _("Upload file") }} - {{ _("VNA Sample Analyzer") }}{% endblock %}
+
+{% block content %}
+
+    <div class="instructions">
+        <h2>{{ _("Select the CSV file of the sample analyzed on the VNA") }}</h2>
+
+        <img src="{{ url_for('static', filename='images/measurement-setup.png') }}" alt="{{ _('Measurement setup: the wave from VNA port 1 hits the sample, placed in the sample holder (offset) against the metal plate') }}" width="640" height="360">
+
+        <form method='POST' enctype='multipart/form-data'>
+            {{form.hidden_tag()}}
+            {{form.file(accept=".csv")}}
+            {{form.submit()}}
+            {% for error in form.file.errors %}
+                <p class="error-message" role="alert">{{ error }}</p>
+            {% endfor %}
+        </form>
+
+        <h4>
+            {{ _("To download the example file,") }}
+            <a href="{{ url_for('upload.download_example_file') }}" class="link-download">
+                {{ _("click here") }}
+            </a>
+        </h4>
+    </div>
+{% endblock %}
