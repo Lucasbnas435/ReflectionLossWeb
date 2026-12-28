@@ -130,11 +130,58 @@ main {
     height: auto;
 }
 
+/* Box with the file format the home page expects */
+.file-requirements {
+    box-sizing: border-box;
+    max-width: 760px;
+    margin: 30px auto;
+    text-align: left;
+    background-color: #f3f7fc;
+    border: 1px solid #c9d8ea;
+    border-left: 5px solid #033c79;
+    border-radius: 6px;
+}
+
+.file-requirements h3 {
+    margin-top: 0;
+    color: #033c79;
+}
+
+.requirements-list {
+    margin: 0 0 15px;
+    padding-left: 22px;
+}
+
+.requirements-list li {
+    margin-bottom: 6px;
+}
+
+.requirements-list li::marker {
+    color: #033c79;
+    font-weight: bold;
+}
+
+.file-requirements img {
+    display: block;
+    margin: auto;
+    border: 1px solid #c9d8ea;
+    border-radius: 4px;
+}
+
+.requirements-example {
+    margin: 15px 0 0;
+    text-align: center;
+}
+
 @media (max-width: 960px) {
     .tool-intro,
     .instructions {
         width: auto;
         padding: 15px;
+    }
+
+    .file-requirements {
+        margin: 20px 12px;
     }
 }
 

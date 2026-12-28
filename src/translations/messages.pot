@@ -111,6 +111,9 @@ msgstr ""
 msgid "Download of the data of every graph as text files."
 msgstr ""
 
+msgid "Download the example file"
+msgstr ""
+
 msgid "Dynamic RL"
 msgstr ""
 

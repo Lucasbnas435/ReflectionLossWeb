@@ -117,6 +117,9 @@ msgstr "Baixar dados do gráfico"
 msgid "Download of the data of every graph as text files."
 msgstr "Download dos dados de todos os gráficos em arquivos de texto."
 
+msgid "Download the example file"
+msgstr "Baixar o arquivo de exemplo"
+
 msgid "Dynamic RL"
 msgstr "RL dinâmica"
 

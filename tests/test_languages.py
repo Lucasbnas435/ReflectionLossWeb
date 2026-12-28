@@ -63,15 +63,16 @@ def test_unknown_language_uses_english(client, value):
 @pytest.mark.parametrize(
     ("lang", "texts"),
     [
-        ("en", ["Start analysis", "New analysis", "single-layer samples"]),
-        ("pt", ["Iniciar análise", "Nova análise", "camada única"]),
+        ("en", ["Start analysis", "New analysis", "Download the example"]),
+        ("pt", ["Iniciar análise", "Nova análise", "Baixar o arquivo"]),
     ],
 )
-def test_home_starts_a_single_layer_analysis(client, lang, texts):
+def test_home_page_texts_and_links(client, lang, texts):
     html = client.get(f"/?lang={lang}").get_data(as_text=True)
     for text in texts:
         assert text in html
     assert 'href="/upload"' in html
+    assert 'href="/example-file"' in html
 
 
 def test_switcher_keeps_the_page_parameters(client_pt_with_file):
