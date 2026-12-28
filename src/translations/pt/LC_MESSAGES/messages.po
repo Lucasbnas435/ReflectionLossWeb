@@ -31,12 +31,6 @@ msgstr "Gráfico %(symbol)s' vs. %(symbol)s'' em função da Frequência"
 msgid ".csv format"
 msgstr "Formato .csv"
 
-msgid "1 layer"
-msgstr "1 camada"
-
-msgid "1-layer analysis"
-msgstr "Análise com 1 camada"
-
 msgid "About"
 msgstr "Sobre"
 
@@ -75,6 +69,13 @@ msgstr "Retornar ao menu"
 
 msgid "Band"
 msgstr "Banda"
+
+msgid ""
+"Calculate μ/ε and the Reflection Loss of single-layer samples from the "
+"file exported by the VNA."
+msgstr ""
+"Calcule μ/ε e a Perda por Reflexão de amostras de camada única a partir do "
+"arquivo exportado pelo VNA."
 
 msgid "Check that the sample information matches your analysis:"
 msgstr "Verifique se as informações da amostra condizem com sua análise:"
@@ -278,6 +279,9 @@ msgstr "Espessura mínima (mm):"
 msgid "Must have 1616 lines (header included)"
 msgstr "Deve possuir 1616 linhas (incluso cabeçalho)"
 
+msgid "New analysis"
+msgstr "Nova análise"
+
 msgid "Not recognized"
 msgstr "Não reconhecida"
 
@@ -385,14 +389,14 @@ msgstr "Selecione um arquivo .csv para enviar."
 msgid "Select the CSV file of the sample analyzed on the VNA"
 msgstr "Selecione o arquivo CSV da amostra analisada no VNA"
 
-msgid "Select the option that matches your sample:"
-msgstr "Selecione a opção correspondente à sua amostra:"
-
 msgid "Source code"
 msgstr "Código-fonte"
 
 msgid "Start an analysis"
 msgstr "Começar uma análise"
+
+msgid "Start analysis"
+msgstr "Iniciar análise"
 
 msgid "Start thickness"
 msgstr "Espessura inicial"

@@ -12,7 +12,7 @@
     <header>
         <b>{{ _("VNA Sample Analyzer") }} |</b>
         <a href="{{ url_for('pages.home') }}" class="btn-link">{{ _("Home") }}</a>
-        <a href="{{ url_for('upload.upload_file') }}" class="btn-link">{{ _("1 layer") }}</a>
+        <a href="{{ url_for('upload.upload_file') }}" class="btn-link">{{ _("New analysis") }}</a>
         <a href="{{ url_for('pages.about') }}" class="btn-link">{{ _("About") }}</a>
         <nav class="language-switcher" aria-label="{{ _('Language') }}">
             {% for code, language in languages.items() %}

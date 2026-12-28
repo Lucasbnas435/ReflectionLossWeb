@@ -29,12 +29,6 @@ msgstr ""
 msgid ".csv format"
 msgstr ""
 
-msgid "1 layer"
-msgstr ""
-
-msgid "1-layer analysis"
-msgstr ""
-
 msgid "About"
 msgstr ""
 
@@ -72,6 +66,11 @@ msgid "Back to menu"
 msgstr ""
 
 msgid "Band"
+msgstr ""
+
+msgid ""
+"Calculate μ/ε and the Reflection Loss of single-layer samples from the "
+"file exported by the VNA."
 msgstr ""
 
 msgid "Check that the sample information matches your analysis:"
@@ -253,6 +252,9 @@ msgstr ""
 msgid "Must have 1616 lines (header included)"
 msgstr ""
 
+msgid "New analysis"
+msgstr ""
+
 msgid "Not recognized"
 msgstr ""
 
@@ -348,13 +350,13 @@ msgstr ""
 msgid "Select the CSV file of the sample analyzed on the VNA"
 msgstr ""
 
-msgid "Select the option that matches your sample:"
-msgstr ""
-
 msgid "Source code"
 msgstr ""
 
 msgid "Start an analysis"
+msgstr ""
+
+msgid "Start analysis"
 msgstr ""
 
 msgid "Start thickness"
