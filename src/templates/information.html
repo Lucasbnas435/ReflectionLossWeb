@@ -4,44 +4,47 @@
 
 {% block content %}
     <div class="info-container">
-        <h3 class="info-heading">{{ _("Check that the sample information matches your analysis:") }}</h3>
+        {# Collapsed by default; opens by itself when the file thickness is invalid #}
+        <details class="sample-info"{% if not file_thickness_valid %} open{% endif %}>
+            <summary>
+                <span class="sample-info-title">{{ _("Sample information") }}</span>
+                <span class="sample-info-file">{{ _("File: %(name)s", name=csv_file_name) }}</span>
+            </summary>
 
-        <table class="centered-table">
-            <tr>
-                <th colspan="2">{{ _("File: %(name)s", name=csv_file_name) }}</th>
-            </tr>
-            <tr>
-                <td>{{ _("Cutoff frequency") }}</td>
-                <td>{{ cutoff_frequency }} {{ frequency_unit }}</td>
-            </tr>
-            <tr>
-                <td>{{ _("Sample holder length (offset)") }}</td>
-                <td>{{ sample_holder_length }} mm</td>
-            </tr>
-            <tr>
-                <td>{{ _("Distance to sample") }}</td>
-                <td>{{ sample_distance }} mm</td>
-            </tr>
-            <tr>
-                <td>{{ _("Sample thickness") }}</td>
-                <td>{{ sample_thickness }} mm{% if not file_thickness_valid %} <span class="error-message">({{ _("invalid") }})</span>{% endif %}</td>
-            </tr>
-            <tr>
-                <td>IFBW</td>
-                <td>{{ ifbw }} Hz</td>
-            </tr>
-            <tr>
-                <td>{{ _("Power") }}</td>
-                <td>{{ power }} dBm</td>
-            </tr>
-            <tr>
-                <td>{{ _("Band") }}</td>
-                <td>{% if band %}{{ _("%(band)s band", band=band) }}{% else %}{{ _("Not recognized") }}{% endif %}</td>
-            </tr>
-        </table>
+            <table class="centered-table">
+                <tr>
+                    <td>{{ _("Cutoff frequency") }}</td>
+                    <td>{{ cutoff_frequency }} {{ frequency_unit }}</td>
+                </tr>
+                <tr>
+                    <td>{{ _("Sample holder length (offset)") }}</td>
+                    <td>{{ sample_holder_length }} mm</td>
+                </tr>
+                <tr>
+                    <td>{{ _("Distance to sample") }}</td>
+                    <td>{{ sample_distance }} mm</td>
+                </tr>
+                <tr>
+                    <td>{{ _("Sample thickness") }}</td>
+                    <td>{{ sample_thickness }} mm{% if not file_thickness_valid %} <span class="error-message">({{ _("invalid") }})</span>{% endif %}</td>
+                </tr>
+                <tr>
+                    <td>IFBW</td>
+                    <td>{{ ifbw }} Hz</td>
+                </tr>
+                <tr>
+                    <td>{{ _("Power") }}</td>
+                    <td>{{ power }} dBm</td>
+                </tr>
+                <tr>
+                    <td>{{ _("Band") }}</td>
+                    <td>{% if band %}{{ _("%(band)s band", band=band) }}{% else %}{{ _("Not recognized") }}{% endif %}</td>
+                </tr>
+            </table>
+        </details>
 
         <section class="graph-options" aria-labelledby="graph-options-title">
-            <h2 id="graph-options-title" class="info-heading">{{ _("Available graphs") }}</h2>
+            <h2 id="graph-options-title" class="info-heading">{{ _("Graph plotting") }}</h2>
 
             <div class="graph-cards">
                 <form class="graph-card" action="{{ url_for('graphs.plot_mu_epsilon') }}" method="get">

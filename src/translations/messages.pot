@@ -56,9 +56,6 @@ msgstr ""
 msgid "Authors"
 msgstr ""
 
-msgid "Available graphs"
-msgstr ""
-
 msgid "Back to home"
 msgstr ""
 
@@ -71,9 +68,6 @@ msgstr ""
 msgid ""
 "Calculate μ/ε and the Reflection Loss of single-layer samples from the "
 "file exported by the VNA."
-msgstr ""
-
-msgid "Check that the sample information matches your analysis:"
 msgstr ""
 
 msgid "Check that your file is in the correct format:"
@@ -163,6 +157,9 @@ msgid ""
 msgstr ""
 
 msgid "Graph"
+msgstr ""
+
+msgid "Graph plotting"
 msgstr ""
 
 msgid ""
@@ -332,6 +329,9 @@ msgid ""
 msgstr ""
 
 msgid "Sample holder length (offset)"
+msgstr ""
+
+msgid "Sample information"
 msgstr ""
 
 msgid "Sample thickness"

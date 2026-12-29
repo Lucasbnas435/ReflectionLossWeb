@@ -58,9 +58,6 @@ msgstr "Autor e desenvolvedor"
 msgid "Authors"
 msgstr "Autores"
 
-msgid "Available graphs"
-msgstr "Gráficos disponíveis"
-
 msgid "Back to home"
 msgstr "Voltar ao início"
 
@@ -76,9 +73,6 @@ msgid ""
 msgstr ""
 "Calcule μ/ε e a Perda por Reflexão de amostras de camada única a partir do "
 "arquivo exportado pelo VNA."
-
-msgid "Check that the sample information matches your analysis:"
-msgstr "Verifique se as informações da amostra condizem com sua análise:"
 
 msgid "Check that your file is in the correct format:"
 msgstr "Verifique se o seu arquivo está na formatação correta:"
@@ -183,6 +177,9 @@ msgstr ""
 
 msgid "Graph"
 msgstr "Gráfico"
+
+msgid "Graph plotting"
+msgstr "Plotagem de gráficos"
 
 msgid ""
 "Graphs of the relative electric permittivity (ε', ε'') and magnetic "
@@ -378,6 +375,9 @@ msgstr ""
 
 msgid "Sample holder length (offset)"
 msgstr "Comprimento do suporte da amostra (offset)"
+
+msgid "Sample information"
+msgstr "Informações da amostra"
 
 msgid "Sample thickness"
 msgstr "Espessura da amostra"

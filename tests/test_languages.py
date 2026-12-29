@@ -93,7 +93,8 @@ def test_information_in_portuguese(client_pt_with_file):
     html = client_pt_with_file.get("/information").get_data(as_text=True)
     assert "Arquivo: sample.csv" in html
     assert "Banda X" in html
-    assert "Gráficos disponíveis" in html
+    assert "Plotagem de gráficos" in html
+    assert "Informações da amostra" in html
     assert "Gerar gráfico" in html
 
 

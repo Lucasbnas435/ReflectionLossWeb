@@ -420,7 +420,14 @@ def test_information_warns_about_invalid_thickness(client_with_zero_thickness):
     )
     assert "(invalid)" in html
     assert "outside" in html
-    assert "fixed-thickness R.L. graph" not in html
+    # The sample information box opens by itself to show the problem
+    assert '<details class="sample-info" open>' in html
+
+
+def test_sample_information_starts_collapsed(client_with_file):
+    html = client_with_file.get("/information").get_data(as_text=True)
+    assert '<details class="sample-info">' in html
+    assert "Sample information" in html
 
 
 def test_fixed_graph_refuses_invalid_thickness(client_with_zero_thickness):

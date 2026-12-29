@@ -278,26 +278,62 @@ a.btn:hover {
     align-self: flex-start;
 }
 
-/* Sample metadata: compact table framed like the site's boxes */
-.centered-table {
-    margin: 0 auto 30px auto;
-    border-collapse: separate;
-    border-spacing: 0;
-    width: 100%;
-    max-width: 460px;
-    font-size: 0.95rem;
+/* Sample metadata: expandable box, collapsed by default */
+.sample-info {
+    margin: 0 0 10px 0;
+    background-color: #f3f7fc;
     border: 1px solid #c9d8ea;
     border-top: 4px solid #033c79;
     border-radius: 6px;
-    overflow: hidden;
 }
 
-.centered-table th {
-    text-align: center;
-    padding: 8px 12px;
+.sample-info summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    padding: 12px 20px;
+    cursor: pointer;
+    list-style: none; /* the arrow below replaces the default marker */
+}
+
+.sample-info summary::-webkit-details-marker {
+    display: none;
+}
+
+.sample-info summary::before {
+    content: "▶";
+    font-size: 0.8rem;
     color: #033c79;
-    background-color: #f3f7fc;
-    border-bottom: 1px solid #c9d8ea;
+    transition: transform 0.2s ease;
+}
+
+.sample-info[open] summary::before {
+    transform: rotate(90deg);
+}
+
+.sample-info-title {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: #033c79;
+}
+
+.sample-info-file {
+    color: rgb(90, 90, 90);
+    font-size: 0.95rem;
+}
+
+.centered-table {
+    margin: 0 auto 18px auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    width: calc(100% - 30px);
+    max-width: 520px;
+    font-size: 0.95rem;
+    background-color: #fff;
+    border: 1px solid #c9d8ea;
+    border-radius: 6px;
+    overflow: hidden;
 }
 
 .centered-table td {
@@ -331,7 +367,11 @@ a.btn:hover {
 
 @media (max-width: 960px) {
     .centered-table {
-        width: 100%;
+        width: calc(100% - 24px);
+    }
+
+    .sample-info summary {
+        padding: 12px 15px;
     }
 
     .info-container {
