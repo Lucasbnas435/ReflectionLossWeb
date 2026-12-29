@@ -33,6 +33,15 @@ main {
     flex: 1;
 }
 
+/* Site name, separated from the buttons by a thin vertical line */
+.site-name {
+    font-weight: bold;
+    line-height: 1.15;
+    padding-right: 18px;
+    margin-right: 10px;
+    border-right: 2px solid rgba(255, 255, 255, 0.5);
+}
+
 .btn-link {
     background-color: #033c79;
     color: #fff;
@@ -503,6 +512,11 @@ a.btn:hover {
     header {
         font-size: 20px;
         min-height: 0;
+    }
+
+    .site-name {
+        padding-right: 12px;
+        margin-right: 4px;
     }
 
     .btn-link {
