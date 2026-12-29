@@ -1,5 +1,5 @@
-# Tipos mínimos do Flask-Babel 4.0.0, que não publica anotações.
-# Cobrem só o que o projeto usa; a versão 5 (com tipos) exige Python 3.11+.
+# Minimal types for Flask-Babel 4.0.0, which publishes no type hints.
+# They cover only what the project uses; version 5 (typed) needs Python 3.11+.
 from collections.abc import Callable
 from typing import Any
 

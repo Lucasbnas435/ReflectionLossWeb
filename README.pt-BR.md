@@ -82,7 +82,7 @@ e, em poucos cliques:
 | RL – espessura fixa | Curva de RL para a espessura registrada no arquivo do VNA. |
 | RL – espessura variável | Uma curva de RL por espessura, da espessura inicial à final (ambas incluídas) com uma variação definida, destacando a espessura de menor RL. |
 | RL – espessura dinâmica | Curva de RL para uma espessura escolhida em um slider, dentro de uma faixa definida; o gráfico é atualizado sem recarregar a página. |
-| Download dos dados | Arquivos `.txt` (separados por TAB) para todos os gráficos; o gráfico de espessura variável é baixado como `.zip`, com um arquivo por espessura e um arquivo com todas as curvas. |
+| Download dos dados | Arquivos `.txt` em forma de tabela alinhada (separados por TAB) para todos os gráficos; o gráfico de espessura variável é baixado como `.zip`, com um arquivo por espessura e um arquivo com todas as curvas. |
 | Arquivo de exemplo | Um arquivo real do VNA pode ser baixado na página de envio. |
 | Idiomas | O site abre em inglês; o botão **EN \| PT** no cabeçalho troca para o português, e a escolha fica salva no navegador. Páginas, mensagens e os textos dentro dos gráficos seguem o idioma escolhido. |
 | Página Sobre | Apresenta o projeto, como a RL é calculada, o contexto acadêmico e os autores. |
@@ -145,7 +145,7 @@ amostras (o cancelamento por um quarto de onda também ocorre em múltiplos
 ### Nota de implementação: convenção de sinais
 
 O VNA exporta ε'' e μ'' como números positivos. O código
-(`src/models/grafico_reflection_loss.py`) monta `εr = ε' + jε''` e
+(`src/models/reflection_loss_graph.py`) monta `εr = ε' + jε''` e
 `μr = μ' + jμ''` e calcula `RL = −20 · log10 |(Z − Z0)/(Z + Z0)|`. Usar os
 complexos conjugados de εr e μr torna `|(Z − Z0)/(Z + Z0)|` exatamente o
 inverso do valor obtido com as equações (3) e (4), então o resultado é
@@ -191,7 +191,7 @@ fixa:
 - uma linha em branco no final;
 - 5 colunas por ponto: `frequency, e', e'', u', u''`.
 
-Exemplo (`src/static/files/exemplos/exemplo.csv`):
+Exemplo (`src/static/files/examples/example.csv`):
 
 ```text
 Transmission Line And Free Space Method 15.1.16021801
@@ -228,9 +228,9 @@ recusados com uma mensagem.
 1. **Início** – mostra o formato esperado do arquivo e o link para começar. O
    link **Sobre** no cabeçalho apresenta o projeto e seus autores, e o botão
    **EN | PT** troca o idioma (a página atual e seus parâmetros são mantidos).
-2. **Envio** (`/enviar-arquivo`) – selecione o `.csv` do VNA e envie. Um
+2. **Envio** (`/upload`) – selecione o `.csv` do VNA e envie. Um
    arquivo de exemplo pode ser baixado nesta página.
-3. **Informações** (`/informacoes`) – confira os metadados da amostra e
+3. **Informações** (`/information`) – confira os metadados da amostra e
    escolha um gráfico:
    - **Passo 2 – μ e ε:** permissividade e permeabilidade em função da
      frequência.
@@ -269,9 +269,9 @@ pessoa possa testá-la sem ter uma medição própria:
 
 - **No site:** na página de envio, use o link "clique aqui" ou baixe
   diretamente em
-  https://lucasbnas.pythonanywhere.com/arquivo/baixar-arquivo-exemplo.
+  https://lucasbnas.pythonanywhere.com/example-file.
 - **No repositório:**
-  [`src/static/files/exemplos/exemplo.csv`](src/static/files/exemplos/exemplo.csv)
+  [`src/static/files/examples/example.csv`](src/static/files/examples/example.csv)
   (o mesmo arquivo é usado pelos testes automatizados).
 
 Ele foi exportado por um VNA Agilent N5230C com o software *Transmission Line
@@ -297,34 +297,38 @@ chega a cerca de −15 dB (veja [Validação](#validação)).
 
 ## Arquivos para download
 
-Todos os arquivos são texto UTF-8 com colunas separadas por TAB.
+Todos os arquivos são texto UTF-8 em forma de tabela: as colunas são separadas
+por TAB e completadas com espaços, então o cabeçalho fica alinhado com os
+valores em qualquer editor de texto, e planilhas, Origin e NumPy continuam lendo
+um valor por coluna.
 
 Os arquivos baixados recebem o nome do arquivo enviado (por exemplo,
-`amostra.csv` → `amostra_rl_2.3mm.txt`).
+`amostra.csv` → `amostra_rl_2.3_mm.txt`). Quando o nome enviado é vazio, usa-se
+`sample`.
 
 **μ e ε** – `<arquivo>_mu_epsilon.txt` (valores exatamente como medidos pelo VNA):
 
 ```text
-F(GHz)	e'	e''	mu'	mu''
-8.2000	3.8805	0.1022	1.0293	0.0095
-8.2026	3.8779	0.1004	1.0388	0.0136
+ Frequency(GHz)              e'             e''             mu'            mu''
+         8.2000          3.8805          0.1022          1.0293          0.0095
+         8.2026          3.8779          0.1004          1.0388          0.0136
 ```
 
-**RL, espessura fixa ou dinâmica** – `<arquivo>_rl_<espessura>mm.txt`:
+**RL, espessura fixa ou dinâmica** – `<arquivo>_rl_<espessura>_mm.txt`:
 
 ```text
-Frequência(GHz)	RL(dB)
-8.200000	-0.138910
-8.202600	-0.175641
+ Frequency(GHz)          RL(dB)
+       8.200000       -0.138910
+       8.202600       -0.175641
 ```
 
-**RL, espessura variável** – `<arquivo>_rl_<inicial>-<final>mm.zip` com um arquivo `mm_<espessura>mm.txt`
-por espessura (mesmo formato acima) e o `todos.txt` com todas as curvas:
+**RL, espessura variável** – `<arquivo>_rl_<inicial>-<final>_mm.zip` com um arquivo `<espessura>_mm.txt`
+por espessura (mesmo formato acima) e o `all_curves.txt` com todas as curvas:
 
 ```text
-Freq(GHz)	1.0mm	2.0mm	3.0mm
-8.200000	-0.033141	-0.101860	-0.283081
-8.202600	-0.046006	-0.131774	-0.340373
+ Frequency(GHz)           1.0mm           2.0mm           3.0mm
+       8.200000       -0.033141       -0.101860       -0.283081
+       8.202600       -0.046006       -0.131774       -0.340373
 ```
 
 ## Primeiros passos
@@ -412,7 +416,7 @@ Sobre a imagem:
   threads por padrão, iniciado com `--preload` para que todos os workers
   compartilhem a mesma configuração);
 - roda com um usuário sem privilégios, com permissão de escrita apenas na
-  pasta de dados (`instance/dados`);
+  pasta de dados (`instance/data`);
 - tem verificação de saúde (health check) em `/`;
 - o Compose não inicia sem a `SECRET_KEY`;
 - os dados de cada envio ficam dentro do container e são apagados após 24
@@ -426,8 +430,8 @@ raiz do repositório.
 | Variável | Obrigatória | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `SECRET_KEY` | Sim, em produção | chave temporária aleatória | Assina o cookie de sessão. Sem ela, uma chave temporária é gerada e as sessões se perdem sempre que o servidor reinicia. |
-| `PASTA_DADOS` | Não | `instance/dados` | Pasta dos dados enviados (fora de `static/`, para não ficarem acessíveis por URL). Caminhos relativos partem da raiz do repositório. |
-| `IDADE_MAXIMA_ARQUIVOS_HORAS` | Não | `24` | Horas após as quais os dados enviados são apagados. |
+| `DATA_FOLDER_PATH` | Não | `instance/data` | Pasta dos dados enviados (fora de `static/`, para não ficarem acessíveis por URL). Caminhos relativos partem da raiz do repositório. |
+| `FILE_MAX_AGE_HOURS` | Não | `24` | Horas após as quais os dados enviados são apagados. |
 | `SESSION_COOKIE_SECURE` | Não | desligado | Defina `1` em produção com HTTPS para o cookie de sessão só trafegar por HTTPS. |
 | `STATIC_FOLDER_PATH` | Não | `src/static` | Pasta static alternativa (CSS, JavaScript, imagens e o arquivo de exemplo). Caminhos relativos partem de `src/`. |
 | `LOG_LEVEL` | Não | `INFO` | Nível de log (`DEBUG`, `INFO`, `WARNING`, …). |
@@ -458,7 +462,7 @@ Num console **Bash** (aba *Consoles*):
    mão, renomeie-a antes, para manter uma cópia até a nova versão estar no ar:
 
    ```bash
-   mv ~/ReflectionLossWeb ~/ReflectionLossWeb_antigo   # só se a pasta já existir
+   mv ~/ReflectionLossWeb ~/ReflectionLossWeb_old   # só se a pasta já existir
    git clone https://github.com/Lucasbnas435/ReflectionLossWeb.git ~/ReflectionLossWeb
    ```
 
@@ -474,7 +478,7 @@ Num console **Bash** (aba *Consoles*):
    existir, deve ser removida, pois apontaria para a pasta antiga:
 
    ```bash
-   cp ~/ReflectionLossWeb_antigo/.env ~/ReflectionLossWeb/.env
+   cp ~/ReflectionLossWeb_old/.env ~/ReflectionLossWeb/.env
    sed -i '/^STATIC_FOLDER_PATH/d' ~/ReflectionLossWeb/.env
    echo "SESSION_COOKIE_SECURE=1" >> ~/ReflectionLossWeb/.env
    ```
@@ -498,9 +502,9 @@ Na aba **Web**:
    ```python
    import sys
 
-   caminho = "/home/<usuario>/ReflectionLossWeb"
-   if caminho not in sys.path:
-       sys.path.insert(0, caminho)
+   project_folder = "/home/<usuario>/ReflectionLossWeb"
+   if project_folder not in sys.path:
+       sys.path.insert(0, project_folder)
 
    from src.app import app as application  # noqa: E402
    ```
@@ -509,9 +513,9 @@ Na aba **Web**:
    `/home/<usuario>/ReflectionLossWeb/src/static` (edite a entrada antiga, se
    ela apontar para a pasta montada à mão).
 8. Clique em **Reload** e teste o site. Depois de confirmar que está tudo
-   certo, a pasta antiga pode ser apagada: `rm -rf ~/ReflectionLossWeb_antigo`.
+   certo, a pasta antiga pode ser apagada: `rm -rf ~/ReflectionLossWeb_old`.
 
-A pasta de dados (`instance/dados`) é criada automaticamente.
+A pasta de dados (`instance/data`) é criada automaticamente.
 
 #### Publicar uma nova versão
 
@@ -519,10 +523,10 @@ Depois que as mudanças estiverem no branch `main` do GitHub, rode num console
 Bash do PythonAnywhere:
 
 ```bash
-~/ReflectionLossWeb/scripts/publicar_pythonanywhere.sh
+~/ReflectionLossWeb/scripts/deploy_pythonanywhere.sh
 ```
 
-O script (`scripts/publicar_pythonanywhere.sh`):
+O script (`scripts/deploy_pythonanywhere.sh`):
 
 1. baixa o `main` do GitHub (`git pull --ff-only`);
 2. instala as dependências, se o `requirements.txt` mudou;
@@ -532,8 +536,8 @@ O script (`scripts/publicar_pythonanywhere.sh`):
 Se a aplicação não carregar, o script para com uma mensagem de erro e não
 recarrega o site, que continua com a versão que já estava no ar. Se o
 virtualenv ou o arquivo WSGI tiverem outro nome, informe-os nas variáveis
-`VIRTUALENV` e `ARQUIVO_WSGI` (ex.:
-`VIRTUALENV=~/.virtualenvs/outro ~/ReflectionLossWeb/scripts/publicar_pythonanywhere.sh`).
+`VIRTUALENV` e `WSGI_FILE` (ex.:
+`VIRTUALENV=~/.virtualenvs/outro ~/ReflectionLossWeb/scripts/deploy_pythonanywhere.sh`).
 
 Não edite arquivos do projeto diretamente no PythonAnywhere: as mudanças
 devem passar pelo GitHub, senão o `git pull` recusa a atualização. Para
@@ -562,7 +566,7 @@ cobre:
   classes de gráfico, cálculo da RL e conversão de unidade de frequência.
 - **Regressão da RL:** valores e mínimos de RL do arquivo de exemplo para 1,0,
   2,3 e 4,0 mm, que não podem mudar com refatorações
-  (`tests/models/test_regressao_rl.py`).
+  (`tests/models/test_rl_regression.py`).
 - **Rotas:** envio (válido, inválido, CSRF), redirecionamentos sem arquivo
   enviado ou após os dados expirarem, todos os gráficos e downloads, conteúdo
   do zip, validação de entrada e erros HTTP.
@@ -579,7 +583,7 @@ conferir que todas as páginas de gráfico carregam e cabem na tela em 1366×768
 ```bash
 pip install playwright
 playwright install chromium
-pytest -m e2e      # E2E_CANAL_NAVEGADOR=msedge usa um Edge já instalado
+pytest -m e2e      # E2E_BROWSER_CHANNEL=msedge usa um Edge já instalado
 ```
 
 **Lint, formatação e verificação de tipos** usam o
@@ -596,21 +600,21 @@ mypy
 Python 3.10 e 3.13, os testes no navegador, e constrói e inicia a imagem Docker
 a cada push na `main` e em todo pull request.
 
-**Traduções.** Os textos são escritos em português no código e nos templates
-(marcados com `_()`), e as traduções para o inglês ficam em
-`src/translations/en/LC_MESSAGES/messages.po`; o `messages.mo` compilado é
+**Traduções.** Os textos são escritos em inglês no código e nos templates
+(marcados com `_()`), e as traduções para o português ficam em
+`src/translations/pt/LC_MESSAGES/messages.po`; o `messages.mo` compilado é
 versionado, então a implantação não precisa de passo extra. Depois de
 acrescentar ou alterar textos:
 
 ```bash
 pybabel extract -F babel.cfg -k lazy_gettext -k _ --no-location --sort-output -o src/translations/messages.pot .
-pybabel update -i src/translations/messages.pot -d src/translations --no-fuzzy-matching
+pybabel update -i src/translations/messages.pot -d src/translations -l pt --no-fuzzy-matching
 pybabel compile -d src/translations
 ```
 
 Traduza as entradas novas do `.po` (por exemplo, com o
 [Poedit](https://poedit.net/)) entre o `update` e o `compile`. Um teste falha
-se algum texto ficar sem tradução para o inglês ou se o `.mo` estiver
+se algum texto ficar sem tradução para o português ou se o `.mo` estiver
 desatualizado.
 
 ## Estrutura do projeto
@@ -620,40 +624,40 @@ ReflectionLossWeb/
 ├── docs/                         # TG, apresentação e artigo (PDF)
 ├── src/
 │   ├── app.py                    # create_app() e a instância "app" do WSGI
-│   ├── exceptions.py             # ArquivoVnaInvalidoError, ParametroInvalidoError
-│   ├── i18n.py                   # idiomas (EN padrão, PT), cookie e seletor
+│   ├── exceptions.py             # InvalidVnaFileError, InvalidParameterError
+│   ├── i18n.py                   # idiomas (EN padrão, PT), cookie e botão
 │   ├── controllers/
-│   │   ├── paginas.py            # /, /sobre e /informacoes
-│   │   ├── arquivo.py            # envio e download do arquivo de exemplo
-│   │   ├── graficos.py           # todas as rotas de gráfico e download
-│   │   ├── sessao.py             # acesso à sessão e proteção "arquivo obrigatório"
-│   │   └── erros.py              # tratadores de erro
+│   │   ├── pages.py              # /, /about e /information
+│   │   ├── upload.py             # envio e download do arquivo de exemplo
+│   │   ├── graphs.py             # todas as rotas de gráficos e downloads
+│   │   ├── session_data.py       # acesso à sessão e exigência de arquivo enviado
+│   │   └── errors.py             # tratamento de erros
 │   ├── forms/upload_file_form.py # formulário de envio (Flask-WTF)
 │   ├── models/
-│   │   ├── dados_vna.py          # lê e valida o arquivo do VNA
-│   │   ├── grafico.py            # classe base Grafico (PNG e downloads em memória)
-│   │   ├── grafico_mu_epsilon.py
-│   │   ├── grafico_reflection_loss.py   # cálculo da RL e plotagem comum
-│   │   ├── grafico_espessura_fixa.py
-│   │   ├── grafico_espessura_variavel.py
-│   │   └── grafico_espessura_dinamica.py
+│   │   ├── vna_data.py           # leitura e validação do arquivo do VNA
+│   │   ├── graph.py              # classe base Graph (PNG e downloads em memória)
+│   │   ├── mu_epsilon_graph.py
+│   │   ├── reflection_loss_graph.py   # cálculo da RL e plotagem comum
+│   │   ├── fixed_thickness_graph.py
+│   │   ├── variable_thickness_graph.py
+│   │   └── dynamic_thickness_graph.py
 │   ├── services/
 │   │   ├── zip_service.py        # monta em memória o zip da espessura variável
-│   │   └── limpeza_service.py    # apaga dados enviados antigos
+│   │   └── cleanup_service.py    # apaga os dados enviados antigos
 │   ├── utils/
-│   │   ├── caminhos.py           # fonte única dos caminhos de arquivos
-│   │   ├── espessuras.py         # sequência de espessuras (final incluída)
-│   │   ├── validacao.py          # validação da entrada do usuário
-│   │   ├── unidades.py           # fatores das unidades de frequência
-│   │   └── gerar_identificador.py
-│   ├── templates/                # páginas Jinja2 (as de gráfico estendem base_grafico.html)
-│   ├── translations/             # catálogo em inglês (messages.po e o .mo compilado)
+│   │   ├── paths.py              # fonte única dos caminhos de arquivos
+│   │   ├── thicknesses.py        # sequência de espessuras (final incluída)
+│   │   ├── validation.py         # validação dos dados informados
+│   │   ├── units.py              # fatores das unidades de frequência
+│   │   └── identifiers.py        # identificadores dos envios (UUID)
+│   ├── templates/                # páginas Jinja2 (as de gráfico estendem base_graph.html)
+│   ├── translations/             # catálogo em português (messages.po e .mo compilado)
 │   └── static/                   # apenas arquivos públicos
 │       ├── css/, images/         # estilos, logotipos e favicon
-│       ├── js/grafico_dinamico.js   # atualiza o gráfico dinâmico sem recarregar
-│       └── files/exemplos/       # arquivo de exemplo do VNA
-├── instance/dados/               # dados enviados (criada em execução, não versionada)
-├── scripts/publicar_pythonanywhere.sh   # publica o main mais recente no PythonAnywhere
+│       ├── js/dynamic_graph.js   # atualiza o gráfico dinâmico sem recarregar
+│       └── files/examples/       # arquivo de exemplo do VNA
+├── instance/data/                # dados enviados (criada em execução, fora do Git)
+├── scripts/deploy_pythonanywhere.sh   # publica no PythonAnywhere a versão mais recente do main
 ├── tests/                        # suíte pytest (models, controllers, services, utils, e2e)
 ├── .github/workflows/ci.yml      # integração contínua
 ├── .dockerignore
@@ -674,15 +678,15 @@ ReflectionLossWeb/
 ### Fluxo das requisições
 
 ```text
-envio (.csv) ──► DadosVna: valida + lê cabeçalho + grava .txt (5 colunas)
+envio (.csv) ──► VnaData: valida + lê cabeçalho + grava .txt (5 colunas)
                      │
                      ▼
             sessão: id do arquivo + metadados
                      │
      ┌───────────────┼──────────────────┬────────────────────┐
      ▼               ▼                  ▼                    ▼
-GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
-                  Fixa               Variavel            Dinamica
+MuEpsilonGraph   FixedThickness     VariableThickness   DynamicThickness
+                 Graph              Graph               Graph
      │               │                  │                    │
      └──── imagens PNG e downloads .txt / .zip gerados em memória
 ```
@@ -692,73 +696,73 @@ GraficoMuEpsilon  GraficoEspessura   GraficoEspessura    GraficoEspessura
 | Método | URL | Descrição |
 | --- | --- | --- |
 | GET | `/` | Página inicial |
-| GET, POST | `/enviar-arquivo` | Formulário de envio |
-| GET | `/arquivo/baixar-arquivo-exemplo` | Arquivo de exemplo do VNA |
+| GET, POST | `/upload` | Formulário de envio |
+| GET | `/example-file` | Arquivo de exemplo do VNA |
 | GET | `/favicon.ico` | Ícone do site |
-| GET | `/sobre` | Sobre o projeto e seus autores |
-| GET | `/informacoes` | Informações da amostra e opções de gráfico |
-| GET | `/grafico/mu-epsilon` | Gráfico de μ e ε |
-| GET | `/grafico/mu-epsilon/imagem` | Imagem (PNG) do gráfico de μ e ε |
-| GET | `/grafico/mu-epsilon/baixar-dados` | Dados de μ e ε |
-| GET | `/grafico/rl-espessura-fixa` | RL, espessura fixa |
-| GET | `/grafico/rl-espessura-fixa/imagem` | Imagem (PNG) do gráfico, espessura fixa |
-| GET | `/grafico/rl-espessura-fixa/baixar-dados` | Dados da RL, espessura fixa |
-| GET | `/grafico/rl-espessura-variavel?inicio=&fim=&passo=` | RL, espessura variável |
-| GET | `/grafico/rl-espessura-variavel/imagem?inicio=&fim=&passo=` | Imagem (PNG) do gráfico, espessura variável |
-| GET | `/grafico/rl-espessura-variavel/baixar-dados?inicio=&fim=&passo=` | Zip com as curvas |
-| GET | `/grafico/rl-espessura-dinamica?inicio_slider=&fim_slider=&espessura_amostra=` | RL, espessura dinâmica |
-| GET | `/grafico/rl-espessura-dinamica/imagem?inicio_slider=&fim_slider=&espessura_amostra=` | Imagem (PNG) do gráfico, também usada para atualizá-lo sem recarregar |
-| GET | `/grafico/rl-espessura-dinamica/baixar-dados?espessura_amostra=` | Dados da RL, espessura dinâmica |
+| GET | `/about` | Sobre o projeto e seus autores |
+| GET | `/information` | Informações da amostra e opções de gráfico |
+| GET | `/graph/mu-epsilon` | Gráfico de μ e ε |
+| GET | `/graph/mu-epsilon/image` | Imagem (PNG) do gráfico de μ e ε |
+| GET | `/graph/mu-epsilon/download` | Dados de μ e ε |
+| GET | `/graph/rl-fixed-thickness` | RL, espessura fixa |
+| GET | `/graph/rl-fixed-thickness/image` | Imagem (PNG) do gráfico, espessura fixa |
+| GET | `/graph/rl-fixed-thickness/download` | Dados da RL, espessura fixa |
+| GET | `/graph/rl-variable-thickness?start=&end=&step=` | RL, espessura variável |
+| GET | `/graph/rl-variable-thickness/image?start=&end=&step=` | Imagem (PNG) do gráfico, espessura variável |
+| GET | `/graph/rl-variable-thickness/download?start=&end=&step=` | Zip com as curvas |
+| GET | `/graph/rl-dynamic-thickness?slider_min=&slider_max=&thickness=` | RL, espessura dinâmica |
+| GET | `/graph/rl-dynamic-thickness/image?slider_min=&slider_max=&thickness=` | Imagem (PNG) do gráfico, também usada para atualizá-lo sem recarregar |
+| GET | `/graph/rl-dynamic-thickness/download?thickness=` | Dados da RL, espessura dinâmica |
 
 ### Evolução desde o TG
 
 O diagrama de componentes do TG (Figura 6) mostra a estrutura original, com um
 controller por rota. Desde então o código foi refatorado, mantendo as mesmas
-camadas MVC e as mesmas URLs:
+camadas MVC; depois, os nomes e as URLs foram traduzidos para o inglês:
 
 | No TG | Atualmente |
 | --- | --- |
-| 12 controllers (`home`, `informacoes`, `enviar_arquivo`, `baixar_arquivo_exemplo`, `plotar_*`, `baixar_*`) | 3 blueprints: `paginas`, `arquivo` e `graficos`, além de `sessao` e `erros` |
-| Models `dados_vna`, `grafico_*`, `grafico_reflection_loss` | Os mesmos models, com classe base comum e cálculo da RL vetorizado |
-| Views `base`, `home`, `tela_*`, `grafico_*` | Os mesmos templates |
+| 12 controllers (`home`, `informacoes`, `enviar_arquivo`, `baixar_arquivo_exemplo`, `plotar_*`, `baixar_*`) | 3 blueprints: `pages`, `upload` e `graphs`, além de `session_data` e `errors` |
+| Models `dados_vna`, `grafico_*`, `grafico_reflection_loss` | Os mesmos models (agora `vna_data` e `*_graph`), com classe base comum e cálculo da RL vetorizado |
+| Views `base`, `home`, `tela_*`, `grafico_*` | Os mesmos templates, com nomes em inglês (`upload`, `information`, `error`, `*_graph`) |
 | Gráficos devolvidos para a página (diagrama de sequência) | Gráficos gerados em memória e servidos por uma rota de imagem para cada gráfico |
 
 ### Decisões de projeto
 
 - **Idiomas:** Flask-Babel. O idioma vem do `?lang=` (usado pelo botão do
-  cabeçalho, que também o grava no cookie `idioma`), depois desse cookie, e o
+  cabeçalho, que também o grava no cookie `lang`), depois desse cookie, e o
   padrão é o inglês. As imagens dos gráficos são geradas no idioma da
   requisição; o script do slider recebe seus textos traduzidos por atributos
-  `data-`. Os arquivos baixados mantêm os cabeçalhos das colunas, e os números
-  usam ponto nos dois idiomas. A banda é guardada como código (`X`, `Ku`…) e
+  `data-`. Os arquivos baixados usam os mesmos cabeçalhos e nomes em
+  inglês nos dois idiomas, e os números usam ponto. A banda é guardada como código (`X`, `Ku`…) e
   nomeada na exibição, então trocar de idioma depois do envio também funciona.
 
 - **Application factory:** `create_app()` configura o logging, a chave
   secreta, a proteção CSRF (Flask-WTF), as pastas e os blueprints;
   `src.app:app` é a instância usada pelo servidor WSGI.
-- **Arquivo do VNA:** `DadosVna.processar()` lê o CSV uma única vez, valida
+- **Arquivo do VNA:** `VnaData.process()` lê o CSV uma única vez, valida
   a estrutura fixa, grava o `.txt` de dados e devolve os metadados da medição
-  num dataclass tipado `MetadadosVna` (a banda é calculada a partir dele).
-- **Modelos:** `Grafico` (`src/models/grafico.py`) fornece o construtor e a
+  num dataclass tipado `VnaMetadata` (a banda é calculada a partir dele).
+- **Modelos:** `Graph` (`src/models/graph.py`) fornece o construtor e a
   leitura do txt (NumPy). Os parâmetros específicos de cada gráfico são
-  passados no construtor, então todos os gráficos expõem `gerar_png()` e
-  `gerar_download()` com a mesma assinatura. `GraficoReflectionLoss` concentra
+  passados no construtor, então todos os gráficos expõem `generate_png()` e
+  `generate_download()` com a mesma assinatura. `ReflectionLossGraph` concentra
   o cálculo vetorizado da RL e o código comum de plotagem e exportação.
 - **Plotagem:** API orientada a objetos do Matplotlib (`Figure`, sem
   `pyplot`), segura com várias threads e sem vazamento de figuras. Imagens e
   downloads são gerados em memória; as imagens são servidas com
   `Cache-Control: no-store`, já que a mesma URL mostra um gráfico diferente
-  para cada arquivo enviado. Toda rota de imagem aceita `?escala=1` ou `1.5`,
+  para cada arquivo enviado. Toda rota de imagem aceita `?scale=1` ou `1.5`,
   e as páginas listam as duas versões no `srcset`: telas de alta densidade
   (ex.: Windows em 150%) recebem uma imagem nítida de 1500×750, e telas comuns
   continuam com a de 1000×500; o navegador pede só uma delas. A versão 2x
   ficou de fora porque quase dobra o tempo de geração no servidor. As curvas usam linhas finas (1 pt), já
   que cada uma tem 1601 pontos medidos com ruído.
-- **Páginas:** as quatro páginas de gráfico estendem `base_grafico.html`:
+- **Páginas:** as quatro páginas de gráfico estendem `base_graph.html`:
   gráfico e painel de controles lado a lado em telas largas, painel fixo
   embaixo em telas estreitas.
-- **Gráfico dinâmico:** `src/static/js/grafico_dinamico.js` pede apenas o novo
-  PNG a `/grafico/rl-espessura-dinamica/imagem` (gerado em memória, sem gravar
+- **Gráfico dinâmico:** `src/static/js/dynamic_graph.js` pede apenas o novo
+  PNG a `/graph/rl-dynamic-thickness/image` (gerado em memória, sem gravar
   em disco) e troca a imagem, atualizando o link de download e o endereço da
   página. Sem JavaScript, o formulário continua funcionando com recarregamento.
 - **Sessão:** um cookie assinado guarda apenas o identificador do arquivo e os
@@ -769,9 +773,9 @@ camadas MVC e as mesmas URLs:
   mensagem; erros HTTP mantêm o código (404, 405…); erros inesperados são
   registrados no log com o traceback.
 - **Armazenamento:** só o `.txt` de dados de cada envio fica em disco, em
-  `instance/dados` (fora de `static/`), com o nome de um UUID; o CSV enviado é
+  `instance/data` (fora de `static/`), com o nome de um UUID; o CSV enviado é
   apagado logo após a conversão, e os dados são apagados após
-  `IDADE_MAXIMA_ARQUIVOS_HORAS` (verificado a cada envio).
+  `FILE_MAX_AGE_HOURS` (verificado a cada envio).
 - **Segurança:** proteção CSRF, limite de 2 MB no envio, cookie de sessão com
   `HttpOnly`, `SameSite=Lax` e `Secure` opcional, e cabeçalhos
   Content-Security-Policy (só a própria origem), `X-Content-Type-Options`,
@@ -786,7 +790,7 @@ camadas MVC e as mesmas URLs:
 - Os dados enviados são temporários (24 horas por padrão) e não estão
   vinculados a contas de usuário.
 - A interface está disponível em inglês e português; os arquivos baixados
-  mantêm os cabeçalhos das colunas (em português) nos dois idiomas.
+  usam cabeçalhos em inglês nos dois idiomas.
 
 ## Documentação
 

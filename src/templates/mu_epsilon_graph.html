@@ -1,0 +1,14 @@
+{% extends "base_graph.html" %}
+
+{% block graph_title %}{{ _("Permeability and permittivity") }}{% endblock %}
+
+{% block image_alt %}{{ _("Graphs of the relative electric permittivity (ε', ε'') and magnetic permeability (μ', μ'') versus frequency") }}{% endblock %}
+
+{% block panel_content %}
+    <p class="panel-title">{{ _("μ and ε × frequency") }}</p>
+    <p class="panel-text">
+        {{ _("Real (ε', μ') and imaginary (ε'', μ'') parts measured by the VNA. Check for anomalies before moving on to Reflection Loss.") }}
+    </p>
+{% endblock %}
+
+{% block download_url %}{{ url_for('graphs.download_mu_epsilon') }}{% endblock %}

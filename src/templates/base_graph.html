@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{# Base of the graph pages: graph on the left and control panel on the right
+   on wide screens; on narrow screens, the panel stays fixed at the bottom. #}
+
+{% block title %}{% block graph_title %}{{ _("Graph") }}{% endblock %} - {{ _("VNA Sample Analyzer") }}{% endblock %}
+
+{% block content %}
+    <a href="{{ url_for('pages.information') }}" class="btn">{{ _("Back to menu") }}</a>
+
+    <div class="graph-page">
+        <div id="graph" class="graph-area">
+            <img id="graph-image" src="{{ image_url }}" srcset="{{ image_srcset }}" alt="{% block image_alt %}{{ _('Generated graph') }}{% endblock %}">
+            <p id="graph-message" class="error-message text-center" role="alert" hidden></p>
+        </div>
+
+        {% block panel %}
+            <div class="control-panel">
+                {% block panel_content %}{% endblock %}
+                <a id="download-link" href="{% block download_url %}{% endblock %}" class="btn">{{ _("Download graph data") }}</a>
+            </div>
+        {% endblock %}
+    </div>
+
+    {% block scripts %}{% endblock %}
+{% endblock %}

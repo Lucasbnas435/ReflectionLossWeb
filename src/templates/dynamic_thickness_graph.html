@@ -1,0 +1,42 @@
+{% extends "base_graph.html" %}
+
+{% block graph_title %}{{ _("Dynamic RL") }}{% endblock %}
+
+{% block image_alt %}{{ _("Reflection Loss graph for the chosen thickness") }}{% endblock %}
+
+{% block panel %}
+    {# Without JavaScript, the form reloads the page; with JavaScript, the
+       dynamic_graph.js script updates only the image. The script's messages
+       come translated in the data-text-* attributes. #}
+    <form id="dynamic-graph-form" class="control-panel"
+          action="{{ url_for('graphs.plot_rl_dynamic_thickness') }}#graph" method="get"
+          data-page-url="{{ url_for('graphs.plot_rl_dynamic_thickness') }}"
+          data-image-url="{{ url_for('graphs.rl_dynamic_thickness_image') }}"
+          data-download-url="{{ url_for('graphs.download_rl_dynamic_thickness') }}"
+          data-max-thickness="{{ max_thickness }}"
+          data-image-scales="{{ image_scales }}"
+          data-text-thickness="{{ _('Thickness: %(thickness)s mm', thickness='{thickness}') }}"
+          data-text-enter-range="{{ _('Enter the minimum and maximum thickness.') }}"
+          data-text-limits="{{ _('Thicknesses must be greater than 0 and at most %(maximum)s mm.', maximum=max_thickness) }}"
+          data-text-min-not-smaller="{{ _('The minimum thickness must be smaller than the maximum.') }}"
+          data-text-image-error="{{ _('The graph could not be updated. Reload the page and try again.') }}">
+        <label for="thickness" id="thickness-text" class="panel-title">{{ _("Thickness: %(thickness)s mm", thickness=thickness) }}</label>
+        <input type="range" id="thickness" name="thickness" min="{{ slider_min }}" max="{{ slider_max }}" step="0.001" value="{{ thickness }}">
+
+        <div class="panel-range">
+            <label>{{ _("Minimum (mm)") }}
+                <input type="number" name="slider_min" step="any" min="0.001" max="{{ max_thickness }}" value="{{ slider_min }}" required>
+            </label>
+            <label>{{ _("Maximum (mm)") }}
+                <input type="number" name="slider_max" step="any" min="0.001" max="{{ max_thickness }}" value="{{ slider_max }}" required>
+            </label>
+        </div>
+
+        <button type="submit" id="update-button">{{ _("Update graph") }}</button>
+        <a id="download-link" href="{{ url_for('graphs.download_rl_dynamic_thickness', thickness=thickness) }}" class="btn">{{ _("Download graph data") }}</a>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/dynamic_graph.js') }}" defer></script>
+{% endblock %}

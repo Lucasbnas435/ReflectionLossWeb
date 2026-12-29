@@ -3,10 +3,10 @@ venv/
 __pycache__/
 .env
 
-# Arquivos enviados pelos usuários (fora de static/)
+# Files uploaded by the users (outside static/)
 instance/
 
-# Pastas de arquivos gerados das versões anteriores (podem ser apagadas)
+# Folders of generated files from previous versions (can be deleted)
 src/static/files/csv_enviado/
 src/static/files/saidas/
 src/static/files/txt_gerado/

@@ -1,4 +1,4 @@
-"""Formulário de envio do arquivo .csv do VNA."""
+"""Upload form for the VNA .csv file."""
 
 from flask_babel import lazy_gettext
 from flask_wtf import FlaskForm
@@ -8,21 +8,18 @@ from wtforms.validators import InputRequired
 
 
 class UploadFileForm(FlaskForm):
-    """Campo de arquivo (só .csv) e botão de envio, com proteção CSRF."""
+    """File field (.csv only) and submit button, with CSRF protection."""
 
     file = FileField(
-        lazy_gettext("Arquivo CSV do VNA"),
+        lazy_gettext("VNA CSV file"),
         validators=[
-            InputRequired(
-                lazy_gettext("Selecione um arquivo .csv para enviar.")
-            ),
+            InputRequired(lazy_gettext("Select a .csv file to upload.")),
             FileAllowed(
                 ["csv"],
                 lazy_gettext(
-                    "Formato inválido: envie o arquivo .csv "
-                    "exportado pelo VNA."
+                    "Invalid format: upload the .csv file exported by the VNA."
                 ),
             ),
         ],
     )
-    submit = SubmitField(lazy_gettext("Enviar arquivo"))
+    submit = SubmitField(lazy_gettext("Upload file"))

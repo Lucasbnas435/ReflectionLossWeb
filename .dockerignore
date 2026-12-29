@@ -1,4 +1,4 @@
-# Ambiente e ferramentas locais
+# Local environment and tools
 venv/
 .venv/
 .git/
@@ -9,17 +9,18 @@ venv/
 *.pyc
 .env
 
-# Não fazem parte da imagem
+# Not part of the image
 docs/
 tests/
+stubs/
 pytest.ini
 requirements-dev.txt
 *.md
 
-# Arquivos enviados pelos usuários em execuções locais
+# Files uploaded by the users in local runs
 instance/
 
-# Pastas de arquivos gerados das versões anteriores, se existirem na cópia local
+# Folders of generated files from previous versions, if present locally
 src/static/files/csv_enviado/
 src/static/files/saidas/
 src/static/files/txt_gerado/

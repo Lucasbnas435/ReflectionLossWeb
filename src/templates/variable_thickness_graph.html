@@ -1,0 +1,12 @@
+{% extends "base_graph.html" %}
+
+{% block graph_title %}{{ _("RL with variable thickness") }}{% endblock %}
+
+{% block image_alt %}{{ _("Reflection Loss versus frequency graph for thicknesses from %(start)s to %(end)s mm", start=start, end=end) }}{% endblock %}
+
+{% block panel_content %}
+    <p class="panel-title">{{ _("Lowest RL curve: Thickness %(thickness)s mm", thickness=lowest_rl_thickness) }}</p>
+    <p class="panel-text">{{ _("Thicknesses from %(start)s to %(end)s mm, in steps of %(step)s mm.", start=start, end=end, step=step) }}</p>
+{% endblock %}
+
+{% block download_url %}{{ url_for('graphs.download_rl_variable_thickness', start=start, end=end, step=step) }}{% endblock %}

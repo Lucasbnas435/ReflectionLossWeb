@@ -1,9 +1,9 @@
 """
-Criação e configuração da aplicação Flask.
+Flask application setup.
 
-``create_app`` monta a aplicação (configuração, CSRF, pastas, rotas,
-tratadores de erro e cabeçalhos de segurança). ``app`` é a instância usada
-pelo servidor WSGI (PythonAnywhere, Gunicorn).
+``create_app`` builds the application (configuration, CSRF, folders, routes,
+error handlers and security headers). ``app`` is the instance used by the
+WSGI server (PythonAnywhere, Gunicorn).
 """
 
 import logging
@@ -16,19 +16,19 @@ from flask import Flask, Response
 from flask_wtf.csrf import CSRFProtect
 
 from src.controllers import register_controllers
-from src.controllers.erros import registrar_tratadores_erro
-from src.i18n import configurar_idiomas
-from src.utils.caminhos import PASTA_PROJETO, garantir_pastas, pasta_static
+from src.controllers.errors import register_error_handlers
+from src.i18n import configure_languages
+from src.utils.paths import PROJECT_FOLDER, ensure_folders, static_folder
 
 logger = logging.getLogger(__name__)
 
 csrf = CSRFProtect()
 
-# Um arquivo do VNA tem cerca de 80 KB; o limite evita uploads abusivos
-TAMANHO_MAXIMO_UPLOAD_MB = 2
+# A VNA file is about 80 KB; the limit prevents abusive uploads
+MAX_UPLOAD_SIZE_MB = 2
 
-# O site não usa scripts, estilos ou recursos de outros domínios
-CABECALHOS_SEGURANCA = {
+# The site does not use scripts, styles or resources from other domains
+SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'self'; img-src 'self' data:; object-src 'none'; "
         "base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
@@ -39,65 +39,63 @@ CABECALHOS_SEGURANCA = {
 }
 
 
-def _variavel_booleana(nome: str) -> bool:
-    """Lê uma variável de ambiente como verdadeiro/falso ("1", "true"...)."""
-    return os.getenv(nome, "").strip().lower() in ("1", "true", "sim", "yes")
+def _env_flag(name: str) -> bool:
+    """Reads an environment variable as true/false ("1", "true"...)."""
+    return os.getenv(name, "").strip().lower() in ("1", "true", "yes")
 
 
 def create_app(config: dict[str, Any] | None = None) -> Flask:
     """
-    Cria e configura a aplicação Flask.
+    Creates and configures the Flask application.
 
     Args:
-        config: Configurações que sobrescrevem as padrões (usado nos testes).
+        config: Settings that override the defaults (used by the tests).
     """
-    # Sempre o .env da raiz do projeto, qualquer que seja o diretório atual
-    load_dotenv(PASTA_PROJETO / ".env")
+    # Always the .env at the project root, whatever the working directory
+    load_dotenv(PROJECT_FOLDER / ".env")
     logging.basicConfig(
         level=os.getenv("LOG_LEVEL", "INFO"),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
 
     app = Flask(
-        __name__, static_folder=str(pasta_static()), static_url_path="/static"
+        __name__, static_folder=str(static_folder()), static_url_path="/static"
     )
 
     secret_key = os.getenv("SECRET_KEY")
     if not secret_key:
         logger.warning(
-            "SECRET_KEY não definida: usando uma chave temporária. "
-            "As sessões serão perdidas quando o servidor reiniciar."
+            "SECRET_KEY is not set: using a temporary key. "
+            "Sessions will be lost when the server restarts."
         )
         secret_key = secrets.token_hex(32)
     app.config["SECRET_KEY"] = secret_key
-    app.config["MAX_CONTENT_LENGTH"] = TAMANHO_MAXIMO_UPLOAD_MB * 1024 * 1024
+    app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_SIZE_MB * 1024 * 1024
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-    # Em produção com HTTPS, defina SESSION_COOKIE_SECURE=1
-    app.config["SESSION_COOKIE_SECURE"] = _variavel_booleana(
-        "SESSION_COOKIE_SECURE"
-    )
+    # In production with HTTPS, set SESSION_COOKIE_SECURE=1
+    app.config["SESSION_COOKIE_SECURE"] = _env_flag("SESSION_COOKIE_SECURE")
 
     if config:
         app.config.update(config)
 
     csrf.init_app(app)
-    configurar_idiomas(app)
-    garantir_pastas()
+    configure_languages(app)
+    ensure_folders()
     register_controllers(app)
-    registrar_tratadores_erro(app)
+    register_error_handlers(app)
 
     @app.after_request
-    def adicionar_cabecalhos_seguranca(resposta: Response) -> Response:
-        """Acrescenta os cabeçalhos de segurança a todas as respostas."""
-        for nome, valor in CABECALHOS_SEGURANCA.items():
-            resposta.headers.setdefault(nome, valor)
-        return resposta
+    def add_security_headers(response: Response) -> Response:
+        """Adds the security headers to every response."""
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        return response
 
     return app
 
 
-# Instância usada pelo servidor WSGI (ex.: PythonAnywhere)
+# Instance used by the WSGI server (e.g. PythonAnywhere)
 app = create_app()
 
 

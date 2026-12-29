@@ -1,6 +1,6 @@
-class ArquivoVnaInvalidoError(Exception):
-    """O arquivo enviado não segue o formato gerado pelo VNA."""
+class InvalidVnaFileError(Exception):
+    """The uploaded file does not follow the format produced by the VNA."""
 
 
-class ParametroInvalidoError(ValueError):
-    """Um parâmetro informado pelo usuário está fora do esperado."""
+class InvalidParameterError(ValueError):
+    """A parameter entered by the user is outside the expected values."""
