@@ -157,3 +157,17 @@ def test_graphs_load_and_fit_the_screen(page, base_url, path, width, height):
     assert sizes["downloadBottom"] <= height
     assert sizes["contentWidth"] <= width
     assert page.errors == []
+
+
+def test_upload_shows_the_chosen_file_name(browser, base_url):
+    context = browser.new_context(locale="pt-BR")
+    page = context.new_page()
+    page.goto(base_url + "/upload?lang=en")
+    # The translated button replaces the browser's native field
+    assert page.inner_text(".file-button") == "Choose file"
+    assert page.inner_text(".file-name") == "No file selected"
+    page.set_input_files("input[type=file]", EXAMPLE_CSV)
+    assert page.inner_text(".file-name") == "example.csv"
+    page.click("input[type=submit]")
+    page.wait_for_url("**/information")
+    context.close()

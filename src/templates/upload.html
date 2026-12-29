@@ -9,10 +9,16 @@
 
         <img src="{{ url_for('static', filename='images/measurement-setup.png') }}" alt="{{ _('Measurement setup: the wave from VNA port 1 hits the sample, placed in the sample holder (offset) against the metal plate') }}" width="640" height="360">
 
-        <form method='POST' enctype='multipart/form-data'>
-            {{form.hidden_tag()}}
-            {{form.file(accept=".csv")}}
-            {{form.submit()}}
+        {# The browser writes the native file field in its own language; with
+           JavaScript, upload_form.js hides it behind a translated button #}
+        <form method="POST" enctype="multipart/form-data" class="upload-form">
+            {{ form.hidden_tag() }}
+            <div class="file-picker">
+                {{ form.file(accept=".csv", class_="file-input") }}
+                <label for="file" class="btn file-button">{{ _("Choose file") }}</label>
+                <span class="file-name" data-empty="{{ _('No file selected') }}" aria-live="polite">{{ _("No file selected") }}</span>
+            </div>
+            {{ form.submit(class_="btn") }}
             {% for error in form.file.errors %}
                 <p class="error-message" role="alert">{{ error }}</p>
             {% endfor %}
@@ -25,4 +31,5 @@
             </a>
         </h4>
     </div>
+    <script src="{{ url_for('static', filename='js/upload_form.js') }}" defer></script>
 {% endblock %}

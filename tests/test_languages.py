@@ -75,6 +75,20 @@ def test_home_page_texts_and_links(client, lang, texts):
     assert 'href="/example-file"' in html
 
 
+@pytest.mark.parametrize(
+    ("lang", "texts"),
+    [
+        ("en", ["Choose file", "No file selected", 'value="Upload file"']),
+        ("pt", ["Escolher arquivo", "Nenhum", 'value="Enviar arquivo"']),
+    ],
+)
+def test_upload_buttons_follow_the_site_language(client, lang, texts):
+    html = client.get(f"/upload?lang={lang}").get_data(as_text=True)
+    for text in texts:
+        assert text in html
+    assert "js/upload_form.js" in html
+
+
 def test_switcher_keeps_the_page_parameters(client_pt_with_file):
     html = client_pt_with_file.get(
         "/graph/rl-variable-thickness?start=1&end=3&step=1"

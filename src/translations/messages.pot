@@ -73,6 +73,9 @@ msgstr ""
 msgid "Check that your file is in the correct format:"
 msgstr ""
 
+msgid "Choose file"
+msgstr ""
+
 msgid "Co-advisor"
 msgstr ""
 
@@ -241,6 +244,9 @@ msgid "Must have 1616 lines (header included)"
 msgstr ""
 
 msgid "New analysis"
+msgstr ""
+
+msgid "No file selected"
 msgstr ""
 
 msgid "Not recognized"
