@@ -5,18 +5,23 @@
 {% block content %}
     <div class="tool-intro">
         <h1>{{ _("VNA Sample Analyzer") }}</h1>
-        <h2 class="text-gray">{{ _("Select the option that matches your sample:") }}</h2>
+        <h2 class="text-gray">{{ _("Plot the μ and ε measured by the VNA and simulate the Reflection Loss of single-layer samples.") }}</h2>
     </div>
 
     <div class="links-container">
-        <a href="{{ url_for('upload.upload_file') }}" class="home-link">{{ _("1-layer analysis") }}</a>
+        <a href="{{ url_for('upload.upload_file') }}" class="home-link">{{ _("Start analysis") }}</a>
     </div>
 
-    <div class="instructions">
-        <h3>{{ _("Check that your file is in the correct format:") }}</h3>
-        <p><b>1. </b>{{ _(".csv format") }}</p>
-        <p><b>2. </b>{{ _("Must have 1616 lines (header included)") }}</p>
-        <p><b>3. </b>{{ _("Header as shown in the example below") }}</p>
+    <section class="instructions file-requirements" aria-labelledby="file-requirements-title">
+        <h3 id="file-requirements-title">{{ _("Check that your file is in the correct format:") }}</h3>
+        <ol class="requirements-list">
+            <li>{{ _(".csv format") }}</li>
+            <li>{{ _("Must have 1616 lines (header included)") }}</li>
+            <li>{{ _("Structure as shown in the example below") }}</li>
+        </ol>
         <img src="{{ url_for('static', filename='images/csv-header-example.png') }}" alt="{{ _('Example of the header of the CSV file exported by the VNA, opened in a spreadsheet') }}">
-    </div>
+        <p class="requirements-example">
+            <a href="{{ url_for('upload.download_example_file') }}" class="link-download">{{ _("Download an example file") }}</a>
+        </p>
+    </section>
 {% endblock %}

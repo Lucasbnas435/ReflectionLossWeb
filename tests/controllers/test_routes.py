@@ -1,7 +1,9 @@
 import io
+import mimetypes
 import os
 import re
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -15,6 +17,18 @@ def test_static_files_are_served_from_static(client, static_folder):
     (static_folder / "css").mkdir()
     (static_folder / "css" / "styles.css").write_text("body {}")
     assert client.get("/static/css/styles.css").status_code == 200
+
+
+def test_css_fonts_exist_and_have_a_type():
+    """Every font referenced by the stylesheet ships with the site."""
+    static = Path(__file__).resolve().parents[2] / "src" / "static"
+    css = (static / "css" / "styles.css").read_text(encoding="utf-8")
+    fonts = re.findall(r'url\("\.\./(fonts/[^"]+)"\)', css)
+    assert len(fonts) == 2
+    for font in fonts:
+        assert (static / font).is_file()
+        assert mimetypes.guess_type(font)[0] == "font/woff2"
+    assert (static / "fonts" / "OFL.txt").is_file()
 
 
 def test_favicon(client, static_folder):
@@ -420,7 +434,14 @@ def test_information_warns_about_invalid_thickness(client_with_zero_thickness):
     )
     assert "(invalid)" in html
     assert "outside" in html
-    assert "fixed-thickness R.L. graph" not in html
+    # The sample information box opens by itself to show the problem
+    assert '<details class="sample-info" open>' in html
+
+
+def test_sample_information_starts_collapsed(client_with_file):
+    html = client_with_file.get("/information").get_data(as_text=True)
+    assert '<details class="sample-info">' in html
+    assert "Sample information" in html
 
 
 def test_fixed_graph_refuses_invalid_thickness(client_with_zero_thickness):
@@ -480,3 +501,12 @@ def test_env_read_from_the_project_root(monkeypatch, tmp_path, static_folder):
     app_module.create_app({"SECRET_KEY": "x"})
     assert os.environ["TEST_ENV_VARIABLE"] == "read"
     monkeypatch.delenv("TEST_ENV_VARIABLE")
+
+
+def test_about_links_to_the_authors_lattes(client):
+    html = client.get("/about").get_data(as_text=True)
+    for cv in ("3562823929568040", "8503400830635447", "7595333636841849"):
+        assert f"https://busca-cv-lattes.cnpq.br/curriculo/{cv}" in html
+    # External links open in a new tab without access to this page
+    assert html.count('target="_blank" rel="noopener noreferrer"') >= 3
+    assert html.count("Lattes CV") == 3

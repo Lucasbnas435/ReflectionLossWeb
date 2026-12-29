@@ -7,6 +7,7 @@ WSGI server (PythonAnywhere, Gunicorn).
 """
 
 import logging
+import mimetypes
 import os
 import secrets
 from typing import Any
@@ -21,6 +22,10 @@ from src.i18n import configure_languages
 from src.utils.paths import PROJECT_FOLDER, ensure_folders, static_folder
 
 logger = logging.getLogger(__name__)
+
+# Some systems (Windows, minimal containers) do not know the type of the
+# web font served from static/fonts
+mimetypes.add_type("font/woff2", ".woff2")
 
 csrf = CSRFProtect()
 

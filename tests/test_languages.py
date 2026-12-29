@@ -60,6 +60,43 @@ def test_unknown_language_uses_english(client, value):
     assert "Set-Cookie" not in response.headers
 
 
+@pytest.mark.parametrize(
+    ("lang", "texts"),
+    [
+        ("en", ["Start analysis", "New analysis", "Download an example"]),
+        ("pt", ["Iniciar análise", "Nova análise", "Baixar um arquivo"]),
+    ],
+)
+def test_home_page_texts_and_links(client, lang, texts):
+    html = client.get(f"/?lang={lang}").get_data(as_text=True)
+    for text in texts:
+        assert text in html
+    assert 'href="/upload"' in html
+    assert 'href="/example-file"' in html
+
+
+@pytest.mark.parametrize(
+    ("lang", "texts"),
+    [
+        ("en", ["Choose file", "No file selected", 'value="Upload file"']),
+        ("pt", ["Escolher arquivo", "Nenhum", 'value="Enviar arquivo"']),
+    ],
+)
+def test_upload_buttons_follow_the_site_language(client, lang, texts):
+    html = client.get(f"/upload?lang={lang}").get_data(as_text=True)
+    for text in texts:
+        assert text in html
+    assert "js/upload_form.js" in html
+
+
+@pytest.mark.parametrize("lang", ["en", "pt"])
+def test_upload_image_follows_the_site_language(client, lang):
+    html = client.get(f"/upload?lang={lang}").get_data(as_text=True)
+    image = f"images/measurement-setup-{lang}.png"
+    assert image in html
+    assert (ROOT / "src" / "static" / image).is_file()
+
+
 def test_switcher_keeps_the_page_parameters(client_pt_with_file):
     html = client_pt_with_file.get(
         "/graph/rl-variable-thickness?start=1&end=3&step=1"
@@ -76,9 +113,11 @@ def test_switcher_keeps_the_page_parameters(client_pt_with_file):
 
 def test_information_in_portuguese(client_pt_with_file):
     html = client_pt_with_file.get("/information").get_data(as_text=True)
-    assert "Informações da Amostra Analisada" in html
+    assert "Arquivo: sample.csv" in html
     assert "Banda X" in html
-    assert "Passo 4:" in html
+    assert "Plotagem de gráficos" in html
+    assert "Informações da amostra" in html
+    assert "Gerar gráfico" in html
 
 
 def test_band_follows_the_language_after_the_upload(client_pt_with_file):

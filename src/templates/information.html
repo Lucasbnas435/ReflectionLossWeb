@@ -4,90 +4,100 @@
 
 {% block content %}
     <div class="info-container">
-        <h3><span class="step-label">{{ _("Step 1:") }}</span> {{ _("Check that the sample information matches your analysis:") }}</h3>
+        <h2 class="info-heading">{{ _("Graph plotting") }}</h2>
 
-        <table class="centered-table">
-            <tr>
-                <th colspan="2"><b>{{ _("File: %(name)s", name=csv_file_name) }}</b></th>
-            </tr>
-            <tr>
-                <th colspan="2"><b>{{ _("Analyzed Sample Information") }}</b></th>
-            </tr>
-            <tr>
-                <td>{{ _("Cutoff frequency") }}</td>
-                <td>{{ cutoff_frequency }} {{ frequency_unit }}</td>
-            </tr>
-            <tr>
-                <td>{{ _("Sample holder length (offset)") }}</td>
-                <td>{{ sample_holder_length }} mm</td>
-            </tr>
-            <tr>
-                <td>{{ _("Distance to sample") }}</td>
-                <td>{{ sample_distance }} mm</td>
-            </tr>
-            <tr>
-                <td>{{ _("Sample thickness") }}</td>
-                <td>{{ sample_thickness }} mm{% if not file_thickness_valid %} <span class="error-message">({{ _("invalid") }})</span>{% endif %}</td>
-            </tr>
-            <tr>
-                <td>IFBW</td>
-                <td>{{ ifbw }} Hz</td>
-            </tr>
-            <tr>
-                <td>{{ _("Power") }}</td>
-                <td>{{ power }} dBm</td>
-            </tr>
-            <tr>
-                <td>{{ _("Band") }}</td>
-                <td>{% if band %}{{ _("%(band)s band", band=band) }}{% else %}{{ _("Not recognized") }}{% endif %}</td>
-            </tr>
-        </table>
+        {# Collapsed by default; opens by itself when the file thickness is invalid #}
+        <details class="sample-info"{% if not file_thickness_valid %} open{% endif %}>
+            <summary>{{ _("Sample information") }}</summary>
 
-        <form action="{{ url_for('graphs.plot_mu_epsilon') }}" method="get">
-            <h3><span class="step-label">{{ _("Step 2:") }}</span> {{ _("Plot μ (relative magnetic permeability) and ε (relative electric permittivity) versus frequency") }}</h3>
-            <button type="submit">{{ _("Click here for the permeability and permittivity graph") }}</button>
-        </form>
+            <table class="centered-table">
+                <tr>
+                    <th colspan="2">{{ _("File: %(name)s", name=csv_file_name) }}</th>
+                </tr>
+                <tr>
+                    <td>{{ _("Cutoff frequency") }}</td>
+                    <td>{{ cutoff_frequency }} {{ frequency_unit }}</td>
+                </tr>
+                <tr>
+                    <td>{{ _("Sample holder length (offset)") }}</td>
+                    <td>{{ sample_holder_length }} mm</td>
+                </tr>
+                <tr>
+                    <td>{{ _("Distance to sample") }}</td>
+                    <td>{{ sample_distance }} mm</td>
+                </tr>
+                <tr>
+                    <td>{{ _("Sample thickness") }}</td>
+                    <td>{{ sample_thickness }} mm{% if not file_thickness_valid %} <span class="error-message">({{ _("invalid") }})</span>{% endif %}</td>
+                </tr>
+                <tr>
+                    <td>IFBW</td>
+                    <td>{{ ifbw }} Hz</td>
+                </tr>
+                <tr>
+                    <td>{{ _("Power") }}</td>
+                    <td>{{ power }} dBm</td>
+                </tr>
+                <tr>
+                    <td>{{ _("Band") }}</td>
+                    <td>{% if band %}{{ _("%(band)s band", band=band) }}{% else %}{{ _("Not recognized") }}{% endif %}</td>
+                </tr>
+            </table>
+        </details>
 
-        <form action="{{ url_for('graphs.plot_rl_fixed_thickness') }}" method="get">
-            <h3><span class="step-label">{{ _("Step 3:") }}</span> {{ _("Plot Reflection Loss versus frequency with a fixed thickness") }}</h3>
-            {% if file_thickness_valid %}
-                <button type="submit">{{ _("Click here for the fixed-thickness R.L. graph") }}</button>
-            {% else %}
-                <p class="error-message">
-                    {{ _("The thickness in the file (%(thickness)s mm) is outside the accepted range (greater than 0 and up to %(maximum)s mm). Use steps 4 and 5 to simulate other thicknesses.", thickness=sample_thickness, maximum=max_thickness) }}
-                </p>
-            {% endif %}
-        </form>
+        <section class="graph-options" aria-label="{{ _('Graph plotting') }}">
+            <div class="graph-cards">
+                <form class="graph-card" action="{{ url_for('graphs.plot_mu_epsilon') }}" method="get">
+                    <h3>{{ _("Permeability and permittivity") }}</h3>
+                    <p class="graph-card-description">{{ _("Real and imaginary parts of μ (relative magnetic permeability) and ε (relative electric permittivity) versus frequency.") }}</p>
+                    <button type="submit">{{ _("Plot graph") }}</button>
+                </form>
 
-        <form action="{{ url_for('graphs.plot_rl_variable_thickness') }}" method="get">
-            <h3><span class="step-label">{{ _("Step 4:") }}</span> {{ _("Plot Reflection Loss versus frequency with variable thickness") }}</h3>
-            <div class="input-group">
-                <label for="variable-start">{{ _("Start thickness (mm):") }}</label>
-                <input type="number" id="variable-start" name="start" step="0.001" min="0.001" max="{{ max_thickness }}" value="1" required>
-            </div>
-            <div class="input-group">
-                <label for="variable-end">{{ _("End thickness (mm):") }}</label>
-                <input type="number" id="variable-end" name="end" step="0.001" min="0.001" max="{{ max_thickness }}" value="5" required>
-            </div>
-            <div class="input-group">
-                <label for="variable-step">{{ _("Step (mm):") }}</label>
-                <input type="number" id="variable-step" name="step" step="0.001" min="0.001" max="{{ max_thickness }}" value="1" required>
-            </div>
-            <p class="field-hint">{{ _("Up to %(curves)s curves; thicknesses between 0 and %(maximum)s mm.", curves=max_curves, maximum=max_thickness) }}</p>
-            <button type="submit">{{ _("Click here for the variable-thickness R.L. graph") }}</button>
-        </form>
+                <form class="graph-card" action="{{ url_for('graphs.plot_rl_fixed_thickness') }}" method="get">
+                    <h3>{{ _("RL with fixed thickness") }}</h3>
+                    <p class="graph-card-description">{{ _("Reflection Loss versus frequency for the sample thickness given in the file (%(thickness)s mm).", thickness=sample_thickness) }}</p>
+                    {% if file_thickness_valid %}
+                        <button type="submit">{{ _("Plot graph") }}</button>
+                    {% else %}
+                        <p class="error-message">
+                            {{ _("The thickness in the file is outside the accepted range (greater than 0 and up to %(maximum)s mm). Use the variable or dynamic thickness graphs to simulate other thicknesses.", maximum=max_thickness) }}
+                        </p>
+                    {% endif %}
+                </form>
 
-        <form action="{{ url_for('graphs.plot_rl_dynamic_thickness') }}" method="get">
-            <h3><span class="step-label">{{ _("Step 5:") }}</span> {{ _("Plot the dynamic Reflection Loss graph") }}</h3>
-            <div class="input-group">
-                <label for="dynamic-min">{{ _("Minimum thickness (mm):") }}</label>
-                <input type="number" id="dynamic-min" name="slider_min" step="0.001" min="0.001" max="{{ max_thickness }}" value="1" required>
+                <form class="graph-card" action="{{ url_for('graphs.plot_rl_variable_thickness') }}" method="get">
+                    <h3>{{ _("RL with variable thickness") }}</h3>
+                    <p class="graph-card-description">{{ _("One Reflection Loss curve for each thickness, from the start to the end thickness.") }}</p>
+                    <div class="input-group">
+                        <label for="variable-start">{{ _("Start thickness (mm):") }}</label>
+                        <input type="number" id="variable-start" name="start" step="0.001" min="0.001" max="{{ max_thickness }}" value="1" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="variable-end">{{ _("End thickness (mm):") }}</label>
+                        <input type="number" id="variable-end" name="end" step="0.001" min="0.001" max="{{ max_thickness }}" value="5" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="variable-step">{{ _("Step (mm):") }}</label>
+                        <input type="number" id="variable-step" name="step" step="0.001" min="0.001" max="{{ max_thickness }}" value="1" required>
+                    </div>
+                    <p class="field-hint">{{ _("Up to %(curves)s curves; thicknesses between 0 and %(maximum)s mm.", curves=max_curves, maximum=max_thickness) }}</p>
+                    <button type="submit">{{ _("Plot graph") }}</button>
+                </form>
+
+                <form class="graph-card" action="{{ url_for('graphs.plot_rl_dynamic_thickness') }}" method="get">
+                    <h3>{{ _("Dynamic RL") }}</h3>
+                    <p class="graph-card-description">{{ _("Move a slider to see how the Reflection Loss changes with the thickness.") }}</p>
+                    <div class="input-group">
+                        <label for="dynamic-min">{{ _("Minimum thickness (mm):") }}</label>
+                        <input type="number" id="dynamic-min" name="slider_min" step="0.001" min="0.001" max="{{ max_thickness }}" value="1" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="dynamic-max">{{ _("Maximum thickness (mm):") }}</label>
+                        <input type="number" id="dynamic-max" name="slider_max" step="0.001" min="0.001" max="{{ max_thickness }}" value="5" required>
+                    </div>
+                    <button type="submit">{{ _("Plot graph") }}</button>
+                </form>
             </div>
-            <div class="input-group">
-                <label for="dynamic-max">{{ _("Maximum thickness (mm):") }}</label>
-                <input type="number" id="dynamic-max" name="slider_max" step="0.001" min="0.001" max="{{ max_thickness }}" value="5" required>
-            </div>
-            <button type="submit">{{ _("Click here for the dynamic R.L. graph") }}</button>
-        </form>
+        </section>
     </div>
 {% endblock %}

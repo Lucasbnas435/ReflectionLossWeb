@@ -31,12 +31,6 @@ msgstr "Gráfico %(symbol)s' vs. %(symbol)s'' em função da Frequência"
 msgid ".csv format"
 msgstr "Formato .csv"
 
-msgid "1 layer"
-msgstr "1 camada"
-
-msgid "1-layer analysis"
-msgstr "Análise com 1 camada"
-
 msgid "About"
 msgstr "Sobre"
 
@@ -58,9 +52,6 @@ msgstr "Ocorreu um erro ao processar seu arquivo"
 msgid "An unexpected error occurred"
 msgstr "Ocorreu um erro inesperado"
 
-msgid "Analyzed Sample Information"
-msgstr "Informações da Amostra Analisada"
-
 msgid "Author and developer"
 msgstr "Autor e desenvolvedor"
 
@@ -76,23 +67,11 @@ msgstr "Retornar ao menu"
 msgid "Band"
 msgstr "Banda"
 
-msgid "Check that the sample information matches your analysis:"
-msgstr "Verifique se as informações da amostra condizem com sua análise:"
-
 msgid "Check that your file is in the correct format:"
 msgstr "Verifique se o seu arquivo está na formatação correta:"
 
-msgid "Click here for the dynamic R.L. graph"
-msgstr "Clique aqui para gráfico R.L. dinâmico"
-
-msgid "Click here for the fixed-thickness R.L. graph"
-msgstr "Clique aqui para gráfico R.L. espessura fixa"
-
-msgid "Click here for the permeability and permittivity graph"
-msgstr "Clique aqui para gráfico de permeabilidade e permissividade"
-
-msgid "Click here for the variable-thickness R.L. graph"
-msgstr "Clique aqui para gráfico R.L. espessura variável"
+msgid "Choose file"
+msgstr "Escolher arquivo"
 
 msgid "Co-advisor"
 msgstr "Coorientador"
@@ -109,6 +88,9 @@ msgstr ""
 
 msgid "Distance to sample"
 msgstr "Distância da amostra"
+
+msgid "Download an example file"
+msgstr "Baixar um arquivo de exemplo"
 
 msgid "Download graph data"
 msgstr "Baixar dados do gráfico"
@@ -192,6 +174,9 @@ msgstr ""
 msgid "Graph"
 msgstr "Gráfico"
 
+msgid "Graph plotting"
+msgstr "Plotagem de gráficos"
+
 msgid ""
 "Graphs of the relative electric permittivity (ε', ε'') and magnetic "
 "permeability (μ', μ'') versus frequency"
@@ -201,9 +186,6 @@ msgstr ""
 
 msgid "Graphs of ε', ε'', μ' and μ'' versus frequency."
 msgstr "Gráficos de ε', ε'', μ' e μ'' em função da frequência."
-
-msgid "Header as shown in the example below"
-msgstr "Cabeçalho como apresentado no exemplo abaixo"
 
 msgid ""
 "Header not recognized: line 15 should contain the columns frequency, e', "
@@ -234,6 +216,9 @@ msgstr "Formato inválido: envie o arquivo .csv exportado pelo VNA."
 
 msgid "Language"
 msgstr "Idioma"
+
+msgid "Lattes CV"
+msgstr "Currículo Lattes"
 
 #, python-format
 msgid ""
@@ -275,11 +260,32 @@ msgstr "Espessura mínima"
 msgid "Minimum thickness (mm):"
 msgstr "Espessura mínima (mm):"
 
+msgid "Move a slider to see how the Reflection Loss changes with the thickness."
+msgstr ""
+"Mova o controle deslizante para ver como a Perda por Reflexão muda com a "
+"espessura."
+
 msgid "Must have 1616 lines (header included)"
-msgstr "Deve possuir 1616 linhas (incluso cabeçalho)"
+msgstr "Deve possuir 1616 linhas (incluindo o cabeçalho)"
+
+msgid "New analysis"
+msgstr "Nova análise"
+
+msgid "No file selected"
+msgstr "Nenhum arquivo selecionado"
+
+msgid "No measurement file at hand?"
+msgstr "Não tem um arquivo de medição?"
 
 msgid "Not recognized"
 msgstr "Não reconhecida"
+
+msgid ""
+"One Reflection Loss curve for each thickness, from the start to the end "
+"thickness."
+msgstr ""
+"Uma curva de Perda por Reflexão para cada espessura, da inicial até a "
+"final."
 
 msgid "Page not found"
 msgstr "Página não encontrada"
@@ -295,21 +301,15 @@ msgstr "Permeabilidade e permissividade"
 msgid "Please check that it is in the correct format:"
 msgstr "Por favor, verifique se ele está na formatação correta:"
 
-msgid "Plot Reflection Loss versus frequency with a fixed thickness"
-msgstr "Plotar gráfico de Perda por Reflexão versus frequência com espessura fixa"
-
-msgid "Plot Reflection Loss versus frequency with variable thickness"
-msgstr "Plotar gráfico de Perda por Reflexão versus frequência com espessura variável"
-
-msgid "Plot the dynamic Reflection Loss graph"
-msgstr "Plotar gráfico de Perda por Reflexão dinâmico"
+msgid "Plot graph"
+msgstr "Gerar gráfico"
 
 msgid ""
-"Plot μ (relative magnetic permeability) and ε (relative electric "
-"permittivity) versus frequency"
+"Plot the μ and ε measured by the VNA and simulate the Reflection Loss of "
+"single-layer samples."
 msgstr ""
-"Plotar gráfico de μ (permeabilidade magnética relativa) e ε (permissividade "
-"elétrica relativa) em função da frequência"
+"Visualize o μ e o ε medidos pelo VNA e simule a Perda por Reflexão de "
+"amostras de camada única."
 
 msgid "Power"
 msgstr "Potência"
@@ -327,6 +327,13 @@ msgstr ""
 "Partes reais (ε', μ') e imaginárias (ε'', μ'') medidas pelo VNA. Confira se "
 "não há anomalias antes de seguir para a Perda por Reflexão."
 
+msgid ""
+"Real and imaginary parts of μ (relative magnetic permeability) and ε "
+"(relative electric permittivity) versus frequency."
+msgstr ""
+"Partes real e imaginária de μ (permeabilidade magnética relativa) e ε "
+"(permissividade elétrica relativa) em função da frequência."
+
 msgid "Reflection Loss (dB)"
 msgstr "Perda por Reflexão (dB)"
 
@@ -342,6 +349,14 @@ msgstr "Perda por Reflexão para a espessura medida."
 
 msgid "Reflection Loss graph for the chosen thickness"
 msgstr "Gráfico de Perda por Reflexão para a espessura escolhida"
+
+#, python-format
+msgid ""
+"Reflection Loss versus frequency for the sample thickness given in the "
+"file (%(thickness)s mm)."
+msgstr ""
+"Perda por Reflexão em função da frequência para a espessura da amostra "
+"informada no arquivo (%(thickness)s mm)."
 
 #, python-format
 msgid "Reflection Loss versus frequency graph for a thickness of %(thickness)s mm"
@@ -373,6 +388,9 @@ msgstr ""
 msgid "Sample holder length (offset)"
 msgstr "Comprimento do suporte da amostra (offset)"
 
+msgid "Sample information"
+msgstr "Informações da amostra"
+
 msgid "Sample thickness"
 msgstr "Espessura da amostra"
 
@@ -385,14 +403,14 @@ msgstr "Selecione um arquivo .csv para enviar."
 msgid "Select the CSV file of the sample analyzed on the VNA"
 msgstr "Selecione o arquivo CSV da amostra analisada no VNA"
 
-msgid "Select the option that matches your sample:"
-msgstr "Selecione a opção correspondente à sua amostra:"
-
 msgid "Source code"
 msgstr "Código-fonte"
 
 msgid "Start an analysis"
 msgstr "Começar uma análise"
+
+msgid "Start analysis"
+msgstr "Iniciar análise"
 
 msgid "Start thickness"
 msgstr "Espessura inicial"
@@ -406,20 +424,8 @@ msgstr "Variação"
 msgid "Step (mm):"
 msgstr "Variação (mm):"
 
-msgid "Step 1:"
-msgstr "Passo 1:"
-
-msgid "Step 2:"
-msgstr "Passo 2:"
-
-msgid "Step 3:"
-msgstr "Passo 3:"
-
-msgid "Step 4:"
-msgstr "Passo 4:"
-
-msgid "Step 5:"
-msgstr "Passo 5:"
+msgid "Structure as shown in the example below"
+msgstr "Estrutura conforme o exemplo abaixo"
 
 msgid ""
 "The <b>VNA Sample Analyzer</b> is a free web application that helps "
@@ -476,13 +482,13 @@ msgstr "A espessura mínima deve ser menor que a máxima."
 
 #, python-format
 msgid ""
-"The thickness in the file (%(thickness)s mm) is outside the accepted range "
-"(greater than 0 and up to %(maximum)s mm). Use steps 4 and 5 to simulate "
-"other thicknesses."
+"The thickness in the file is outside the accepted range (greater than 0 "
+"and up to %(maximum)s mm). Use the variable or dynamic thickness graphs "
+"to simulate other thicknesses."
 msgstr ""
-"A espessura informada no arquivo (%(thickness)s mm) está fora do intervalo "
-"aceito (maior que 0 e até %(maximum)s mm). Use os passos 4 e 5 para simular "
-"outras espessuras."
+"A espessura informada no arquivo está fora do intervalo aceito (maior que"
+" 0 e até %(maximum)s mm). Use os gráficos de espessura variável ou "
+"dinâmica para simular outras espessuras."
 
 msgid "The uploaded file is too large"
 msgstr "O arquivo enviado é grande demais"
@@ -515,9 +521,6 @@ msgstr "Espessuras de %(start)s a %(end)s mm, com variação de %(step)s mm."
 #, python-format
 msgid "Thicknesses must be greater than 0 and at most %(maximum)s mm."
 msgstr "As espessuras devem ser maiores que 0 e no máximo %(maximum)s mm."
-
-msgid "To download the example file,"
-msgstr "Para baixar o arquivo de exemplo,"
 
 msgid "Try again. If the problem persists, upload the file again."
 msgstr "Tente novamente. Se o problema persistir, envie o arquivo outra vez."
@@ -563,9 +566,6 @@ msgstr "O que é"
 msgid "What the tool offers"
 msgstr "O que a ferramenta oferece"
 
-msgid "click here"
-msgstr "clique aqui"
-
 msgid "invalid"
 msgstr "inválida"
 
@@ -593,4 +593,3 @@ msgstr "“%(start)s” deve ser menor que “%(end)s”."
 
 msgid "“Step” must be greater than 0."
 msgstr "“Variação” deve ser maior que 0."
-

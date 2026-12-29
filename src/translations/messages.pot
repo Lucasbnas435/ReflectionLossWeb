@@ -29,12 +29,6 @@ msgstr ""
 msgid ".csv format"
 msgstr ""
 
-msgid "1 layer"
-msgstr ""
-
-msgid "1-layer analysis"
-msgstr ""
-
 msgid "About"
 msgstr ""
 
@@ -56,9 +50,6 @@ msgstr ""
 msgid "An unexpected error occurred"
 msgstr ""
 
-msgid "Analyzed Sample Information"
-msgstr ""
-
 msgid "Author and developer"
 msgstr ""
 
@@ -74,22 +65,10 @@ msgstr ""
 msgid "Band"
 msgstr ""
 
-msgid "Check that the sample information matches your analysis:"
-msgstr ""
-
 msgid "Check that your file is in the correct format:"
 msgstr ""
 
-msgid "Click here for the dynamic R.L. graph"
-msgstr ""
-
-msgid "Click here for the fixed-thickness R.L. graph"
-msgstr ""
-
-msgid "Click here for the permeability and permittivity graph"
-msgstr ""
-
-msgid "Click here for the variable-thickness R.L. graph"
+msgid "Choose file"
 msgstr ""
 
 msgid "Co-advisor"
@@ -104,6 +83,9 @@ msgid ""
 msgstr ""
 
 msgid "Distance to sample"
+msgstr ""
+
+msgid "Download an example file"
 msgstr ""
 
 msgid "Download graph data"
@@ -175,15 +157,15 @@ msgstr ""
 msgid "Graph"
 msgstr ""
 
+msgid "Graph plotting"
+msgstr ""
+
 msgid ""
 "Graphs of the relative electric permittivity (ε', ε'') and magnetic "
 "permeability (μ', μ'') versus frequency"
 msgstr ""
 
 msgid "Graphs of ε', ε'', μ' and μ'' versus frequency."
-msgstr ""
-
-msgid "Header as shown in the example below"
 msgstr ""
 
 msgid ""
@@ -212,6 +194,9 @@ msgid "Invalid format: upload the .csv file exported by the VNA."
 msgstr ""
 
 msgid "Language"
+msgstr ""
+
+msgid "Lattes CV"
 msgstr ""
 
 #, python-format
@@ -250,10 +235,27 @@ msgstr ""
 msgid "Minimum thickness (mm):"
 msgstr ""
 
+msgid "Move a slider to see how the Reflection Loss changes with the thickness."
+msgstr ""
+
 msgid "Must have 1616 lines (header included)"
 msgstr ""
 
+msgid "New analysis"
+msgstr ""
+
+msgid "No file selected"
+msgstr ""
+
+msgid "No measurement file at hand?"
+msgstr ""
+
 msgid "Not recognized"
+msgstr ""
+
+msgid ""
+"One Reflection Loss curve for each thickness, from the start to the end "
+"thickness."
 msgstr ""
 
 msgid "Page not found"
@@ -270,18 +272,12 @@ msgstr ""
 msgid "Please check that it is in the correct format:"
 msgstr ""
 
-msgid "Plot Reflection Loss versus frequency with a fixed thickness"
-msgstr ""
-
-msgid "Plot Reflection Loss versus frequency with variable thickness"
-msgstr ""
-
-msgid "Plot the dynamic Reflection Loss graph"
+msgid "Plot graph"
 msgstr ""
 
 msgid ""
-"Plot μ (relative magnetic permeability) and ε (relative electric "
-"permittivity) versus frequency"
+"Plot the μ and ε measured by the VNA and simulate the Reflection Loss of "
+"single-layer samples."
 msgstr ""
 
 msgid "Power"
@@ -298,6 +294,11 @@ msgid ""
 "for anomalies before moving on to Reflection Loss."
 msgstr ""
 
+msgid ""
+"Real and imaginary parts of μ (relative magnetic permeability) and ε "
+"(relative electric permittivity) versus frequency."
+msgstr ""
+
 msgid "Reflection Loss (dB)"
 msgstr ""
 
@@ -310,6 +311,12 @@ msgid "Reflection Loss for the measured thickness."
 msgstr ""
 
 msgid "Reflection Loss graph for the chosen thickness"
+msgstr ""
+
+#, python-format
+msgid ""
+"Reflection Loss versus frequency for the sample thickness given in the "
+"file (%(thickness)s mm)."
 msgstr ""
 
 #, python-format
@@ -336,6 +343,9 @@ msgstr ""
 msgid "Sample holder length (offset)"
 msgstr ""
 
+msgid "Sample information"
+msgstr ""
+
 msgid "Sample thickness"
 msgstr ""
 
@@ -348,13 +358,13 @@ msgstr ""
 msgid "Select the CSV file of the sample analyzed on the VNA"
 msgstr ""
 
-msgid "Select the option that matches your sample:"
-msgstr ""
-
 msgid "Source code"
 msgstr ""
 
 msgid "Start an analysis"
+msgstr ""
+
+msgid "Start analysis"
 msgstr ""
 
 msgid "Start thickness"
@@ -369,19 +379,7 @@ msgstr ""
 msgid "Step (mm):"
 msgstr ""
 
-msgid "Step 1:"
-msgstr ""
-
-msgid "Step 2:"
-msgstr ""
-
-msgid "Step 3:"
-msgstr ""
-
-msgid "Step 4:"
-msgstr ""
-
-msgid "Step 5:"
+msgid "Structure as shown in the example below"
 msgstr ""
 
 msgid ""
@@ -432,9 +430,9 @@ msgstr ""
 
 #, python-format
 msgid ""
-"The thickness in the file (%(thickness)s mm) is outside the accepted "
-"range (greater than 0 and up to %(maximum)s mm). Use steps 4 and 5 to "
-"simulate other thicknesses."
+"The thickness in the file is outside the accepted range (greater than 0 "
+"and up to %(maximum)s mm). Use the variable or dynamic thickness graphs "
+"to simulate other thicknesses."
 msgstr ""
 
 msgid "The uploaded file is too large"
@@ -467,9 +465,6 @@ msgstr ""
 
 #, python-format
 msgid "Thicknesses must be greater than 0 and at most %(maximum)s mm."
-msgstr ""
-
-msgid "To download the example file,"
 msgstr ""
 
 msgid "Try again. If the problem persists, upload the file again."
@@ -511,9 +506,6 @@ msgstr ""
 msgid "What the tool offers"
 msgstr ""
 
-msgid "click here"
-msgstr ""
-
 msgid "invalid"
 msgstr ""
 
@@ -537,4 +529,3 @@ msgstr ""
 
 msgid "“Step” must be greater than 0."
 msgstr ""
-

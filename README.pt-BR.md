@@ -16,6 +16,10 @@ absorvedores de radiação eletromagnética (MARE/RAM), com download dos dados.
 - **DOI:** [10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025) – se esta
   aplicação foi útil para sua pesquisa, cite nosso trabalho (veja
   [Como citar](#como-citar)).
+
+O site usa a fonte [Inter](https://github.com/rsms/inter), servida a partir de
+`src/static/fonts/` sob a SIL Open Font License 1.1
+([`OFL.txt`](src/static/fonts/OFL.txt)).
 - **Financiamento:** PIBIC/CNPq, processo nº 101700/2024-5.
 - **Autor:** Lucas Barbosa Nascimento
 - **Orientadora:** Profa. Dra. Divani Barbosa Gavinier (FATEC Taubaté)
@@ -225,24 +229,28 @@ recusados com uma mensagem.
 
 ## Como usar a aplicação
 
-1. **Início** – mostra o formato esperado do arquivo e o link para começar. O
+1. **Início** – mostra o formato esperado do arquivo, um link para baixar o
+   arquivo de exemplo e o botão **Iniciar análise**. O
    link **Sobre** no cabeçalho apresenta o projeto e seus autores, e o botão
    **EN | PT** troca o idioma (a página atual e seus parâmetros são mantidos).
 2. **Envio** (`/upload`) – selecione o `.csv` do VNA e envie. Um
    arquivo de exemplo pode ser baixado nesta página.
-3. **Informações** (`/information`) – confira os metadados da amostra e
-   escolha um gráfico:
-   - **Passo 2 – μ e ε:** permissividade e permeabilidade em função da
+3. **Informações** (`/information`) – confira os metadados da amostra e escolha
+   qualquer um dos quatro gráficos, cada um em seu próprio cartão (gere apenas
+   os que precisar, na ordem que preferir; toda página de gráfico tem o botão
+   "Retornar ao menu"):
+   - **Permeabilidade e permissividade:** permissividade e permeabilidade em função da
      frequência.
-   - **Passo 3 – RL, espessura fixa:** usa a espessura informada no arquivo.
+   - **RL com espessura fixa:** usa a espessura informada no arquivo.
      Se essa espessura estiver fora do intervalo aceito (0 ou acima de
-     100 mm), a página avisa e sugere os passos 4 e 5.
-   - **Passo 4 – RL, espessura variável:** informe a espessura inicial, a final
+     100 mm), a página avisa e sugere os gráficos de espessura variável e
+     dinâmica.
+   - **RL com espessura variável:** informe a espessura inicial, a final
      e a variação (mm). As curvas vão da inicial à final, ambas incluídas; se a
      final não for múltipla da variação, ela é acrescentada como última curva
      (ex.: de 1 a 2,5 mm com variação 1 → 1,0, 2,0 e 2,5 mm). A página mostra a
      espessura cuja curva atinge a menor RL.
-   - **Passo 5 – RL dinâmica:** informe a espessura mínima e a máxima e mova o
+   - **RL dinâmica:** informe a espessura mínima e a máxima e mova o
      slider (resolução de 0,001 mm). Ao soltar o slider, apenas a imagem do
      gráfico é atualizada, sem recarregar a página; a mínima e a máxima também
      podem ser alteradas na mesma página. O endereço da página guarda a
@@ -267,7 +275,8 @@ usuário é orientado a enviar o arquivo novamente.
 Um arquivo real de medição do VNA acompanha a aplicação, para que qualquer
 pessoa possa testá-la sem ter uma medição própria:
 
-- **No site:** na página de envio, use o link "clique aqui" ou baixe
+- **No site:** na página inicial, use o link "Baixar um arquivo de exemplo" (a
+  página de envio também tem um) ou baixe
   diretamente em
   https://lucasbnas.pythonanywhere.com/example-file.
 - **No repositório:**
@@ -654,6 +663,7 @@ ReflectionLossWeb/
 │   ├── translations/             # catálogo em português (messages.po e .mo compilado)
 │   └── static/                   # apenas arquivos públicos
 │       ├── css/, images/         # estilos, logotipos e favicon
+│       ├── fonts/                # fonte Inter (woff2) e sua licença
 │       ├── js/dynamic_graph.js   # atualiza o gráfico dinâmico sem recarregar
 │       └── files/examples/       # arquivo de exemplo do VNA
 ├── instance/data/                # dados enviados (criada em execução, fora do Git)
