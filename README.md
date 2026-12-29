@@ -220,24 +220,26 @@ are Hz, kHz, MHz and GHz. Files with another extension or larger than 2 MB
 
 ## Using the application
 
-1. **Home** – shows the expected file format and a link to start. The
+1. **Home** – shows the expected file format, a link to download the example
+   file and the **Start analysis** button. The
    **About** link in the header presents the project and its authors, and the
    **EN | PT** button switches the language (the current page and its
    parameters are kept).
 2. **Upload** (`/upload`) – select the VNA `.csv` file and send it. An
    example file can be downloaded on this page.
-3. **Information** (`/information`) – check the sample metadata and choose a
-   graph:
-   - **Step 2 – μ and ε:** permittivity and permeability versus frequency.
-   - **Step 3 – RL, fixed thickness:** uses the thickness from the file. If
+3. **Information** (`/information`) – check the sample metadata, then pick any
+   of the four graphs, each in its own card (plot only the ones you need, in
+   any order; every graph page has a "Back to menu" button):
+   - **Permeability and permittivity:** permittivity and permeability versus frequency.
+   - **RL with fixed thickness:** uses the thickness from the file. If
      that thickness is out of range (0 or above 100 mm), the page says so and
-     suggests steps 4 and 5 instead.
-   - **Step 4 – RL, variable thickness:** enter the start thickness, end
+     suggests the variable and dynamic thickness graphs instead.
+   - **RL with variable thickness:** enter the start thickness, end
      thickness and step (mm). Curves are plotted from start to end, both
      included; if the end is not a multiple of the step, it is added as the
      last curve (e.g. 1 to 2.5 mm with step 1 → 1.0, 2.0 and 2.5 mm). The page
      shows the thickness whose curve reaches the lowest RL.
-   - **Step 5 – RL, dynamic:** enter a minimum and maximum thickness, then move
+   - **Dynamic RL:** enter a minimum and maximum thickness, then move
      the slider (0.001 mm resolution). When the slider is released, only the
      graph image is updated, without reloading the page; the minimum and
      maximum can also be changed on the same page. The page address keeps the
@@ -260,7 +262,8 @@ is asked to upload the file again.
 A real VNA measurement file is included so that anyone can try the application
 without having their own measurement:
 
-- **On the website:** on the upload page, use the "click here" link, or
+- **On the website:** on the home page, use the "Download the example file"
+  link (the upload page also has one), or
   download it directly from
   https://lucasbnas.pythonanywhere.com/example-file.
 - **In the repository:**

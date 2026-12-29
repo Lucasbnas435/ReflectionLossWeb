@@ -83,17 +83,8 @@ msgstr "Verifique se as informações da amostra condizem com sua análise:"
 msgid "Check that your file is in the correct format:"
 msgstr "Verifique se o seu arquivo está na formatação correta:"
 
-msgid "Click here for the dynamic R.L. graph"
-msgstr "Clique aqui para gráfico R.L. dinâmico"
-
-msgid "Click here for the fixed-thickness R.L. graph"
-msgstr "Clique aqui para gráfico R.L. espessura fixa"
-
-msgid "Click here for the permeability and permittivity graph"
-msgstr "Clique aqui para gráfico de permeabilidade e permissividade"
-
-msgid "Click here for the variable-thickness R.L. graph"
-msgstr "Clique aqui para gráfico R.L. espessura variável"
+msgid "Choose a graph"
+msgstr "Escolha um gráfico"
 
 msgid "Co-advisor"
 msgstr "Coorientador"
@@ -276,6 +267,11 @@ msgstr "Espessura mínima"
 msgid "Minimum thickness (mm):"
 msgstr "Espessura mínima (mm):"
 
+msgid "Move a slider to see how the Reflection Loss changes with the thickness."
+msgstr ""
+"Mova o controle deslizante para ver como a Perda por Reflexão muda com a "
+"espessura."
+
 msgid "Must have 1616 lines (header included)"
 msgstr "Deve possuir 1616 linhas (incluindo o cabeçalho)"
 
@@ -284,6 +280,13 @@ msgstr "Nova análise"
 
 msgid "Not recognized"
 msgstr "Não reconhecida"
+
+msgid ""
+"One Reflection Loss curve for each thickness, from the start to the end "
+"thickness."
+msgstr ""
+"Uma curva de Perda por Reflexão para cada espessura, da inicial até a "
+"final."
 
 msgid "Page not found"
 msgstr "Página não encontrada"
@@ -299,21 +302,11 @@ msgstr "Permeabilidade e permissividade"
 msgid "Please check that it is in the correct format:"
 msgstr "Por favor, verifique se ele está na formatação correta:"
 
-msgid "Plot Reflection Loss versus frequency with a fixed thickness"
-msgstr "Plotar gráfico de Perda por Reflexão versus frequência com espessura fixa"
+msgid "Plot graph"
+msgstr "Gerar gráfico"
 
-msgid "Plot Reflection Loss versus frequency with variable thickness"
-msgstr "Plotar gráfico de Perda por Reflexão versus frequência com espessura variável"
-
-msgid "Plot the dynamic Reflection Loss graph"
-msgstr "Plotar gráfico de Perda por Reflexão dinâmico"
-
-msgid ""
-"Plot μ (relative magnetic permeability) and ε (relative electric "
-"permittivity) versus frequency"
-msgstr ""
-"Plotar gráfico de μ (permeabilidade magnética relativa) e ε (permissividade "
-"elétrica relativa) em função da frequência"
+msgid "Plot only the graphs you need, in any order."
+msgstr "Gere apenas os gráficos de que precisar, na ordem que preferir."
 
 msgid "Power"
 msgstr "Potência"
@@ -331,6 +324,13 @@ msgstr ""
 "Partes reais (ε', μ') e imaginárias (ε'', μ'') medidas pelo VNA. Confira se "
 "não há anomalias antes de seguir para a Perda por Reflexão."
 
+msgid ""
+"Real and imaginary parts of μ (relative magnetic permeability) and ε "
+"(relative electric permittivity) versus frequency."
+msgstr ""
+"Partes real e imaginária de μ (permeabilidade magnética relativa) e ε "
+"(permissividade elétrica relativa) em função da frequência."
+
 msgid "Reflection Loss (dB)"
 msgstr "Perda por Reflexão (dB)"
 
@@ -346,6 +346,14 @@ msgstr "Perda por Reflexão para a espessura medida."
 
 msgid "Reflection Loss graph for the chosen thickness"
 msgstr "Gráfico de Perda por Reflexão para a espessura escolhida"
+
+#, python-format
+msgid ""
+"Reflection Loss versus frequency for the sample thickness given in the "
+"file (%(thickness)s mm)."
+msgstr ""
+"Perda por Reflexão em função da frequência para a espessura da amostra "
+"informada no arquivo (%(thickness)s mm)."
 
 #, python-format
 msgid "Reflection Loss versus frequency graph for a thickness of %(thickness)s mm"
@@ -410,21 +418,6 @@ msgstr "Variação"
 msgid "Step (mm):"
 msgstr "Variação (mm):"
 
-msgid "Step 1:"
-msgstr "Passo 1:"
-
-msgid "Step 2:"
-msgstr "Passo 2:"
-
-msgid "Step 3:"
-msgstr "Passo 3:"
-
-msgid "Step 4:"
-msgstr "Passo 4:"
-
-msgid "Step 5:"
-msgstr "Passo 5:"
-
 msgid "Structure as shown in the example below"
 msgstr "Estrutura conforme o exemplo abaixo"
 
@@ -483,13 +476,13 @@ msgstr "A espessura mínima deve ser menor que a máxima."
 
 #, python-format
 msgid ""
-"The thickness in the file (%(thickness)s mm) is outside the accepted range "
-"(greater than 0 and up to %(maximum)s mm). Use steps 4 and 5 to simulate "
-"other thicknesses."
+"The thickness in the file is outside the accepted range (greater than 0 "
+"and up to %(maximum)s mm). Use the variable or dynamic thickness graphs "
+"to simulate other thicknesses."
 msgstr ""
-"A espessura informada no arquivo (%(thickness)s mm) está fora do intervalo "
-"aceito (maior que 0 e até %(maximum)s mm). Use os passos 4 e 5 para simular "
-"outras espessuras."
+"A espessura informada no arquivo está fora do intervalo aceito (maior que"
+" 0 e até %(maximum)s mm). Use os gráficos de espessura variável ou "
+"dinâmica para simular outras espessuras."
 
 msgid "The uploaded file is too large"
 msgstr "O arquivo enviado é grande demais"
@@ -600,4 +593,3 @@ msgstr "“%(start)s” deve ser menor que “%(end)s”."
 
 msgid "“Step” must be greater than 0."
 msgstr "“Variação” deve ser maior que 0."
-

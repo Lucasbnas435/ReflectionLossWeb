@@ -236,14 +236,59 @@ a.btn:hover {
 }
 
 .info-container {
-    padding-left: 20px;   /* left margin for every element inside */
-    margin-top: 20px;
+    max-width: 1100px;
+    margin: 20px auto 40px auto;
+    padding: 0 20px;
+}
+
+.info-heading {
+    text-align: center;
+    color: #033c79;
+}
+
+/* Graphs offered after the upload: independent cards, in any order */
+.graph-options-hint {
+    margin-top: -8px;
+    text-align: center;
+    color: rgb(90, 90, 90);
+}
+
+.graph-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.graph-card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px;
+    background-color: #f3f7fc;
+    border: 1px solid #c9d8ea;
+    border-top: 4px solid #033c79;
+    border-radius: 6px;
+}
+
+.graph-card h3 {
+    margin: 0 0 8px 0;
+    color: #033c79;
+}
+
+.graph-card-description {
+    margin: 0 0 14px 0;
+}
+
+/* The button stays at the bottom of the card, whatever its height */
+.graph-card button {
+    margin: auto 0 0 0;
+    align-self: flex-start;
 }
 
 .centered-table {
     margin: 0 auto 30px auto;
     border-collapse: collapse;
-    width: 40%;
+    width: 100%;
+    max-width: 520px;
 }
 
 .centered-table th {
@@ -281,6 +326,10 @@ a.btn:hover {
     .info-container {
         padding: 0 15px;
     }
+
+    .graph-cards {
+        grid-template-columns: 1fr;
+    }
 }
 
 .link-download {
@@ -312,10 +361,6 @@ a.btn:hover {
 .flash-message.flash-error {
     background-color: #fdecee;
     color: #b00020;
-}
-
-.step-label {
-    color: #033c79;
 }
 
 .footer-link {

@@ -93,7 +93,8 @@ def test_information_in_portuguese(client_pt_with_file):
     html = client_pt_with_file.get("/information").get_data(as_text=True)
     assert "Informações da Amostra Analisada" in html
     assert "Banda X" in html
-    assert "Passo 4:" in html
+    assert "Escolha um gráfico" in html
+    assert "Gerar gráfico" in html
 
 
 def test_band_follows_the_language_after_the_upload(client_pt_with_file):
