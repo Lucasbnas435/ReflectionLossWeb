@@ -4,14 +4,16 @@
 
 {% block content %}
     <div class="info-container">
+        <h2 class="info-heading">{{ _("Graph plotting") }}</h2>
+
         {# Collapsed by default; opens by itself when the file thickness is invalid #}
         <details class="sample-info"{% if not file_thickness_valid %} open{% endif %}>
-            <summary>
-                <span class="sample-info-title">{{ _("Sample information") }}</span>
-                <span class="sample-info-file">{{ _("File: %(name)s", name=csv_file_name) }}</span>
-            </summary>
+            <summary>{{ _("Sample information") }}</summary>
 
             <table class="centered-table">
+                <tr>
+                    <th colspan="2">{{ _("File: %(name)s", name=csv_file_name) }}</th>
+                </tr>
                 <tr>
                     <td>{{ _("Cutoff frequency") }}</td>
                     <td>{{ cutoff_frequency }} {{ frequency_unit }}</td>
@@ -43,9 +45,7 @@
             </table>
         </details>
 
-        <section class="graph-options" aria-labelledby="graph-options-title">
-            <h2 id="graph-options-title" class="info-heading">{{ _("Graph plotting") }}</h2>
-
+        <section class="graph-options" aria-label="{{ _('Graph plotting') }}">
             <div class="graph-cards">
                 <form class="graph-card" action="{{ url_for('graphs.plot_mu_epsilon') }}" method="get">
                     <h3>{{ _("Permeability and permittivity") }}</h3>

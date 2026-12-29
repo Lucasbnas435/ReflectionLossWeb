@@ -280,7 +280,7 @@ a.btn:hover {
 
 /* Sample metadata: expandable box, collapsed by default */
 .sample-info {
-    margin: 0 0 10px 0;
+    margin: 0 0 20px 0;
     background-color: #f3f7fc;
     border: 1px solid #c9d8ea;
     border-top: 4px solid #033c79;
@@ -289,11 +289,13 @@ a.btn:hover {
 
 .sample-info summary {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 14px;
+    gap: 14px;
     padding: 12px 20px;
     cursor: pointer;
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: #033c79;
     list-style: none; /* the arrow below replaces the default marker */
 }
 
@@ -312,17 +314,6 @@ a.btn:hover {
     transform: rotate(90deg);
 }
 
-.sample-info-title {
-    font-size: 1.15rem;
-    font-weight: bold;
-    color: #033c79;
-}
-
-.sample-info-file {
-    color: rgb(90, 90, 90);
-    font-size: 0.95rem;
-}
-
 .centered-table {
     margin: 0 auto 18px auto;
     border-collapse: separate;
@@ -334,6 +325,14 @@ a.btn:hover {
     border: 1px solid #c9d8ea;
     border-radius: 6px;
     overflow: hidden;
+}
+
+.centered-table th {
+    text-align: center;
+    padding: 8px 12px;
+    color: #033c79;
+    background-color: #f3f7fc;
+    border-bottom: 1px solid #c9d8ea;
 }
 
 .centered-table td {
