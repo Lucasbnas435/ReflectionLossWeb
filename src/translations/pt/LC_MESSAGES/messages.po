@@ -206,9 +206,6 @@ msgstr ""
 msgid "Graphs of ε', ε'', μ' and μ'' versus frequency."
 msgstr "Gráficos de ε', ε'', μ' e μ'' em função da frequência."
 
-msgid "Header as shown in the example below"
-msgstr "Cabeçalho como apresentado no exemplo abaixo"
-
 msgid ""
 "Header not recognized: line 15 should contain the columns frequency, e', "
 "e'', u' and u''."
@@ -280,7 +277,7 @@ msgid "Minimum thickness (mm):"
 msgstr "Espessura mínima (mm):"
 
 msgid "Must have 1616 lines (header included)"
-msgstr "Deve possuir 1616 linhas (incluso cabeçalho)"
+msgstr "Deve possuir 1616 linhas (incluindo o cabeçalho)"
 
 msgid "New analysis"
 msgstr "Nova análise"
@@ -427,6 +424,9 @@ msgstr "Passo 4:"
 
 msgid "Step 5:"
 msgstr "Passo 5:"
+
+msgid "Structure as shown in the example below"
+msgstr "Estrutura conforme o exemplo abaixo"
 
 msgid ""
 "The <b>VNA Sample Analyzer</b> is a free web application that helps "

@@ -185,9 +185,6 @@ msgstr ""
 msgid "Graphs of ε', ε'', μ' and μ'' versus frequency."
 msgstr ""
 
-msgid "Header as shown in the example below"
-msgstr ""
-
 msgid ""
 "Header not recognized: line 15 should contain the columns frequency, e', "
 "e'', u' and u''."
@@ -387,6 +384,9 @@ msgid "Step 4:"
 msgstr ""
 
 msgid "Step 5:"
+msgstr ""
+
+msgid "Structure as shown in the example below"
 msgstr ""
 
 msgid ""
