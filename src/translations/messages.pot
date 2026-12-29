@@ -50,13 +50,13 @@ msgstr ""
 msgid "An unexpected error occurred"
 msgstr ""
 
-msgid "Analyzed Sample Information"
-msgstr ""
-
 msgid "Author and developer"
 msgstr ""
 
 msgid "Authors"
+msgstr ""
+
+msgid "Available graphs"
 msgstr ""
 
 msgid "Back to home"
@@ -77,9 +77,6 @@ msgid "Check that the sample information matches your analysis:"
 msgstr ""
 
 msgid "Check that your file is in the correct format:"
-msgstr ""
-
-msgid "Choose a graph"
 msgstr ""
 
 msgid "Co-advisor"
@@ -272,9 +269,6 @@ msgid "Please check that it is in the correct format:"
 msgstr ""
 
 msgid "Plot graph"
-msgstr ""
-
-msgid "Plot only the graphs you need, in any order."
 msgstr ""
 
 msgid "Power"

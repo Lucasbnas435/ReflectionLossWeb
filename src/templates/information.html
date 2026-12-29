@@ -8,10 +8,7 @@
 
         <table class="centered-table">
             <tr>
-                <th colspan="2"><b>{{ _("File: %(name)s", name=csv_file_name) }}</b></th>
-            </tr>
-            <tr>
-                <th colspan="2"><b>{{ _("Analyzed Sample Information") }}</b></th>
+                <th colspan="2">{{ _("File: %(name)s", name=csv_file_name) }}</th>
             </tr>
             <tr>
                 <td>{{ _("Cutoff frequency") }}</td>
@@ -44,8 +41,7 @@
         </table>
 
         <section class="graph-options" aria-labelledby="graph-options-title">
-            <h2 id="graph-options-title" class="info-heading">{{ _("Choose a graph") }}</h2>
-            <p class="graph-options-hint">{{ _("Plot only the graphs you need, in any order.") }}</p>
+            <h2 id="graph-options-title" class="info-heading">{{ _("Available graphs") }}</h2>
 
             <div class="graph-cards">
                 <form class="graph-card" action="{{ url_for('graphs.plot_mu_epsilon') }}" method="get">

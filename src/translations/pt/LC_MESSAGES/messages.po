@@ -52,14 +52,14 @@ msgstr "Ocorreu um erro ao processar seu arquivo"
 msgid "An unexpected error occurred"
 msgstr "Ocorreu um erro inesperado"
 
-msgid "Analyzed Sample Information"
-msgstr "Informações da Amostra Analisada"
-
 msgid "Author and developer"
 msgstr "Autor e desenvolvedor"
 
 msgid "Authors"
 msgstr "Autores"
+
+msgid "Available graphs"
+msgstr "Gráficos disponíveis"
 
 msgid "Back to home"
 msgstr "Voltar ao início"
@@ -82,9 +82,6 @@ msgstr "Verifique se as informações da amostra condizem com sua análise:"
 
 msgid "Check that your file is in the correct format:"
 msgstr "Verifique se o seu arquivo está na formatação correta:"
-
-msgid "Choose a graph"
-msgstr "Escolha um gráfico"
 
 msgid "Co-advisor"
 msgstr "Coorientador"
@@ -304,9 +301,6 @@ msgstr "Por favor, verifique se ele está na formatação correta:"
 
 msgid "Plot graph"
 msgstr "Gerar gráfico"
-
-msgid "Plot only the graphs you need, in any order."
-msgstr "Gere apenas os gráficos de que precisar, na ordem que preferir."
 
 msgid "Power"
 msgstr "Potência"
