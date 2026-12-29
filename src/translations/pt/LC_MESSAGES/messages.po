@@ -224,6 +224,9 @@ msgstr "Formato inválido: envie o arquivo .csv exportado pelo VNA."
 msgid "Language"
 msgstr "Idioma"
 
+msgid "Lattes CV"
+msgstr "Currículo Lattes"
+
 #, python-format
 msgid ""
 "Line %(line)s of the file does not contain the %(columns)s expected numeric "

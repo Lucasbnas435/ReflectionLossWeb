@@ -201,6 +201,9 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
+msgid "Lattes CV"
+msgstr ""
+
 #, python-format
 msgid ""
 "Line %(line)s of the file does not contain the %(columns)s expected "

@@ -501,3 +501,12 @@ def test_env_read_from_the_project_root(monkeypatch, tmp_path, static_folder):
     app_module.create_app({"SECRET_KEY": "x"})
     assert os.environ["TEST_ENV_VARIABLE"] == "read"
     monkeypatch.delenv("TEST_ENV_VARIABLE")
+
+
+def test_about_links_to_the_authors_lattes(client):
+    html = client.get("/about").get_data(as_text=True)
+    for cv in ("3562823929568040", "8503400830635447", "7595333636841849"):
+        assert f"https://busca-cv-lattes.cnpq.br/curriculo/{cv}" in html
+    # External links open in a new tab without access to this page
+    assert html.count('target="_blank" rel="noopener noreferrer"') >= 3
+    assert html.count("Lattes CV") == 3
