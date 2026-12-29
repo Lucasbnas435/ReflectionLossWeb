@@ -16,6 +16,10 @@ absorvedores de radiação eletromagnética (MARE/RAM), com download dos dados.
 - **DOI:** [10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025) – se esta
   aplicação foi útil para sua pesquisa, cite nosso trabalho (veja
   [Como citar](#como-citar)).
+
+O site usa a fonte [Inter](https://github.com/rsms/inter), servida a partir de
+`src/static/fonts/` sob a SIL Open Font License 1.1
+([`OFL.txt`](src/static/fonts/OFL.txt)).
 - **Financiamento:** PIBIC/CNPq, processo nº 101700/2024-5.
 - **Autor:** Lucas Barbosa Nascimento
 - **Orientadora:** Profa. Dra. Divani Barbosa Gavinier (FATEC Taubaté)
@@ -659,6 +663,7 @@ ReflectionLossWeb/
 │   ├── translations/             # catálogo em português (messages.po e .mo compilado)
 │   └── static/                   # apenas arquivos públicos
 │       ├── css/, images/         # estilos, logotipos e favicon
+│       ├── fonts/                # fonte Inter (woff2) e sua licença
 │       ├── js/dynamic_graph.js   # atualiza o gráfico dinâmico sem recarregar
 │       └── files/examples/       # arquivo de exemplo do VNA
 ├── instance/data/                # dados enviados (criada em execução, fora do Git)

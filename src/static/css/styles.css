@@ -1,3 +1,27 @@
+/* Inter (SIL Open Font License, see static/fonts/OFL.txt), served by the
+   site itself: one variable file covers every weight. The Greek subset is
+   only downloaded by pages that use μ or ε. */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+        U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+        U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../fonts/inter-greek-wght-normal.woff2") format("woff2");
+    unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1,
+        U+03A3-03FF;
+}
+
 html { height: 100%; }
 
 body{
@@ -5,8 +29,9 @@ body{
     margin: 0;
     display: flex;
     flex-direction: column;
-    /* Single typeface for the site (the About page equations use serif) */
-    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    /* Single typeface for the site (Inter, with system fonts as fallback);
+       the About page equations use serif */
+    font-family: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 /* Buttons and fields inherit the page font */
@@ -622,5 +647,16 @@ a.btn:hover {
 
     .images img {
         height: 45px;
+    }
+}
+
+/* Phones: the site name takes the whole first line, so the divider would
+   be left alone at its end */
+@media (max-width: 480px) {
+    .site-name {
+        flex-basis: 100%;
+        padding-right: 0;
+        margin-right: 0;
+        border-right: none;
     }
 }
