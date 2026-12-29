@@ -22,7 +22,13 @@
         U+03A3-03FF;
 }
 
-html { height: 100%; }
+html {
+    height: 100%;
+    /* Inter is larger than the system fonts at the same size: the whole
+       site is scaled down a little (a percentage keeps the user's own
+       browser font size setting) */
+    font-size: 93.75%;
+}
 
 body{
     min-height: 100vh;
@@ -51,7 +57,7 @@ header {
     min-height: 71px;
     text-align: left;
     color: #fff;
-    font-size: 27px;
+    font-size: 25px;
 }
 
 main {
@@ -75,7 +81,7 @@ main {
     text-align: center;
     text-decoration: none;
     display: inline-block;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: bold;
     margin-right: 10px;
     cursor: pointer;
@@ -92,7 +98,7 @@ main {
     gap: 4px;
     margin-left: auto;
     margin-right: 14px;
-    font-size: 15px;
+    font-size: 14px;
 }
 
 .language-switcher a,
@@ -132,7 +138,7 @@ main {
 }
 
 .home-link {
-    font-size: 18px;
+    font-size: 17px;
     text-decoration: none; /* Removes the link underline */
     color: white;
     background-color: #033c79;
@@ -630,7 +636,7 @@ a.btn:hover {
 /* Compact header on narrow screens */
 @media (max-width: 960px) {
     header {
-        font-size: 20px;
+        font-size: 19px;
         min-height: 0;
     }
 
@@ -640,7 +646,7 @@ a.btn:hover {
     }
 
     .btn-link {
-        font-size: 16px;
+        font-size: 15px;
         padding: 6px 10px;
         margin-right: 0;
     }
