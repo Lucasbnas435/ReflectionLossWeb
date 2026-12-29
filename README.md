@@ -266,7 +266,7 @@ is asked to upload the file again.
 A real VNA measurement file is included so that anyone can try the application
 without having their own measurement:
 
-- **On the website:** on the home page, use the "Download the example file"
+- **On the website:** on the home page, use the "Download an example file"
   link (the upload page also has one), or
   download it directly from
   https://lucasbnas.pythonanywhere.com/example-file.

@@ -63,8 +63,8 @@ def test_unknown_language_uses_english(client, value):
 @pytest.mark.parametrize(
     ("lang", "texts"),
     [
-        ("en", ["Start analysis", "New analysis", "Download the example"]),
-        ("pt", ["Iniciar análise", "Nova análise", "Baixar o arquivo"]),
+        ("en", ["Start analysis", "New analysis", "Download an example"]),
+        ("pt", ["Iniciar análise", "Nova análise", "Baixar um arquivo"]),
     ],
 )
 def test_home_page_texts_and_links(client, lang, texts):

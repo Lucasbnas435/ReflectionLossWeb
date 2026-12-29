@@ -275,7 +275,7 @@ usuário é orientado a enviar o arquivo novamente.
 Um arquivo real de medição do VNA acompanha a aplicação, para que qualquer
 pessoa possa testá-la sem ter uma medição própria:
 
-- **No site:** na página inicial, use o link "Baixar o arquivo de exemplo" (a
+- **No site:** na página inicial, use o link "Baixar um arquivo de exemplo" (a
   página de envio também tem um) ou baixe
   diretamente em
   https://lucasbnas.pythonanywhere.com/example-file.

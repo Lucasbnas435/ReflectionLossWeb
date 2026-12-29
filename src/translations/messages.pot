@@ -90,13 +90,13 @@ msgstr ""
 msgid "Distance to sample"
 msgstr ""
 
+msgid "Download an example file"
+msgstr ""
+
 msgid "Download graph data"
 msgstr ""
 
 msgid "Download of the data of every graph as text files."
-msgstr ""
-
-msgid "Download the example file"
 msgstr ""
 
 msgid "Dynamic RL"
