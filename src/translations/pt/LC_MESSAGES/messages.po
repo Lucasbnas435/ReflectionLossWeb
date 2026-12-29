@@ -67,13 +67,6 @@ msgstr "Retornar ao menu"
 msgid "Band"
 msgstr "Banda"
 
-msgid ""
-"Calculate μ/ε and the Reflection Loss of single-layer samples from the "
-"file exported by the VNA."
-msgstr ""
-"Calcule μ/ε e a Perda por Reflexão de amostras de camada única a partir do "
-"arquivo exportado pelo VNA."
-
 msgid "Check that your file is in the correct format:"
 msgstr "Verifique se o seu arquivo está na formatação correta:"
 
@@ -310,6 +303,13 @@ msgstr "Por favor, verifique se ele está na formatação correta:"
 
 msgid "Plot graph"
 msgstr "Gerar gráfico"
+
+msgid ""
+"Plot the μ and ε measured by the VNA and simulate the Reflection Loss of "
+"single-layer samples."
+msgstr ""
+"Visualize o μ e o ε medidos pelo VNA e simule a Perda por Reflexão de "
+"amostras de camada única."
 
 msgid "Power"
 msgstr "Potência"
