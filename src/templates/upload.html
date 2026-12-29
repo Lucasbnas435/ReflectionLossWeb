@@ -7,29 +7,32 @@
     <div class="instructions">
         <h2>{{ _("Select the CSV file of the sample analyzed on the VNA") }}</h2>
 
-        <img src="{{ url_for('static', filename='images/measurement-setup.png') }}" alt="{{ _('Measurement setup: the wave from VNA port 1 hits the sample, placed in the sample holder (offset) against the metal plate') }}" width="640" height="360">
+        <img src="{{ url_for('static', filename='images/measurement-setup.png') }}" alt="{{ _('Measurement setup: the wave from VNA port 1 hits the sample, placed in the sample holder (offset) against the metal plate') }}" width="640" height="324" class="setup-image">
 
         {# The browser writes the native file field in its own language; with
            JavaScript, upload_form.js hides it behind a translated button #}
         <form method="POST" enctype="multipart/form-data" class="upload-form">
             {{ form.hidden_tag() }}
-            <div class="file-picker">
-                {{ form.file(accept=".csv", class_="file-input") }}
-                <label for="file" class="btn file-button">{{ _("Choose file") }}</label>
-                <span class="file-name" data-empty="{{ _('No file selected') }}" aria-live="polite">{{ _("No file selected") }}</span>
+            <div class="upload-row">
+                <div class="file-picker">
+                    {{ form.file(accept=".csv", class_="file-input") }}
+                    <label for="file" class="btn file-button">{{ _("Choose file") }}</label>
+                    <span class="file-name" data-empty="{{ _('No file selected') }}" aria-live="polite">{{ _("No file selected") }}</span>
+                </div>
+                {{ form.submit(class_="btn") }}
             </div>
-            {{ form.submit(class_="btn") }}
             {% for error in form.file.errors %}
                 <p class="error-message" role="alert">{{ error }}</p>
             {% endfor %}
         </form>
 
-        <h4>
-            {{ _("To download the example file,") }}
-            <a href="{{ url_for('upload.download_example_file') }}" class="link-download">
-                {{ _("click here") }}
+        <p class="example-file">
+            {{ _("No measurement file at hand?") }}
+            <a href="{{ url_for('upload.download_example_file') }}" class="example-file-link">
+                <svg class="download-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {{ _("Download the example file") }}
             </a>
-        </h4>
+        </p>
     </div>
     <script src="{{ url_for('static', filename='js/upload_form.js') }}" defer></script>
 {% endblock %}

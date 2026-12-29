@@ -278,6 +278,9 @@ msgstr "Nova análise"
 msgid "No file selected"
 msgstr "Nenhum arquivo selecionado"
 
+msgid "No measurement file at hand?"
+msgstr "Não tem um arquivo de medição?"
+
 msgid "Not recognized"
 msgstr "Não reconhecida"
 
@@ -516,9 +519,6 @@ msgstr "Espessuras de %(start)s a %(end)s mm, com variação de %(step)s mm."
 msgid "Thicknesses must be greater than 0 and at most %(maximum)s mm."
 msgstr "As espessuras devem ser maiores que 0 e no máximo %(maximum)s mm."
 
-msgid "To download the example file,"
-msgstr "Para baixar o arquivo de exemplo,"
-
 msgid "Try again. If the problem persists, upload the file again."
 msgstr "Tente novamente. Se o problema persistir, envie o arquivo outra vez."
 
@@ -562,9 +562,6 @@ msgstr "O que é"
 
 msgid "What the tool offers"
 msgstr "O que a ferramenta oferece"
-
-msgid "click here"
-msgstr "clique aqui"
 
 msgid "invalid"
 msgstr "inválida"

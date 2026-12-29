@@ -249,6 +249,9 @@ msgstr ""
 msgid "No file selected"
 msgstr ""
 
+msgid "No measurement file at hand?"
+msgstr ""
+
 msgid "Not recognized"
 msgstr ""
 
@@ -461,9 +464,6 @@ msgstr ""
 msgid "Thicknesses must be greater than 0 and at most %(maximum)s mm."
 msgstr ""
 
-msgid "To download the example file,"
-msgstr ""
-
 msgid "Try again. If the problem persists, upload the file again."
 msgstr ""
 
@@ -501,9 +501,6 @@ msgid "What it is"
 msgstr ""
 
 msgid "What the tool offers"
-msgstr ""
-
-msgid "click here"
 msgstr ""
 
 msgid "invalid"
