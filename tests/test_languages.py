@@ -89,6 +89,14 @@ def test_upload_buttons_follow_the_site_language(client, lang, texts):
     assert "js/upload_form.js" in html
 
 
+@pytest.mark.parametrize("lang", ["en", "pt"])
+def test_upload_image_follows_the_site_language(client, lang):
+    html = client.get(f"/upload?lang={lang}").get_data(as_text=True)
+    image = f"images/measurement-setup-{lang}.png"
+    assert image in html
+    assert (ROOT / "src" / "static" / image).is_file()
+
+
 def test_switcher_keeps_the_page_parameters(client_pt_with_file):
     html = client_pt_with_file.get(
         "/graph/rl-variable-thickness?start=1&end=3&step=1"
