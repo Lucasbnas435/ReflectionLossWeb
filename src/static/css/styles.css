@@ -730,6 +730,14 @@ a.btn:hover,
     text-align: center;
 }
 
+/* Data and image downloads: stacked in the side panel, side by side in the
+   bottom panel of narrow screens */
+.download-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
 /* Narrow screens: graph on top and controls fixed at the bottom */
 @media (max-width: 899px) {
     .graph-page {
@@ -751,6 +759,14 @@ a.btn:hover,
         gap: 8px;
         border-radius: 6px 6px 0 0;
         box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .download-buttons {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .download-buttons .btn {
+        padding: 8px 10px;
     }
 }
 

@@ -34,3 +34,6 @@ class FixedThicknessGraph(ReflectionLossGraph):
 
     def generate_download(self) -> DownloadFile:
         return self._single_thickness_download(self._thickness)
+
+    def _download_stem(self) -> str:
+        return self._single_thickness_stem(self._thickness)

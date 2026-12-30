@@ -256,7 +256,9 @@ recusados com uma mensagem.
      podem ser alteradas na mesma página. O endereço da página guarda a
      espessura escolhida, para que ela possa ser recarregada ou compartilhada.
 4. Em qualquer página de gráfico, **"Baixar dados do gráfico"** baixa os dados
-   plotados.
+   plotados e **"Baixar imagem"** salva o gráfico em PNG de 2000×1000 (para
+   relatórios e artigos), com o mesmo nome do arquivo de dados (ex.:
+   `sample_rl_2.3_mm.png`).
 
 Regras de entrada (valores inválidos voltam para a tela de informações com uma
 mensagem):
@@ -766,7 +768,10 @@ camadas MVC; depois, os nomes e as URLs foram traduzidos para o inglês:
   e as páginas listam as duas versões no `srcset`: telas de alta densidade
   (ex.: Windows em 150%) recebem uma imagem nítida de 1500×750, e telas comuns
   continuam com a de 1000×500; o navegador pede só uma delas. A versão 2x
-  ficou de fora porque quase dobra o tempo de geração no servidor. As curvas usam linhas finas (1 pt), já
+  ficou de fora da página porque quase dobra o tempo de geração no servidor. O
+  botão "Baixar imagem" acrescenta `?download=1`, que gera um PNG 2x
+  (2000×1000) só quando clicado e o envia como arquivo. As curvas usam linhas
+  finas (1 pt), já
   que cada uma tem 1601 pontos medidos com ruído.
 - **Páginas:** as quatro páginas de gráfico estendem `base_graph.html`:
   gráfico e painel de controles lado a lado em telas largas, painel fixo

@@ -17,7 +17,10 @@
         {% block panel %}
             <div class="control-panel">
                 {% block panel_content %}{% endblock %}
-                <a id="download-link" href="{% block download_url %}{% endblock %}" class="btn">{{ _("Download graph data") }}</a>
+                <div class="download-buttons">
+                    <a id="download-link" href="{% block download_url %}{% endblock %}" class="btn">{{ _("Download graph data") }}</a>
+                    <a id="image-download-link" href="{{ image_download_url }}" class="btn">{{ _("Download image") }}</a>
+                </div>
             </div>
         {% endblock %}
     </div>

@@ -24,6 +24,9 @@ BASE_DPI = 100
 # Image scales for high-density screens (e.g. Windows at 150%).
 # Limited to 1.5x: a 2x version would almost double the rendering time
 IMAGE_SCALES = (1.0, 1.5)
+# Scale of the exported image (2000 x 1000 pixels, sharp enough for
+# documents); rendered only when the user clicks the button
+EXPORT_SCALE = 2.0
 # Thin line: the measured data is noisy and has 1601 points per curve
 LINE_WIDTH = 1.0
 
@@ -88,6 +91,17 @@ class Graph(ABC):
         if name.lower().endswith(".csv"):
             name = name[: -len(".csv")]
         return secure_filename(name) or "sample"
+
+    @abstractmethod
+    def _download_stem(self) -> str:
+        """
+        Name, without extension, shared by the data file and the exported
+        image (e.g. "Sample_1_rl_2.3_mm").
+        """
+
+    def image_file_name(self) -> str:
+        """Name of the exported PNG image."""
+        return f"{self._download_stem()}.png"
 
     def _file_title(self) -> str:
         """Title of the graphs, with the name of the uploaded file."""

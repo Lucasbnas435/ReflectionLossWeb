@@ -51,6 +51,9 @@ class MuEpsilonGraph(Graph):
 
         return self._figure_to_png(fig, scale)
 
+    def _download_stem(self) -> str:
+        return f"{self._download_prefix()}_mu_epsilon"
+
     def generate_download(self) -> DownloadFile:
         with open(self._txt_path, encoding="utf-8") as original_txt:
             # Keeps the values as exported by the VNA
@@ -65,5 +68,5 @@ class MuEpsilonGraph(Graph):
         ]
         return DownloadFile(
             content=format_table(header, rows).encode("utf-8"),
-            name=f"{self._download_prefix()}_mu_epsilon.txt",
+            name=f"{self._download_stem()}.txt",
         )

@@ -30,7 +30,7 @@ from src.controllers.session_data import (
 from src.exceptions import InvalidParameterError
 from src.models.dynamic_thickness_graph import DynamicThicknessGraph
 from src.models.fixed_thickness_graph import FixedThicknessGraph
-from src.models.graph import IMAGE_SCALES, DownloadFile, Graph
+from src.models.graph import EXPORT_SCALE, IMAGE_SCALES, DownloadFile, Graph
 from src.models.mu_epsilon_graph import MuEpsilonGraph
 from src.models.variable_thickness_graph import VariableThicknessGraph
 from src.utils.validation import (
@@ -72,7 +72,8 @@ def _read_scale(source: Mapping[str, Any]) -> float:
 def _image_urls(endpoint: str, **parameters: Any) -> dict[str, str]:
     """
     Image URL and the ``srcset`` with the 1x and 1.5x versions, so the
-    browser picks the resolution that suits the screen density.
+    browser picks the resolution that suits the screen density, plus the
+    URL that downloads the image as a file.
     """
     srcset = ", ".join(
         f"{url_for(endpoint, **parameters, scale=f'{scale:g}')} {scale:g}x"
@@ -82,14 +83,27 @@ def _image_urls(endpoint: str, **parameters: Any) -> dict[str, str]:
         "image_url": url_for(endpoint, **parameters),
         "image_srcset": srcset,
         "image_scales": ",".join(f"{scale:g}" for scale in IMAGE_SCALES),
+        "image_download_url": url_for(endpoint, **parameters, download=1),
     }
 
 
 def _png_response(graph: Graph) -> Response:
-    """Response with the graph PNG at the requested scale, without cache."""
-    response = Response(
-        graph.generate_png(_read_scale(request.args)), mimetype="image/png"
-    )
+    """
+    Response with the graph PNG at the requested scale, without cache. With
+    ``?download=1`` the image comes at the export resolution, as a file.
+    """
+    if request.args.get("download") == "1":
+        response = Response(
+            graph.generate_png(EXPORT_SCALE), mimetype="image/png"
+        )
+        response.headers["Content-Disposition"] = (
+            f'attachment; filename="{graph.image_file_name()}"'
+        )
+    else:
+        response = Response(
+            graph.generate_png(_read_scale(request.args)),
+            mimetype="image/png",
+        )
     # The same URL shows different graphs depending on the session's file
     response.headers["Cache-Control"] = "no-store"
     return response

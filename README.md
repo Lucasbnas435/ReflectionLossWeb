@@ -248,7 +248,9 @@ are Hz, kHz, MHz and GHz. Files with another extension or larger than 2 MB
      graph image is updated, without reloading the page; the minimum and
      maximum can also be changed on the same page. The page address keeps the
      chosen thickness, so it can be reloaded or shared.
-4. On any graph page, **"Baixar dados do gráfico"** downloads the plotted data.
+4. On any graph page, **"Download graph data"** downloads the plotted data and
+   **"Download image"** saves the graph as a 2000×1000 PNG (for reports and
+   papers), named like the data file (e.g. `sample_rl_2.3_mm.png`).
 
 Input rules (invalid values return to the information page with a message):
 
@@ -753,7 +755,9 @@ same MVC layers; names and URLs were later translated to English:
   so high-density screens (e.g. Windows at 150%) get a sharp 1500×750 image
   while regular screens keep the 1000×500 version; the browser requests only
   one of them. A 2x version was left out because it nearly doubles the
-  rendering time on the server. Curves are drawn with thin
+  rendering time on the page. The "Download image" button adds
+  `?download=1`, which renders a 2x PNG (2000×1000) only when clicked and
+  sends it as a file. Curves are drawn with thin
   lines (1 pt), since each one has 1601 noisy measured points.
 - **Pages:** the four graph pages extend `base_graph.html`: graph and
   controls panel side by side on wide screens, panel fixed at the bottom on

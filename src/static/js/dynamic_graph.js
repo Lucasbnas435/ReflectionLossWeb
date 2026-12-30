@@ -33,6 +33,7 @@
     const thicknessText = document.getElementById("thickness-text");
     const image = document.getElementById("graph-image");
     const downloadLink = document.getElementById("download-link");
+    const imageDownloadLink = document.getElementById("image-download-link");
     const message = document.getElementById("graph-message");
     const updateButton = document.getElementById("update-button");
 
@@ -79,6 +80,7 @@
             form.dataset.downloadUrl +
             "?" +
             new URLSearchParams({ thickness: slider.value });
+        imageDownloadLink.href = imageUrl + "&download=1";
         history.replaceState(
             null,
             "",
