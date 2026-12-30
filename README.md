@@ -15,10 +15,6 @@ Analyzer (VNA)** into permittivity/permeability graphs and **Reflection Loss
 - **DOI:** [10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025) – if this
   application was useful for your research, please cite our work (see
   [How to cite](#how-to-cite)).
-
-The site uses the [Inter](https://github.com/rsms/inter) typeface, served from
-`src/static/fonts/` under the SIL Open Font License 1.1
-([`OFL.txt`](src/static/fonts/OFL.txt)).
 - **Funding:** PIBIC/CNPq, process nº 101700/2024-5.
 - **Author:** Lucas Barbosa Nascimento
 - **Advisor:** Profa. Dra. Divani Barbosa Gavinier (FATEC Taubaté)
@@ -835,3 +831,7 @@ This project is released under the [MIT License](LICENSE). You may use, modify
 and redistribute the code, as long as the copyright notice is kept. If the
 application helps your research, please also cite the paper (see
 [How to cite](#how-to-cite)).
+
+The site uses the [Inter](https://github.com/rsms/inter) typeface, served from
+`src/static/fonts/` under the SIL Open Font License 1.1
+([`OFL.txt`](src/static/fonts/OFL.txt)).

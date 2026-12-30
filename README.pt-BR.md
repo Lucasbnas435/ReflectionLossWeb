@@ -16,10 +16,6 @@ absorvedores de radiação eletromagnética (MARE/RAM), com download dos dados.
 - **DOI:** [10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025) – se esta
   aplicação foi útil para sua pesquisa, cite nosso trabalho (veja
   [Como citar](#como-citar)).
-
-O site usa a fonte [Inter](https://github.com/rsms/inter), servida a partir de
-`src/static/fonts/` sob a SIL Open Font License 1.1
-([`OFL.txt`](src/static/fonts/OFL.txt)).
 - **Financiamento:** PIBIC/CNPq, processo nº 101700/2024-5.
 - **Autor:** Lucas Barbosa Nascimento
 - **Orientadora:** Profa. Dra. Divani Barbosa Gavinier (FATEC Taubaté)
@@ -849,3 +845,7 @@ Este projeto é distribuído sob a [Licença MIT](LICENSE). O código pode ser
 usado, modificado e redistribuído, desde que o aviso de copyright seja mantido.
 Se a aplicação ajudar na sua pesquisa, cite também o artigo (veja
 [Como citar](#como-citar)).
+
+O site usa a fonte [Inter](https://github.com/rsms/inter), servida a partir de
+`src/static/fonts/` sob a SIL Open Font License 1.1
+([`OFL.txt`](src/static/fonts/OFL.txt)).
