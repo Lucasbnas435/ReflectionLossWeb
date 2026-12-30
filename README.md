@@ -27,6 +27,10 @@ Analyzer (VNA)** into permittivity/permeability graphs and **Reflection Loss
   [doi:10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025).
   See [Documentation](#documentation).
 
+<p align="center">
+  <img src="docs/images/en/rl-variable-page.png" alt="Reflection Loss simulated for thicknesses from 1 to 5 mm with the example file; the side panel highlights 4 mm as the thickness with the lowest RL" width="800">
+</p>
+
 ---
 
 ## Table of contents
@@ -259,6 +263,16 @@ Input rules (invalid values return to the information page with a message):
 The data of each upload is kept for 24 hours by default. After that, the user
 is asked to upload the file again.
 
+### Screenshots
+
+Taken with the example file (see the next section).
+
+| Home | Upload |
+| --- | --- |
+| ![Home page with the Start analysis button and the expected file format](docs/images/en/home.png) | ![Upload page with the measurement setup drawing and the file picker](docs/images/en/upload.png) |
+| **Information** | **Dynamic RL** |
+| ![Information page with the sample metadata and one card per graph](docs/images/en/information.png) | ![Dynamic RL page with the thickness slider set to 4 mm](docs/images/en/rl-dynamic-page.png) |
+
 ## Trying it out with the example file
 
 A real VNA measurement file is included so that anyone can try the application
@@ -286,6 +300,12 @@ Upload it and compare with the expected results:
 | RL – fixed thickness | 2.3 mm (from the file) | Minimum RL of about −0.79 dB at 10.83 GHz |
 | RL – variable thickness | 1 to 5 mm, step 1 mm (suggested values) | 5 curves; lowest RL with **4 mm** (about −1.75 dB at 10.83 GHz) |
 | RL – dynamic thickness | minimum 1 mm, maximum 5 mm | The valley deepens up to about 3.5 mm and becomes shallower after that |
+
+Graphs exported with the **Download image** button for this file:
+
+![ε', ε'', μ' and μ'' of the example sample versus frequency](docs/images/en/mu-epsilon-graph.png)
+
+![Reflection Loss of the example sample for thicknesses from 1 to 5 mm](docs/images/en/rl-1-5mm-graph.png)
 
 This sample has low losses (small ε'' and μ''), so its RL stays above −2 dB
 in this thickness range: it is useful to check that the tool works, but it is
@@ -616,6 +636,7 @@ any text lacks a Portuguese translation or if the `.mo` is out of date.
 ```text
 ReflectionLossWeb/
 ├── docs/                         # thesis, presentation and paper (PDF)
+│   └── images/en, images/pt      # README screenshots and example graphs
 ├── src/
 │   ├── app.py                    # create_app() and the WSGI "app" instance
 │   ├── exceptions.py             # InvalidVnaFileError, InvalidParameterError
