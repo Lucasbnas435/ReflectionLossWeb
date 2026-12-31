@@ -12,6 +12,9 @@ class ReflectionLossGraphForTests(ReflectionLossGraph):
     def generate_download(self):
         return None
 
+    def _download_stem(self):
+        return "test"
+
 
 @pytest.fixture
 def graph(example_txt):

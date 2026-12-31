@@ -56,6 +56,9 @@ class VariableThicknessGraph(ReflectionLossGraph):
         )
         return self._figure_to_png(fig, scale)
 
+    def _download_stem(self) -> str:
+        return f"{self._download_prefix()}_rl_{self._start:g}-{self._end:g}_mm"
+
     def generate_download(self) -> DownloadFile:
         """
         ZIP with one .txt per thickness plus ``all_curves.txt``, which gathers
@@ -87,9 +90,6 @@ class VariableThicknessGraph(ReflectionLossGraph):
             content=create_zip(
                 {name: text.encode("utf-8") for name, text in files.items()}
             ),
-            name=(
-                f"{self._download_prefix()}_rl_"
-                f"{self._start:g}-{self._end:g}_mm.zip"
-            ),
+            name=f"{self._download_stem()}.zip",
             mimetype="application/zip",
         )

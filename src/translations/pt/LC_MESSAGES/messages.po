@@ -95,6 +95,9 @@ msgstr "Baixar um arquivo de exemplo"
 msgid "Download graph data"
 msgstr "Baixar dados do gráfico"
 
+msgid "Download image"
+msgstr "Baixar imagem"
+
 msgid "Download of the data of every graph as text files."
 msgstr "Download dos dados de todos os gráficos em arquivos de texto."
 

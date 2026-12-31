@@ -2,6 +2,7 @@ import io
 import mimetypes
 import os
 import re
+import struct
 import zipfile
 from pathlib import Path
 
@@ -510,3 +511,54 @@ def test_about_links_to_the_authors_lattes(client):
     # External links open in a new tab without access to this page
     assert html.count('target="_blank" rel="noopener noreferrer"') >= 3
     assert html.count("Lattes CV") == 3
+
+
+# --- Image export ------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("page", "image", "file_name"),
+    [
+        (
+            "/graph/mu-epsilon",
+            "/graph/mu-epsilon/image?download=1",
+            "sample_mu_epsilon.png",
+        ),
+        (
+            "/graph/rl-fixed-thickness",
+            "/graph/rl-fixed-thickness/image?download=1",
+            "sample_rl_2.3_mm.png",
+        ),
+        (
+            "/graph/rl-variable-thickness?start=1&end=3&step=1",
+            "/graph/rl-variable-thickness/image?start=1&end=3&step=1"
+            "&download=1",
+            "sample_rl_1-3_mm.png",
+        ),
+        (
+            "/graph/rl-dynamic-thickness?slider_min=1&slider_max=5"
+            "&thickness=2.5",
+            "/graph/rl-dynamic-thickness/image?slider_min=1&slider_max=5"
+            "&thickness=2.5&download=1",
+            "sample_rl_2.5_mm.png",
+        ),
+    ],
+)
+def test_graph_image_can_be_downloaded(
+    client_with_file, page, image, file_name
+):
+    html = client_with_file.get(page).get_data(as_text=True)
+    link = re.search(r'id="image-download-link" href="([^"]+)"', html)
+    assert link is not None
+    assert link.group(1).startswith(image.split("?")[0])
+    assert "download=1" in link.group(1)
+
+    response = client_with_file.get(image)
+    assert response.status_code == 200
+    assert response.mimetype == "image/png"
+    assert response.headers["Content-Disposition"] == (
+        f'attachment; filename="{file_name}"'
+    )
+    # Exported at twice the base resolution (1000 x 500)
+    width, height = struct.unpack(">II", response.data[16:24])
+    assert (width, height) == (2000, 1000)

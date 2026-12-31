@@ -140,10 +140,14 @@ class ReflectionLossGraph(Graph, ABC):
         fig = self._create_curves_figure(self._read_txt_data(), [thickness])
         return self._figure_to_png(fig, scale)
 
+    def _single_thickness_stem(self, thickness: float) -> str:
+        """Download name (no extension) for a single thickness."""
+        return f"{self._download_prefix()}_rl_{thickness:g}_mm"
+
     def _single_thickness_download(self, thickness: float) -> DownloadFile:
         """.txt file with the RL curve of a single thickness."""
         frequencies, rl = self._calculate_rl(self._read_txt_data(), thickness)
         return DownloadFile(
             content=self._curve_text(frequencies, rl).encode("utf-8"),
-            name=f"{self._download_prefix()}_rl_{thickness:g}_mm.txt",
+            name=f"{self._single_thickness_stem(thickness)}.txt",
         )

@@ -33,7 +33,10 @@
         </div>
 
         <button type="submit" id="update-button">{{ _("Update graph") }}</button>
-        <a id="download-link" href="{{ url_for('graphs.download_rl_dynamic_thickness', thickness=thickness) }}" class="btn">{{ _("Download graph data") }}</a>
+        <div class="download-buttons">
+            <a id="download-link" href="{{ url_for('graphs.download_rl_dynamic_thickness', thickness=thickness) }}" class="btn">{{ _("Download graph data") }}</a>
+            <a id="image-download-link" href="{{ image_download_url }}" class="btn">{{ _("Download image") }}</a>
+        </div>
     </form>
 {% endblock %}
 

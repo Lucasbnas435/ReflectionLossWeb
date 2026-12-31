@@ -16,10 +16,6 @@ absorvedores de radiação eletromagnética (MARE/RAM), com download dos dados.
 - **DOI:** [10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025) – se esta
   aplicação foi útil para sua pesquisa, cite nosso trabalho (veja
   [Como citar](#como-citar)).
-
-O site usa a fonte [Inter](https://github.com/rsms/inter), servida a partir de
-`src/static/fonts/` sob a SIL Open Font License 1.1
-([`OFL.txt`](src/static/fonts/OFL.txt)).
 - **Financiamento:** PIBIC/CNPq, processo nº 101700/2024-5.
 - **Autor:** Lucas Barbosa Nascimento
 - **Orientadora:** Profa. Dra. Divani Barbosa Gavinier (FATEC Taubaté)
@@ -31,6 +27,10 @@ O site usa a fonte [Inter](https://github.com/rsms/inter), servida a partir de
   (UFERSA), 2025 –
   [doi:10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025).
   Veja a seção [Documentação](#documentação).
+
+<p align="center">
+  <img src="docs/images/pt/rl-variable-page.png" alt="Perda por Reflexão simulada para espessuras de 1 a 5 mm com o arquivo de exemplo; o painel lateral destaca 4 mm como a espessura de menor RL" width="800">
+</p>
 
 ---
 
@@ -256,7 +256,9 @@ recusados com uma mensagem.
      podem ser alteradas na mesma página. O endereço da página guarda a
      espessura escolhida, para que ela possa ser recarregada ou compartilhada.
 4. Em qualquer página de gráfico, **"Baixar dados do gráfico"** baixa os dados
-   plotados.
+   plotados e **"Baixar imagem"** salva o gráfico em PNG de 2000×1000 (para
+   relatórios e artigos), com o mesmo nome do arquivo de dados (ex.:
+   `sample_rl_2.3_mm.png`).
 
 Regras de entrada (valores inválidos voltam para a tela de informações com uma
 mensagem):
@@ -269,6 +271,16 @@ mensagem):
 
 Os dados de cada envio são mantidos por 24 horas por padrão. Depois disso, o
 usuário é orientado a enviar o arquivo novamente.
+
+### Capturas de tela
+
+Feitas com o arquivo de exemplo (veja a próxima seção).
+
+| Início | Envio |
+| --- | --- |
+| ![Página inicial com o botão Iniciar análise e o formato esperado do arquivo](docs/images/pt/home.png) | ![Página de envio com o desenho da medição e o seletor de arquivo](docs/images/pt/upload.png) |
+| **Informações** | **RL dinâmica** |
+| ![Página de informações com os metadados da amostra e um cartão por gráfico](docs/images/pt/information.png) | ![Página de RL dinâmica com o controle de espessura em 4 mm](docs/images/pt/rl-dynamic-page.png) |
 
 ## Teste com o arquivo de exemplo
 
@@ -297,6 +309,12 @@ Envie o arquivo e compare com os resultados esperados:
 | RL – espessura fixa | 2,3 mm (do arquivo) | RL mínima de cerca de −0,79 dB em 10,83 GHz |
 | RL – espessura variável | 1 a 5 mm, variação de 1 mm (valores sugeridos) | 5 curvas; menor RL com **4 mm** (cerca de −1,75 dB em 10,83 GHz) |
 | RL – espessura dinâmica | mínima 1 mm, máxima 5 mm | O vale se aprofunda até cerca de 3,5 mm e fica mais raso depois disso |
+
+Gráficos exportados com o botão **Baixar imagem** para este arquivo:
+
+![ε', ε'', μ' e μ'' da amostra de exemplo em função da frequência](docs/images/pt/mu-epsilon-graph.png)
+
+![Perda por Reflexão da amostra de exemplo para espessuras de 1 a 5 mm](docs/images/pt/rl-1-5mm-graph.png)
 
 Esta amostra tem baixas perdas (ε'' e μ'' pequenos), por isso sua RL fica
 acima de −2 dB nessa faixa de espessuras: ela serve para verificar que a
@@ -631,6 +649,7 @@ desatualizado.
 ```text
 ReflectionLossWeb/
 ├── docs/                         # TG, apresentação e artigo (PDF)
+│   └── images/en, images/pt      # capturas de tela e gráficos do README
 ├── src/
 │   ├── app.py                    # create_app() e a instância "app" do WSGI
 │   ├── exceptions.py             # InvalidVnaFileError, InvalidParameterError
@@ -766,7 +785,10 @@ camadas MVC; depois, os nomes e as URLs foram traduzidos para o inglês:
   e as páginas listam as duas versões no `srcset`: telas de alta densidade
   (ex.: Windows em 150%) recebem uma imagem nítida de 1500×750, e telas comuns
   continuam com a de 1000×500; o navegador pede só uma delas. A versão 2x
-  ficou de fora porque quase dobra o tempo de geração no servidor. As curvas usam linhas finas (1 pt), já
+  ficou de fora da página porque quase dobra o tempo de geração no servidor. O
+  botão "Baixar imagem" acrescenta `?download=1`, que gera um PNG 2x
+  (2000×1000) só quando clicado e o envia como arquivo. As curvas usam linhas
+  finas (1 pt), já
   que cada uma tem 1601 pontos medidos com ruído.
 - **Páginas:** as quatro páginas de gráfico estendem `base_graph.html`:
   gráfico e painel de controles lado a lado em telas largas, painel fixo
@@ -844,3 +866,7 @@ Este projeto é distribuído sob a [Licença MIT](LICENSE). O código pode ser
 usado, modificado e redistribuído, desde que o aviso de copyright seja mantido.
 Se a aplicação ajudar na sua pesquisa, cite também o artigo (veja
 [Como citar](#como-citar)).
+
+O site usa a fonte [Inter](https://github.com/rsms/inter), servida a partir de
+`src/static/fonts/` sob a SIL Open Font License 1.1
+([`OFL.txt`](src/static/fonts/OFL.txt)).

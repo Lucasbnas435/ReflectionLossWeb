@@ -15,10 +15,6 @@ Analyzer (VNA)** into permittivity/permeability graphs and **Reflection Loss
 - **DOI:** [10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025) – if this
   application was useful for your research, please cite our work (see
   [How to cite](#how-to-cite)).
-
-The site uses the [Inter](https://github.com/rsms/inter) typeface, served from
-`src/static/fonts/` under the SIL Open Font License 1.1
-([`OFL.txt`](src/static/fonts/OFL.txt)).
 - **Funding:** PIBIC/CNPq, process nº 101700/2024-5.
 - **Author:** Lucas Barbosa Nascimento
 - **Advisor:** Profa. Dra. Divani Barbosa Gavinier (FATEC Taubaté)
@@ -30,6 +26,10 @@ The site uses the [Inter](https://github.com/rsms/inter) typeface, served from
   as a peer-reviewed paper in the journal R4EM (UFERSA), 2025 –
   [doi:10.21708/issn27635325.v7n1.a14204.2025](https://doi.org/10.21708/issn27635325.v7n1.a14204.2025).
   See [Documentation](#documentation).
+
+<p align="center">
+  <img src="docs/images/en/rl-variable-page.png" alt="Reflection Loss simulated for thicknesses from 1 to 5 mm with the example file; the side panel highlights 4 mm as the thickness with the lowest RL" width="800">
+</p>
 
 ---
 
@@ -248,7 +248,9 @@ are Hz, kHz, MHz and GHz. Files with another extension or larger than 2 MB
      graph image is updated, without reloading the page; the minimum and
      maximum can also be changed on the same page. The page address keeps the
      chosen thickness, so it can be reloaded or shared.
-4. On any graph page, **"Baixar dados do gráfico"** downloads the plotted data.
+4. On any graph page, **"Download graph data"** downloads the plotted data and
+   **"Download image"** saves the graph as a 2000×1000 PNG (for reports and
+   papers), named like the data file (e.g. `sample_rl_2.3_mm.png`).
 
 Input rules (invalid values return to the information page with a message):
 
@@ -260,6 +262,16 @@ Input rules (invalid values return to the information page with a message):
 
 The data of each upload is kept for 24 hours by default. After that, the user
 is asked to upload the file again.
+
+### Screenshots
+
+Taken with the example file (see the next section).
+
+| Home | Upload |
+| --- | --- |
+| ![Home page with the Start analysis button and the expected file format](docs/images/en/home.png) | ![Upload page with the measurement setup drawing and the file picker](docs/images/en/upload.png) |
+| **Information** | **Dynamic RL** |
+| ![Information page with the sample metadata and one card per graph](docs/images/en/information.png) | ![Dynamic RL page with the thickness slider set to 4 mm](docs/images/en/rl-dynamic-page.png) |
 
 ## Trying it out with the example file
 
@@ -288,6 +300,12 @@ Upload it and compare with the expected results:
 | RL – fixed thickness | 2.3 mm (from the file) | Minimum RL of about −0.79 dB at 10.83 GHz |
 | RL – variable thickness | 1 to 5 mm, step 1 mm (suggested values) | 5 curves; lowest RL with **4 mm** (about −1.75 dB at 10.83 GHz) |
 | RL – dynamic thickness | minimum 1 mm, maximum 5 mm | The valley deepens up to about 3.5 mm and becomes shallower after that |
+
+Graphs exported with the **Download image** button for this file:
+
+![ε', ε'', μ' and μ'' of the example sample versus frequency](docs/images/en/mu-epsilon-graph.png)
+
+![Reflection Loss of the example sample for thicknesses from 1 to 5 mm](docs/images/en/rl-1-5mm-graph.png)
 
 This sample has low losses (small ε'' and μ''), so its RL stays above −2 dB
 in this thickness range: it is useful to check that the tool works, but it is
@@ -618,6 +636,7 @@ any text lacks a Portuguese translation or if the `.mo` is out of date.
 ```text
 ReflectionLossWeb/
 ├── docs/                         # thesis, presentation and paper (PDF)
+│   └── images/en, images/pt      # README screenshots and example graphs
 ├── src/
 │   ├── app.py                    # create_app() and the WSGI "app" instance
 │   ├── exceptions.py             # InvalidVnaFileError, InvalidParameterError
@@ -753,7 +772,9 @@ same MVC layers; names and URLs were later translated to English:
   so high-density screens (e.g. Windows at 150%) get a sharp 1500×750 image
   while regular screens keep the 1000×500 version; the browser requests only
   one of them. A 2x version was left out because it nearly doubles the
-  rendering time on the server. Curves are drawn with thin
+  rendering time on the page. The "Download image" button adds
+  `?download=1`, which renders a 2x PNG (2000×1000) only when clicked and
+  sends it as a file. Curves are drawn with thin
   lines (1 pt), since each one has 1601 noisy measured points.
 - **Pages:** the four graph pages extend `base_graph.html`: graph and
   controls panel side by side on wide screens, panel fixed at the bottom on
@@ -831,3 +852,7 @@ This project is released under the [MIT License](LICENSE). You may use, modify
 and redistribute the code, as long as the copyright notice is kept. If the
 application helps your research, please also cite the paper (see
 [How to cite](#how-to-cite)).
+
+The site uses the [Inter](https://github.com/rsms/inter) typeface, served from
+`src/static/fonts/` under the SIL Open Font License 1.1
+([`OFL.txt`](src/static/fonts/OFL.txt)).

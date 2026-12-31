@@ -91,6 +91,9 @@ msgstr ""
 msgid "Download graph data"
 msgstr ""
 
+msgid "Download image"
+msgstr ""
+
 msgid "Download of the data of every graph as text files."
 msgstr ""
 
